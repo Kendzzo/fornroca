@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Portal /treballadors: login DNI + fecha nacimiento (bloqueo tras intentos)
-- [ ] Menú iconos grandes: Vacaciones (enlace calendariofornroca.lovable.app), Tu Contrato, Tus Documentos
-- [ ] Documentos a firmar con el dedo (manipulador + subida carnet, manual, cámaras, revisión médica neutra, rotación tiendas); aviso si faltan
-- [ ] Panel master: alta/baja trabajadores, subir contratos, ver todo — bloqueado: forma de acceso master pendiente del usuario
+- [x] Portal /treballadors: login DNI + fecha (bloqueo 5 intentos / 15 min)
+- [x] Menú iconos: Vacaciones, Tu Contrato, Tus Documentos (+ Gestión para master)
+- [x] Firmas con el dedo de los 5 documentos, subida de carnet, aviso si faltan
+- [x] Panel master: alta/baja, contratos, ver firmas y archivos

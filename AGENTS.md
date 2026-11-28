@@ -1,0 +1,3 @@
+- Worker portal (/treballadors) logs in via the `portal-login` edge function (DNI + DDMMYY birth code checked server-side, HMAC-derived password, session returned to client) because workers have no email; public sign-up is disabled.
+- Worker data (workers, signatures, worker_files, storage bucket `worker-files` with `<worker_id>/` folders) is protected by RLS via `current_worker_id()` and `has_role(..., 'admin')`; signatures are insert-only to keep them binding.
+- The site deploys to GitHub Pages (www.fornroca.com): the workflow injects the public backend env vars and copies index.html to 404.html so SPA routes resolve.
