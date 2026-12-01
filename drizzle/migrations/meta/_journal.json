@@ -15,6 +15,13 @@
       "when": 1795620405451,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796158319057,
+      "tag": "0002_add_shared_portal_documents",
+      "breakpoints": true
     }
   ]
 }

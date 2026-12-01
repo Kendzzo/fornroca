@@ -21,6 +21,7 @@ export type Database = {
           id: string
           success: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dni: string
@@ -32,6 +33,34 @@ export type Database = {
           dni?: string
           id?: string
           success?: boolean
+        }
+        Relationships: []
+      }
+      portal_documents: {
+        Row: {
+          doc_key: string
+          file_name: string
+          file_path: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          doc_key: string
+          file_name: string
+          file_path: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          doc_key?: string
+          file_name?: string
+          file_path?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
         }
         Relationships: []
       }
@@ -48,6 +77,7 @@ export type Database = {
           user_agent: string | null
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           choice?: string | null
           content_hash: string
@@ -88,6 +118,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -109,6 +140,7 @@ export type Database = {
           path: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -147,6 +179,7 @@ export type Database = {
           is_master: boolean
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           birth_code: string
@@ -176,7 +209,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_worker_id: { Args: never; Returns: string }
+      current_worker_id: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
