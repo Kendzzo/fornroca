@@ -1,9 +1,11 @@
 # Roadmap
-- [x] Portal /treballadors: login DNI + fecha (bloqueo 5 intentos / 15 min)
-- [x] Menú iconos: Vacaciones, Tu Contrato, Tus Documentos (+ Gestión para master)
-- [x] Firmas con el dedo de los 5 documentos, subida de carnet, aviso si faltan
-- [x] Panel master: alta/baja, contratos, ver firmas y archivos
-- [x] PDF comunes gestionables desde administración y visibles antes de firmar
-- [x] Archivos adicionales por trabajador
-- [x] Navegación clara para volver atrás y ayudas breves en las acciones
-- [x] Probar el flujo completo del portal en móvil y escritorio
+- [x] Portal /treballadors: acceso DNI + fecha, navegación guiada y ayudas
+- [x] Contratos, archivos personales y PDF comunes gestionables
+- [ ] Auditar PDF maestros, campos AcroForm, arquitectura y permisos actuales
+- [ ] Añadir configuración corporativa con el domicilio confirmado «Server, 18, Palol d’Onyar, Girona», plantillas versionadas y asignaciones automáticas conservando el histórico
+- [ ] Generar en servidor PDF personalizados y firmados, con evidencias, hash e idempotencia
+- [ ] Implantar declaración médica anual bilingüe, elección neutral e histórico de cambios
+- [ ] Implantar aportación, revisión, rechazo y sustitución de certificados
+- [ ] Actualizar workspace y panel master con estados, filtros, descargas y avisos
+- [ ] Ejecutar pruebas reales de seguridad, firma, duplicados, certificados y adaptación móvil
+- [ ] Entregar informe técnico con pruebas ejecutadas y limitaciones reales

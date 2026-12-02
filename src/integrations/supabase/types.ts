@@ -14,6 +14,159 @@ export type Database = {
   }
   public: {
     Tables: {
+      corporate_settings: {
+        Row: {
+          address: string
+          certificate_max_mb: number
+          company_name: string
+          document_retention_years: number | null
+          id: string
+          medical_cycle_day: number
+          medical_cycle_month: number
+          reminder_interval_days: number
+          representative_name: string
+          tax_id: string
+          territory: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          certificate_max_mb?: number
+          company_name?: string
+          document_retention_years?: number | null
+          id?: string
+          medical_cycle_day?: number
+          medical_cycle_month?: number
+          reminder_interval_days?: number
+          representative_name?: string
+          tax_id?: string
+          territory?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string
+          certificate_max_mb?: number
+          company_name?: string
+          document_retention_years?: number | null
+          id?: string
+          medical_cycle_day?: number
+          medical_cycle_month?: number
+          reminder_interval_days?: number
+          representative_name?: string
+          tax_id?: string
+          territory?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      document_requests: {
+        Row: {
+          assigned_at: string
+          choice: string | null
+          doc_type: string
+          exercise_year: number | null
+          id: string
+          is_legally_mandatory: boolean
+          last_reminder_at: string | null
+          reminder_count: number
+          signed_at: string | null
+          signed_document_hash: string | null
+          signed_document_path: string | null
+          status: string
+          template_id: string | null
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          choice?: string | null
+          doc_type: string
+          exercise_year?: number | null
+          id?: string
+          is_legally_mandatory?: boolean
+          last_reminder_at?: string | null
+          reminder_count?: number
+          signed_at?: string | null
+          signed_document_hash?: string | null
+          signed_document_path?: string | null
+          status: string
+          template_id?: string | null
+          worker_id: string
+        }
+        Update: {
+          assigned_at?: string
+          choice?: string | null
+          doc_type?: string
+          exercise_year?: number | null
+          id?: string
+          is_legally_mandatory?: boolean
+          last_reminder_at?: string | null
+          reminder_count?: number
+          signed_at?: string | null
+          signed_document_hash?: string | null
+          signed_document_path?: string | null
+          status?: string
+          template_id?: string | null
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_requests_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_requests_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          doc_type: string
+          file_name: string | null
+          file_path: string | null
+          id: string
+          is_active: boolean
+          sha256: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          doc_type: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          is_active?: boolean
+          sha256: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          doc_type?: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          is_active?: boolean
+          sha256?: string
+          version?: number
+        }
+        Relationships: []
+      }
       login_attempts: {
         Row: {
           created_at: string
@@ -64,45 +217,210 @@ export type Database = {
         }
         Relationships: []
       }
-      signatures: {
+      portal_notifications: {
         Row: {
-          choice: string | null
-          content_hash: string
-          doc_key: string
-          doc_version: string
+          body: string
+          created_at: string
+          dedupe_key: string
           id: string
-          signature_path: string
-          signed_at: string
-          signer_name: string
-          user_agent: string | null
+          kind: string
+          read_at: string | null
+          request_id: string | null
+          title: string
           worker_id: string
         }
         ComputedFields: never
         Insert: {
-          choice?: string | null
-          content_hash: string
-          doc_key: string
-          doc_version: string
+          body: string
+          created_at?: string
+          dedupe_key: string
           id?: string
-          signature_path: string
-          signed_at?: string
-          signer_name: string
-          user_agent?: string | null
+          kind: string
+          read_at?: string | null
+          request_id?: string | null
+          title: string
           worker_id: string
         }
         Update: {
-          choice?: string | null
-          content_hash?: string
-          doc_key?: string
-          doc_version?: string
+          body?: string
+          created_at?: string
+          dedupe_key?: string
           id?: string
-          signature_path?: string
-          signed_at?: string
-          signer_name?: string
-          user_agent?: string | null
+          kind?: string
+          read_at?: string | null
+          request_id?: string | null
+          title?: string
           worker_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "portal_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "document_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_notifications_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signature_audit: {
+        Row: {
+          auth_method: string | null
+          choice: string | null
+          declaration_text: string | null
+          doc_type: string | null
+          error_code: string | null
+          file_path: string | null
+          id: string
+          operation_id: string
+          presented_hash: string | null
+          request_id: string | null
+          result: string
+          server_at: string
+          signed_pdf_hash: string | null
+          template_hash: string | null
+          template_version: number | null
+          worker_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth_method?: string | null
+          choice?: string | null
+          declaration_text?: string | null
+          doc_type?: string | null
+          error_code?: string | null
+          file_path?: string | null
+          id?: string
+          operation_id: string
+          presented_hash?: string | null
+          request_id?: string | null
+          result: string
+          server_at?: string
+          signed_pdf_hash?: string | null
+          template_hash?: string | null
+          template_version?: number | null
+          worker_id?: string | null
+        }
+        Update: {
+          auth_method?: string | null
+          choice?: string | null
+          declaration_text?: string | null
+          doc_type?: string | null
+          error_code?: string | null
+          file_path?: string | null
+          id?: string
+          operation_id?: string
+          presented_hash?: string | null
+          request_id?: string | null
+          result?: string
+          server_at?: string
+          signed_pdf_hash?: string | null
+          template_hash?: string | null
+          template_version?: number | null
+          worker_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signature_audit_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "document_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signature_audit_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signatures: {
+        Row: {
+          auth_method: string | null
+          choice: string | null
+          content_hash: string
+          corporate_snapshot: Json | null
+          declaration_text: string | null
+          doc_key: string
+          doc_version: string
+          id: string
+          operation_id: string | null
+          presented_hash: string | null
+          request_id: string | null
+          result: string
+          signature_path: string
+          signed_at: string
+          signed_pdf_hash: string | null
+          signed_pdf_path: string | null
+          signer_name: string
+          template_hash: string | null
+          user_agent: string | null
+          worker_id: string
+          worker_snapshot: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth_method?: string | null
+          choice?: string | null
+          content_hash: string
+          corporate_snapshot?: Json | null
+          declaration_text?: string | null
+          doc_key: string
+          doc_version: string
+          id?: string
+          operation_id?: string | null
+          presented_hash?: string | null
+          request_id?: string | null
+          result?: string
+          signature_path: string
+          signed_at?: string
+          signed_pdf_hash?: string | null
+          signed_pdf_path?: string | null
+          signer_name: string
+          template_hash?: string | null
+          user_agent?: string | null
+          worker_id: string
+          worker_snapshot?: Json | null
+        }
+        Update: {
+          auth_method?: string | null
+          choice?: string | null
+          content_hash?: string
+          corporate_snapshot?: Json | null
+          declaration_text?: string | null
+          doc_key?: string
+          doc_version?: string
+          id?: string
+          operation_id?: string | null
+          presented_hash?: string | null
+          request_id?: string | null
+          result?: string
+          signature_path?: string
+          signed_at?: string
+          signed_pdf_hash?: string | null
+          signed_pdf_path?: string | null
+          signer_name?: string
+          template_hash?: string | null
+          user_agent?: string | null
+          worker_id?: string
+          worker_snapshot?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signatures_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "document_requests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "signatures_worker_id_fkey"
             columns: ["worker_id"]
@@ -134,30 +452,61 @@ export type Database = {
       worker_files: {
         Row: {
           created_at: string
+          detected_mime: string | null
           file_name: string
+          file_size: number | null
           id: string
           kind: string
           path: string
+          rejection_reason: string | null
+          replaced_by: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sha256: string | null
+          validation_status: string | null
           worker_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          detected_mime?: string | null
           file_name: string
+          file_size?: number | null
           id?: string
           kind: string
           path: string
+          rejection_reason?: string | null
+          replaced_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sha256?: string | null
+          validation_status?: string | null
           worker_id: string
         }
         Update: {
           created_at?: string
+          detected_mime?: string | null
           file_name?: string
+          file_size?: number | null
           id?: string
           kind?: string
           path?: string
+          rejection_reason?: string | null
+          replaced_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sha256?: string | null
+          validation_status?: string | null
           worker_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "worker_files_replaced_by_fkey"
+            columns: ["replaced_by"]
+            isOneToOne: false
+            referencedRelation: "worker_files"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "worker_files_worker_id_fkey"
             columns: ["worker_id"]
@@ -174,9 +523,12 @@ export type Database = {
           contract_path: string | null
           created_at: string
           dni: string
+          establishment: string | null
           full_name: string
           id: string
           is_master: boolean
+          medical_surveillance_mandatory: boolean
+          requires_food_certificate: boolean
           user_id: string | null
         }
         ComputedFields: never
@@ -186,9 +538,12 @@ export type Database = {
           contract_path?: string | null
           created_at?: string
           dni: string
+          establishment?: string | null
           full_name: string
           id?: string
           is_master?: boolean
+          medical_surveillance_mandatory?: boolean
+          requires_food_certificate?: boolean
           user_id?: string | null
         }
         Update: {
@@ -197,9 +552,12 @@ export type Database = {
           contract_path?: string | null
           created_at?: string
           dni?: string
+          establishment?: string | null
           full_name?: string
           id?: string
           is_master?: boolean
+          medical_surveillance_mandatory?: boolean
+          requires_food_certificate?: boolean
           user_id?: string | null
         }
         Relationships: []
@@ -210,12 +568,51 @@ export type Database = {
     }
     Functions: {
       current_worker_id: { Args: Record<PropertyKey, never>; Returns: string }
+      ensure_worker_documents: {
+        Args: { p_worker_id: string }
+        Returns: undefined
+      }
+      finalize_document_signature: {
+        Args: { p_payload: Json }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      publish_document_template: {
+        Args: {
+          p_created_by: string
+          p_doc_type: string
+          p_file_name: string
+          p_file_path: string
+          p_sha256: string
+        }
+        Returns: string
+      }
+      register_worker_certificate: {
+        Args: {
+          p_detected_mime: string
+          p_file_name: string
+          p_file_size: number
+          p_path: string
+          p_request_id: string
+          p_sha256: string
+          p_worker_id: string
+        }
+        Returns: string
+      }
+      review_worker_certificate: {
+        Args: {
+          p_decision: string
+          p_file_id: string
+          p_reason: string
+          p_reviewed_by: string
+        }
+        Returns: string
       }
     }
     Enums: {
