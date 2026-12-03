@@ -63,6 +63,86 @@ export type Database = {
         }
         Relationships: []
       }
+      document_operations: {
+        Row: {
+          choice: string | null
+          confirmed_at: string | null
+          corporate_snapshot: NonNullable<Json>
+          created_at: string
+          error_code: string | null
+          expires_at: string
+          id: string
+          presented_hash: string
+          preview_path: string
+          previous_signature_id: string | null
+          request_id: string
+          signature_hash: string | null
+          status: string
+          template_id: string
+          worker_id: string
+          worker_snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          choice?: string | null
+          confirmed_at?: string | null
+          corporate_snapshot: NonNullable<Json>
+          created_at?: string
+          error_code?: string | null
+          expires_at?: string
+          id?: string
+          presented_hash: string
+          preview_path: string
+          previous_signature_id?: string | null
+          request_id: string
+          signature_hash?: string | null
+          status?: string
+          template_id: string
+          worker_id: string
+          worker_snapshot: NonNullable<Json>
+        }
+        Update: {
+          choice?: string | null
+          confirmed_at?: string | null
+          corporate_snapshot?: NonNullable<Json>
+          created_at?: string
+          error_code?: string | null
+          expires_at?: string
+          id?: string
+          presented_hash?: string
+          preview_path?: string
+          previous_signature_id?: string | null
+          request_id?: string
+          signature_hash?: string | null
+          status?: string
+          template_id?: string
+          worker_id?: string
+          worker_snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_operations_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "document_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_operations_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "document_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_operations_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_requests: {
         Row: {
           assigned_at: string
@@ -186,6 +266,25 @@ export type Database = {
           dni?: string
           id?: string
           success?: boolean
+        }
+        Relationships: []
+      }
+      medical_authorizations: {
+        Row: {
+          authorized_by: string | null
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorized_by?: string | null
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          authorized_by?: string | null
+          created_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -567,6 +666,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_medical: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_document_operation: {
+        Args: { p_id: string; p_signature_hash: string; p_worker_id: string }
+        Returns: string
+      }
       current_worker_id: { Args: Record<PropertyKey, never>; Returns: string }
       ensure_worker_documents: {
         Args: { p_worker_id: string }
@@ -582,6 +686,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      process_document_calendar: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       publish_document_template: {
         Args: {
