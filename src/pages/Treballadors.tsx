@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Palmtree, FileText, FolderOpen, ShieldCheck, LogOut, ArrowLeft, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import logo from '@/assets/logo-fornroca.png';
-import { birthCode, normalizeDni, PORTAL_DOCUMENTS } from '@/portal/documents';
+import { birthCode, normalizeDni } from '@/portal/documents';
+import { documentAction, currentRequests, isDocumentComplete } from '@/portal/management';
 import { DocumentsView } from '@/components/portal/DocumentsView';
 import { ContractView } from '@/components/portal/ContractView';
 import { AdminPanel } from '@/components/portal/AdminPanel';
@@ -100,8 +101,8 @@ function BigTile({ icon: Icon, label, onClick, href, warn, ok, help }: {
   const cls = 'flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-md border-2 border-border bg-card p-7 text-foreground shadow-sm transition hover:border-gold hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring';
   const inner = (
     <>
-      {warn && <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-gold px-3 py-1 text-sm font-semibold text-gold-foreground"><AlertTriangle className="h-4 w-4" /> Falta firmar</span>}
-      {ok && <span className="absolute right-3 top-3 text-material" aria-label="Todo firmado"><CheckCircle2 className="h-7 w-7" /></span>}
+      {warn && <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-gold px-3 py-1 text-sm font-semibold text-gold-foreground"><AlertTriangle className="h-4 w-4" /> Pendiente</span>}
+      {ok && <span className="absolute right-3 top-3 text-material" aria-label="Documentación completada"><CheckCircle2 className="h-7 w-7" /></span>}
       <Icon className="h-20 w-20 text-material" strokeWidth={1.25} aria-hidden="true" />
       <span className="heading-section text-center">{label}</span>
     </>
@@ -135,9 +136,9 @@ export default function Treballadors() {
     setWorker(w ?? null);
     setIsAdmin(!!roles?.some((r) => r.role === 'admin'));
     if (w) {
-      const { data: sigs } = await supabase.from('signatures').select('doc_key').eq('worker_id', w.id);
-      const signed = new Set(sigs?.map((s) => s.doc_key));
-      setPending(PORTAL_DOCUMENTS.filter((d) => !signed.has(d.key)).length);
+      try { await documentAction({ action: 'sync' }); } catch { /* Documents view offers a retry. */ }
+      const { data: requests } = await supabase.from('document_requests').select('*').eq('worker_id', w.id);
+      setPending(currentRequests(requests ?? [], w.requires_food_certificate).filter((r) => !isDocumentComplete(r)).length);
     }
     setLoading(false);
   }, []);

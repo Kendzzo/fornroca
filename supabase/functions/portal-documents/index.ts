@@ -48,6 +48,8 @@ Deno.serve(async(req)=> {
    db.from('user_roles').select('id').eq('user_id',user.id).eq('role','admin').maybeSingle(),
   ])
   const isAdmin=!!role
+  const {data:medicalAuthorization}=await db.from('medical_authorizations').select('user_id').eq('user_id',user.id).maybeSingle()
+  const canManageMedical=isAdmin&&!!medicalAuthorization
   if(!worker&&!isAdmin) throw new Error('FORBIDDEN')
   let raw:unknown,file:File|undefined
   if(req.headers.get('Content-Type')?.includes('multipart/form-data')) {
@@ -92,7 +94,7 @@ Deno.serve(async(req)=> {
    let path:string|undefined,bucket='worker-files',expected:string|undefined
    if(body.signature_id) {
     const {data:s}=await db.from('signatures').select('*').eq('id',body.signature_id).single()
-    if(!s||!canRead(s.worker_id)) throw new Error('FORBIDDEN')
+    if(!s||!canRead(s.worker_id)||(s.doc_key==='medical'&&s.worker_id!==worker?.id&&!canManageMedical)) throw new Error('FORBIDDEN')
     path=s.signed_pdf_path||s.signature_path;expected=s.signed_pdf_hash||undefined
    } else if(body.file_id) {
     const {data:f}=await db.from('worker_files').select('*').eq('id',body.file_id).single()

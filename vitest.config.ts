@@ -11,6 +11,6 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: { "@": path.resolve(__dirname, "./src"), "npm:pdf-lib@1.17.1": "pdf-lib", "npm:pngjs@7.0.0": "pngjs", "npm:jpeg-js@0.4.4": "jpeg-js" },
   },
 });

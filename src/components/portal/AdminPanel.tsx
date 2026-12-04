@@ -9,6 +9,7 @@ import { Eye, FileUp, UserPlus, Loader2, FileText, FolderUp, X } from 'lucide-re
 import { birthCode, normalizeDni, PORTAL_DOCUMENTS, PortalDocument } from '@/portal/documents';
 import { openPrivateFile, safeFileName, validateFile } from '@/portal/files';
 import { InfoHint } from './InfoHint';
+import { DocumentAdmin } from './DocumentAdmin';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Worker = Tables<'workers'>;
@@ -62,11 +63,11 @@ function SharedDocuments() {
           <h3 className="heading-section text-foreground">Documentos para todos</h3>
           <InfoHint text="Sube cada PDF una sola vez. Todos los trabajadores verán el mismo documento antes de firmarlo." />
         </div>
-        <p className="text-muted-foreground">El manual, la videovigilancia y los demás documentos comunes se gestionan aquí.</p>
+        <p className="text-muted-foreground">El manual común de consulta se gestiona aquí. Las plantillas de firma tienen su propia gestión documental.</p>
       </div>
       {loading ? <Loader2 className="h-7 w-7 animate-spin text-material" /> : (
         <ul className="space-y-3">
-          {PORTAL_DOCUMENTS.map((doc) => {
+          {PORTAL_DOCUMENTS.filter((doc) => doc.key === 'manual').map((doc) => {
             const current = documents.find((item) => item.doc_key === doc.key);
             const busy = busyKey === doc.key;
             return (
@@ -183,7 +184,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
             {worker.contract_path ? 'Sustituir contrato (PDF)' : 'Subir contrato (PDF)'}
             <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadContract(f); e.target.value = ''; }} />
           </label>
-          {worker.contract_path && <Button type="button" variant="outline" onClick={() => openPrivateFile(worker.contract_path!)}><Eye className="mr-2 h-4 w-4" /> Ver contrato</Button>}
+          {worker.contract_path && <Button type="button" variant="outline" onClick={() => openPrivateFile(worker.contract_path ?? '')}><Eye className="mr-2 h-4 w-4" /> Ver contrato</Button>}
           {!worker.is_master && <Button type="button" variant={worker.active ? 'destructive' : 'default'} onClick={toggle}>{worker.active ? 'Dar de baja' : 'Reactivar'}</Button>}
           {!worker.is_master && <InfoHint text={worker.active ? 'Al dar de baja, la persona no podrá entrar en el portal. Sus documentos y firmas se conservan.' : 'Al reactivar, la persona podrá volver a entrar con su DNI y fecha de nacimiento.'} />}
         </div>
@@ -251,6 +252,7 @@ export function AdminPanel() {
         <h2 className="heading-editorial text-foreground">Gestión de trabajadores</h2>
         <p className="text-lg text-muted-foreground">Primero los documentos comunes; después, las fichas individuales.</p>
       </div>
+      <DocumentAdmin />
       <SharedDocuments />
       <AddWorker onAdded={load} />
       <div className="space-y-2">
