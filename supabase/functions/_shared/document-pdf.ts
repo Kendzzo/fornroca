@@ -114,7 +114,7 @@ export async function signCorporatePdf(
 
   const image = await pdf.embedPng(input.signaturePng)
   const boxes = docType === 'cameras'
-    ? [{ x: 304, y: 94, width: 235, height: 48 }, { x: 304, y: 54, width: 235, height: 48 }]
+    ? [{ x: 304, y: 124, width: 235, height: 24 }, { x: 304, y: 87, width: 235, height: 24 }]
     : [{ x: 304, y: 96, width: 235, height: 58 }, { x: 304, y: 96, width: 235, height: 58 }]
   pdf.getPages().forEach((page, index) => drawContainedImage(page, image, boxes[index]))
   stableMetadata(pdf, docType === 'cameras'

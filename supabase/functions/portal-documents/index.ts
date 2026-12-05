@@ -120,7 +120,7 @@ Deno.serve(async(req)=> {
    const identity:WorkerIdentity={id:worker.id,full_name:worker.full_name,dni:worker.dni}
    const corporate:CorporateIdentity={company_name:cfg.company_name,tax_id:cfg.tax_id,representative_name:cfg.representative_name,address:cfg.address,territory:cfg.territory}
    let bytes:Uint8Array
-   if(r.doc_type==='medical') bytes=await generateMedicalPdf({worker:identity,corporate,exerciseYear:r.exercise_year,choice:body.choice as MedicalChoice,templateVersion:t.version,logoPng:await read('corporate-assets','fornroca-logo.png'),corporateSignaturePng:await read('corporate-assets','authorized-signature.png'),legallyMandatory:r.is_legally_mandatory})
+   if(r.doc_type==='medical') bytes=await generateMedicalPdf({worker:identity,corporate,exerciseYear:r.exercise_year,choice:body.choice as MedicalChoice,templateVersion:t.version,logoPng:await read('corporate-assets','v2/fornroca-logo.png'),corporateSignaturePng:await read('corporate-assets','v2/authorized-signature.png'),legallyMandatory:r.is_legally_mandatory})
    else {
     const source=await read('portal-documents',t.file_path)
     if(await sha256Hex(source)!==t.sha256) throw new Error('INTEGRITY_FAILURE')
@@ -148,7 +148,7 @@ Deno.serve(async(req)=> {
    if(worker.full_name!==o.worker_snapshot.full_name||worker.dni!==o.worker_snapshot.dni) throw new Error('IDENTITY_CHANGED')
    if(await sha256Hex(await read('worker-files',o.preview_path))!==o.presented_hash) throw new Error('INTEGRITY_FAILURE')
    let final:Uint8Array
-   if(r.doc_type==='medical') final=await generateMedicalPdf({worker:o.worker_snapshot,corporate:o.corporate_snapshot,exerciseYear:r.exercise_year,choice:o.choice,templateVersion:t.version,logoPng:await read('corporate-assets','fornroca-logo.png'),corporateSignaturePng:await read('corporate-assets','authorized-signature.png'),legallyMandatory:r.is_legally_mandatory,signedAt:new Date(confirmedAt),signaturePng:signature})
+   if(r.doc_type==='medical') final=await generateMedicalPdf({worker:o.worker_snapshot,corporate:o.corporate_snapshot,exerciseYear:r.exercise_year,choice:o.choice,templateVersion:t.version,logoPng:await read('corporate-assets','v2/fornroca-logo.png'),corporateSignaturePng:await read('corporate-assets','v2/authorized-signature.png'),legallyMandatory:r.is_legally_mandatory,signedAt:new Date(confirmedAt),signaturePng:signature})
    else {
     const source=await read('portal-documents',t.file_path)
     if(await sha256Hex(source)!==t.sha256) throw new Error('INTEGRITY_FAILURE')

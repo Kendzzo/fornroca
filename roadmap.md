@@ -1,11 +1,12 @@
 # Roadmap
 - [x] Portal /treballadors: acceso DNI + fecha, navegación guiada y ayudas
 - [x] Contratos, archivos personales y PDF comunes gestionables
-- [ ] Auditar PDF maestros, campos AcroForm, arquitectura y permisos actuales
-- [ ] Añadir configuración corporativa con el domicilio confirmado «Server, 18, Palol d’Onyar, Girona», plantillas versionadas y asignaciones automáticas conservando el histórico
-- [ ] Generar en servidor PDF personalizados y firmados, con evidencias, hash e idempotencia
-- [ ] Implantar declaración médica anual bilingüe, elección neutral e histórico de cambios
-- [ ] Implantar aportación, revisión, rechazo y sustitución de certificados
-- [ ] Actualizar workspace y panel master con estados, filtros, descargas y avisos
-- [ ] Ejecutar pruebas reales de seguridad, firma, duplicados, certificados y adaptación móvil
-- [ ] Entregar informe técnico con pruebas ejecutadas y limitaciones reales
+- [x] Auditar PDF maestros, campos AcroForm, arquitectura y permisos actuales
+- [x] Añadir configuración corporativa con el domicilio confirmado «Server, 18, Palol d’Onyar, Girona», plantillas versionadas y asignaciones automáticas conservando el histórico
+- [x] Generar en servidor PDF personalizados y firmados, con evidencias, hash e idempotencia
+- [x] Implantar declaración médica anual bilingüe, elección neutral e histórico de cambios
+- [x] Implantar aportación, revisión, rechazo y sustitución de certificados
+- [x] Actualizar workspace y panel master con estados, filtros, descargas y avisos
+- [x] Ejecutar 21 pruebas automatizadas, generación local con PDF originales y lectura real en escritorio/móvil
+- [ ] Verificar escrituras integrales, aislamiento entre trabajadores, renovación anual y dispositivos físicos — bloqueado por ausencia de entorno aislado y dispositivos; no introducir firmas ni certificados ficticios en producción
+- [x] Entregar informe técnico con pruebas ejecutadas y limitaciones reales

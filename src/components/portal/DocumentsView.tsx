@@ -11,6 +11,7 @@ import {DocumentSignForm} from './DocumentSignForm';
 import {CertificateUpload} from './CertificateUpload';
 import {InfoHint} from './InfoHint';
 export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChange:()=>void}) {
+ const [sharedDocs,setSharedDocs]=useState<Tables<'portal_documents'>[]>([]);
  const [requests,setRequests]=useState<DocumentRequest[]>([]),[sigs,setSigs]=useState<Tables<'signatures'>[]>([]),[files,setFiles]=useState<Tables<'worker_files'>[]>([]),[notifications,setNotifications]=useState<Tables<'portal_notifications'>[]>([]),[open,setOpen]=useState<string|null>(null),[change,setChange]=useState(false),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[maxMb,setMaxMb]=useState(20);
  const load=useCallback(async()=>{
   try{
@@ -20,9 +21,11 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
     supabase.from('signatures').select('*').eq('worker_id',worker.id).order('signed_at',{ascending:false}),
     supabase.from('worker_files').select('*').eq('worker_id',worker.id).order('created_at',{ascending:false}),
     supabase.from('portal_notifications').select('*').eq('worker_id',worker.id).is('read_at',null).order('created_at',{ascending:false}).limit(10),
+    supabase.from('portal_documents').select('*').eq('doc_key','manual'),
    ]);
    if(results.some(r=>r.error))throw new Error('No se pudieron cargar tus documentos.');
    setRequests(results[0].data??[]);setSigs(results[1].data??[]);setFiles(results[2].data??[]);setNotifications(results[3].data??[]);setFailed(false);
+   setSharedDocs(results[4].data??[]);
   }catch(e){setFailed(true);toast.error(e instanceof Error?e.message:'No se pudieron cargar los documentos.');}finally{setLoading(false);}
  },[worker.id]);
  useEffect(()=>{void load()},[load]);
@@ -58,5 +61,6 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
   {requests.filter(r=>!current.some(c=>c.id===r.id)).length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Documentación de otros ejercicios y versiones</h3>{requests.filter(r=>!current.some(c=>c.id===r.id)).map(r=><Button key={r.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal text-left" onClick={()=>setOpen(r.id)}>{DOCUMENT_TITLES[r.doc_type]} · {r.exercise_year??formatDocumentDate(r.assigned_at)} · {STATUS_LABELS[r.status]}</Button>)}</section>}
   {sigs.filter(s=>!s.request_id).length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Firmas anteriores conservadas</h3>{sigs.filter(s=>!s.request_id).map(s=><Button key={s.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal" onClick={()=>download(s.id)}>{DOCUMENT_TITLES[s.doc_key]??s.doc_key} · {formatDocumentDate(s.signed_at)}</Button>)}</section>}
   {files.filter(f=>f.kind==='document').length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Otros documentos de la empresa</h3>{files.filter(f=>f.kind==='document').map(f=><Button key={f.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal" onClick={()=>openPrivateFile(f.path)}><FileText/>{f.file_name}</Button>)}</section>}
+  {sharedDocs.length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Manual del trabajador</h3>{sharedDocs.map(d=><Button key={d.doc_key} variant="outline" className="h-auto min-h-14 whitespace-normal" onClick={()=>openPrivateFile(d.file_path,'portal-documents')}><FileText/> Consultar {d.file_name}</Button>)}</section>}
  </section>;
 }

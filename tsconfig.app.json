@@ -24,6 +24,9 @@
     "noImplicitAny": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
+      "npm:pdf-lib@1.17.1": ["./node_modules/pdf-lib"],
+      "npm:pngjs@7.0.0": ["./node_modules/pngjs"],
+      "npm:jpeg-js@0.4.4": ["./node_modules/jpeg-js"],
       "@/*": [
         "./src/*"
       ]
