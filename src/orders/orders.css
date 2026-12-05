@@ -6,6 +6,7 @@
 .orders-app input,.orders-app select,.orders-app textarea { min-height:56px; font-size:20px; border:1px solid hsl(var(--input)); border-radius:4px; background:hsl(var(--background)); color:hsl(var(--foreground)); padding:12px; max-width:100%; }
 .orders-app input:focus-visible,.orders-app select:focus-visible,.orders-app textarea:focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
 .orders-app input[type=checkbox] { min-height:24px; width:24px; accent-color:hsl(var(--primary)); }
+.orders-app input[aria-label="Buscar producto"] { padding-left:48px; }
 .orders-app .orders-provider { min-height:190px; justify-content:flex-start; align-items:flex-start; flex-direction:column; padding:28px; gap:20px; text-align:left; font-size:24px; border-radius:8px; }
 .orders-app .orders-provider svg { width:42px; height:42px; }
 .orders-app .orders-count { width:72px; height:56px; text-align:center; font-size:28px; padding:4px; font-variant-numeric:tabular-nums; }
