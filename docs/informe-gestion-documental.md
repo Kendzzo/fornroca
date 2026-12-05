@@ -129,6 +129,8 @@ Comprueban estados de certificados, negativa médica completada, ejercicio actua
 
 ## Pendientes y límites de preparación para producción
 
+Actualización del 05/12/2026: se añadieron y superaron **14 pruebas SQL en PostgreSQL local aislado** de asignación, aislamiento entre trabajadores, acceso médico, firma NO/cambio de decisión, finalización concurrente e idempotente, firma caducada, inmutabilidad, registro/revisión/sustitución de certificados y bloqueo de archivos vault. Esto reduce los pendientes de permisos y transacciones, pero no acredita escrituras desde interfaz ni generación/descarga completas en Cloud. El conjunto actual de documentos y pedidos suma 57 pruebas aprobadas.
+
 1. **Pruebas integrales con escritura** en un entorno aislado: confirmar firma, descargarla desde interfaz, reintentar/doble clic, cambiar decisión, subir PDF/foto, aprobar, rechazar y sustituir. No ejecutadas en producción para cumplir la prohibición de documentos ficticios.
 2. **Pruebas entre dos trabajadores y administradores con/sin autorización médica**: la configuración está implementada, pero no se han ejercitado accesos horizontales con dos sesiones reales.
 3. **Dispositivos físicos** iPhone, Android e iPad y Safari: no disponibles en el entorno de prueba; la emulación Chromium no acredita compatibilidad física.

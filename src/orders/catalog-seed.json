@@ -1,0 +1,632 @@
+[
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 1,
+    "name": "Aceite girasol 1 L (12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 2,
+    "name": "Aceite oliva (para bocadillos)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 3,
+    "name": "Alubias bote grande (12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 4,
+    "name": "Alubias bote pequeño (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 5,
+    "name": "Atún lata (pack 3 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 6,
+    "name": "Avecrem",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 7,
+    "name": "Azúcar 1 kg (12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 8,
+    "name": "Café molido (Bonka) 12 unid.",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 9,
+    "name": "Café molido (Gourmet) 12 unid.",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 10,
+    "name": "Fideos nº 1 250 g (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 11,
+    "name": "Fideos nº 4 250 g (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 12,
+    "name": "Garbanzos bote grande (12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 13,
+    "name": "Garbanzos bote pequeño (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 14,
+    "name": "Ketchup (bote plástico 6 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 15,
+    "name": "Ketchup en sobres (caja)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 16,
+    "name": "Leche 1 L desnatada",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 17,
+    "name": "Leche 1 L entera",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 18,
+    "name": "Leche 1 L semi",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 19,
+    "name": "Leche 1 L sin lactosa",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 20,
+    "name": "Macarrones 250 g (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 21,
+    "name": "Mayonesa (bote plástico 6 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 22,
+    "name": "Mayonesa en sobres (caja)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 23,
+    "name": "Mostaza en sobres (caja)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 24,
+    "name": "Nutella o Nocilla cristal pequeño (24 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 25,
+    "name": "Nesquik o ColaCao bote pequeño (12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 26,
+    "name": "Paté Mina lata (3 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 27,
+    "name": "Sal (caja 6 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 28,
+    "name": "Tomate Solís (bote grande)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 29,
+    "name": "Tomate Solís (bote pequeño)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 30,
+    "name": "Vino blanco cartón 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 31,
+    "name": "Vino rosado cartón 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 32,
+    "name": "Vino tinto cartón 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Alimentación",
+    "position": 33,
+    "name": "Vinagre bote pequeño plástico",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 34,
+    "name": "Amoniaco (botella 1 L)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 35,
+    "name": "Bayetas amarillas",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 36,
+    "name": "Bolsas basura grandes",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 37,
+    "name": "Cepillo escoba",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 38,
+    "name": "Desengrasante líquido 5 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 39,
+    "name": "Estropajo nanas",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 40,
+    "name": "Estropajos de fregar",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 41,
+    "name": "Fregasuelos lavanda 5 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 42,
+    "name": "Guantes (talla M)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 43,
+    "name": "Jabón lavavajillas para fregar",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 44,
+    "name": "Lejía 2 L",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 45,
+    "name": "Limpiacristales",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 46,
+    "name": "Mocho fregona",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 47,
+    "name": "Palo fregona/escoba",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 48,
+    "name": "Servilletas",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 49,
+    "name": "Servilletas blancas cuadradas (caja)",
+    "promotion": ""
+  },
+  {
+    "provider": "market",
+    "category": "Limpieza y consumibles",
+    "position": 50,
+    "name": "Vinagre limpieza 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Aguas",
+    "position": 1,
+    "name": "Agua Viladrau 1,5 L",
+    "promotion": "Oferta 10+2"
+  },
+  {
+    "provider": "drinks",
+    "category": "Aguas",
+    "position": 2,
+    "name": "Agua Viladrau 0,50 cl",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Aguas",
+    "position": 3,
+    "name": "Agua 5 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Leche",
+    "position": 4,
+    "name": "Leche entera (caja 6 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Leche",
+    "position": 5,
+    "name": "Leche semi (caja 6 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 6,
+    "name": "Cerveza Estrella lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 7,
+    "name": "Coca-Cola int. lata",
+    "promotion": "Oferta 10+2"
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 8,
+    "name": "Coca-Cola Zero lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 9,
+    "name": "Fanta naranja lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 10,
+    "name": "Fanta limón lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 11,
+    "name": "Nestea lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 12,
+    "name": "Nestea maracuyá lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 13,
+    "name": "Aquarius lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 14,
+    "name": "Aquarius naranja lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 15,
+    "name": "Red Bull lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 16,
+    "name": "Monster lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 17,
+    "name": "Trinaranjus lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Latas",
+    "position": 18,
+    "name": "Tónica lata",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Botellas de 2 litros",
+    "position": 19,
+    "name": "Coca-Cola 2 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Botellas de 2 litros",
+    "position": 20,
+    "name": "Coca-Cola Zero 2 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Botellas de 2 litros",
+    "position": 21,
+    "name": "Fanta naranja 2 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Botellas de 2 litros",
+    "position": 22,
+    "name": "Fanta limón 2 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Otros formatos de bebidas",
+    "position": 23,
+    "name": "Cerveza Xibeca 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Otros formatos de bebidas",
+    "position": 24,
+    "name": "Prime",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Otros formatos de bebidas",
+    "position": 25,
+    "name": "Powerade",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Otros formatos de bebidas",
+    "position": 26,
+    "name": "Cacaolat 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Otros formatos de bebidas",
+    "position": 27,
+    "name": "Cacaolat 200 ml",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 28,
+    "name": "Arroz 1 kg",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 29,
+    "name": "Sal 500 g",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 30,
+    "name": "Azúcar 1 kg",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 31,
+    "name": "Aceite girasol 1 L (caja)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 32,
+    "name": "Garbanzos bote 500 g",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Alimentación",
+    "position": 33,
+    "name": "Alubias 500 g",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 34,
+    "name": "Papel WC 4 rollos (36 paquetes)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 35,
+    "name": "Jabón lavavajillas para fregar",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 36,
+    "name": "Lejía 1 L para venta (caja 12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 37,
+    "name": "Suavizante ropa 1 L",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 38,
+    "name": "Lavavajillas concentrado (caja 12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 39,
+    "name": "Limpiasuelos tipo Xampa (caja 12 unid.)",
+    "promotion": ""
+  },
+  {
+    "provider": "drinks",
+    "category": "Droguería y consumibles",
+    "position": 40,
+    "name": "Rollo papel cocina 2 unid. para vender (caja 36 unid.)",
+    "promotion": ""
+  }
+]

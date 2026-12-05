@@ -8,5 +8,12 @@
 - [x] Implantar aportación, revisión, rechazo y sustitución de certificados
 - [x] Actualizar workspace y panel master con estados, filtros, descargas y avisos
 - [x] Ejecutar 21 pruebas automatizadas, generación local con PDF originales y lectura real en escritorio/móvil
-- [ ] Verificar escrituras integrales, aislamiento entre trabajadores, renovación anual y dispositivos físicos — bloqueado por ausencia de entorno aislado y dispositivos; no introducir firmas ni certificados ficticios en producción
+- [ ] Verificar escrituras documentales desde interfaz, renovación anual y dispositivos físicos — pendiente de entorno de aplicación aislado y dispositivos; los permisos y transacciones SQL ya están probados localmente
 - [x] Entregar informe técnico con pruebas ejecutadas y limitaciones reales
+- [x] Completar 14 pruebas documentales en PostgreSQL local aislado, sin escrituras ficticias en producción
+- [x] Implementar /pedidos aislado: acceso de tiendas, catálogo, autoguardado, compras, bebidas, histórico y administración según el archivo recibido
+- [ ] Configurar acceso seguro de la encargada — pendiente de su correo
+- [x] Verificar acceso real de cuatro tiendas, catálogos 50/40, búsqueda y siete anchos; ejecutar 57 pruebas y documentar resultados
+- [ ] Completar prueba integral de escritura desde interfaz y panel máster — necesita cuenta invitada y entorno de aplicación aislado sin pedidos ficticios en producción
+- [ ] Completar PWA instalable y validación de desconexión, exportaciones, recuperación y tiempo real entre dispositivos — pendiente de verificación integral aislada
+- [ ] Publicar Pedidos — espera validación expresa del propietario; no publicar automáticamente

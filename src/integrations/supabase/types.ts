@@ -288,6 +288,410 @@ export type Database = {
         }
         Relationships: []
       }
+      order_access_attempts: {
+        Row: {
+          created_at: string
+          fingerprint: string
+          id: number
+          shop_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fingerprint: string
+          id?: never
+          shop_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string
+          id?: never
+          shop_id?: string | null
+        }
+        Relationships: []
+      }
+      order_categories: {
+        Row: {
+          active: boolean
+          id: string
+          name: string
+          position: number
+          provider: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          id?: string
+          name: string
+          position?: number
+          provider: string
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          name?: string
+          position?: number
+          provider?: string
+        }
+        Relationships: []
+      }
+      order_devices: {
+        Row: {
+          created_at: string
+          expires_at: string
+          pin_version: number
+          revoked_at: string | null
+          session_id: string
+          shop_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          pin_version: number
+          revoked_at?: string | null
+          session_id: string
+          shop_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          pin_version?: number
+          revoked_at?: string | null
+          session_id?: string
+          shop_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_devices_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "order_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_history_lines: {
+        Row: {
+          category_name: string
+          format: string
+          id: string
+          out_of_stock: boolean
+          pending: number
+          product_id: string
+          product_name: string
+          purchase_id: string
+          purchased: number
+          quantity: number
+          shop_id: string
+          shop_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_name: string
+          format: string
+          id?: string
+          out_of_stock: boolean
+          pending: number
+          product_id: string
+          product_name: string
+          purchase_id: string
+          purchased: number
+          quantity: number
+          shop_id: string
+          shop_name: string
+        }
+        Update: {
+          category_name?: string
+          format?: string
+          id?: string
+          out_of_stock?: boolean
+          pending?: number
+          product_id?: string
+          product_name?: string
+          purchase_id?: string
+          purchased?: number
+          quantity?: number
+          shop_id?: string
+          shop_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_history_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "order_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_history_lines_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "order_purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_history_lines_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "order_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_lines: {
+        Row: {
+          out_of_stock: boolean
+          product_id: string
+          purchased: number
+          quantity: number
+          revision: number
+          shop_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          out_of_stock?: boolean
+          product_id: string
+          purchased?: number
+          quantity?: number
+          revision?: number
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          out_of_stock?: boolean
+          product_id?: string
+          purchased?: number
+          quantity?: number
+          revision?: number
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "order_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_lines_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "order_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_operations: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          result: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id: string
+          result: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          result?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
+      order_products: {
+        Row: {
+          active: boolean
+          archived: boolean
+          category_id: string
+          format: string
+          id: string
+          name: string
+          notes: string
+          position: number
+          promotion: string
+          provider: string
+          seed_key: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          archived?: boolean
+          category_id: string
+          format?: string
+          id?: string
+          name: string
+          notes?: string
+          position?: number
+          promotion?: string
+          provider: string
+          seed_key?: string | null
+        }
+        Update: {
+          active?: boolean
+          archived?: boolean
+          category_id?: string
+          format?: string
+          id?: string
+          name?: string
+          notes?: string
+          position?: number
+          promotion?: string
+          provider?: string
+          seed_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "order_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_purchases: {
+        Row: {
+          created_by: string
+          finished_at: string | null
+          id: string
+          observations: string
+          prepared_snapshot: Json | null
+          provider: string
+          shop_id: string | null
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_by: string
+          finished_at?: string | null
+          id?: string
+          observations?: string
+          prepared_snapshot?: Json | null
+          provider: string
+          shop_id?: string | null
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          created_by?: string
+          finished_at?: string | null
+          id?: string
+          observations?: string
+          prepared_snapshot?: Json | null
+          provider?: string
+          shop_id?: string | null
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_purchases_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "order_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_roles: {
+        Row: {
+          role: string
+          shop_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role: string
+          shop_id?: string | null
+          user_id: string
+        }
+        Update: {
+          role?: string
+          shop_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_roles_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "order_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_settings: {
+        Row: {
+          drinks_phone: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          drinks_phone?: string
+          id?: string
+        }
+        Update: {
+          drinks_phone?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      order_shops: {
+        Row: {
+          active: boolean
+          auth_user_id: string | null
+          id: string
+          last_drinks_at: string | null
+          last_market_at: string | null
+          name: string
+          pin_hash: string | null
+          pin_version: number
+          position: number
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          auth_user_id?: string | null
+          id?: string
+          last_drinks_at?: string | null
+          last_market_at?: string | null
+          name: string
+          pin_hash?: string | null
+          pin_version?: number
+          position?: number
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          auth_user_id?: string | null
+          id?: string
+          last_drinks_at?: string | null
+          last_market_at?: string | null
+          name?: string
+          pin_hash?: string | null
+          pin_version?: number
+          position?: number
+          slug?: string
+        }
+        Relationships: []
+      }
       portal_documents: {
         Row: {
           doc_key: string
@@ -687,6 +1091,51 @@ export type Database = {
         }
         Returns: boolean
       }
+      order_change_quantity: {
+        Args: {
+          p_delta: number
+          p_operation: string
+          p_product: string
+          p_revision: number
+          p_shop: string
+          p_user: string
+          p_value: number
+        }
+        Returns: Json
+      }
+      order_check_pin: {
+        Args: { p_fingerprint: string; p_pin: string; p_shop: string }
+        Returns: boolean
+      }
+      order_current_shop: { Args: Record<PropertyKey, never>; Returns: string }
+      order_finish_drinks: {
+        Args: { p_purchase: string; p_user: string }
+        Returns: string
+      }
+      order_finish_market: {
+        Args: { p_purchase: string; p_user: string }
+        Returns: string
+      }
+      order_is_master: { Args: Record<PropertyKey, never>; Returns: boolean }
+      order_mark_market: {
+        Args: {
+          p_mark: string
+          p_operation: string
+          p_product: string
+          p_purchase: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      order_prepare_drinks: {
+        Args: { p_shop: string; p_user: string }
+        Returns: string
+      }
+      order_set_shop_pin: {
+        Args: { p_pin: string; p_shop: string; p_user: string }
+        Returns: undefined
+      }
+      order_start_market: { Args: { p_user: string }; Returns: string }
       process_document_calendar: {
         Args: Record<PropertyKey, never>
         Returns: undefined

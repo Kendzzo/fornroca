@@ -5,3 +5,8 @@
 - Preserve document template versions, store previews and signed PDFs in private `worker-files/<worker_id>/vault/`, and finalize signatures with transactional database operations; immutable evidence and idempotent retries protect the document history.
 - Generate annual medical declarations from shared server PDF code and run the SQL document calendar daily; active-worker triggers handle new assignments immediately without continuous polling.
 - Tests import the same server PDF and validation modules using explicit npm-specifier aliases in test and application TypeScript configuration; this keeps the tested logic identical to deployed logic.
+- Database mutation tests accept only a temporary local Unix socket and replay the actual migrations, excluding the hosted scheduler; this prevents test evidence from entering production.
+- Procurement uses separate order_* tables, a separate browser auth storage key, and lazy-loaded private pages; worker credentials and public-site behavior remain isolated.
+- Procurement writes go through order-api with server-derived roles, device expiry and revocation; quantity deltas are idempotent RPC operations and absolute edits require matching revisions.
+- Procurement purchase finalization locks shops before quantities and subtracts only handled units; immutable history snapshots preserve commercial names and concurrent requests.
+- Procurement realtime uses private data-free per-shop/master doorbells, with debounced refreshes; never broadcast order rows publicly.

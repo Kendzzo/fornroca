@@ -1,0 +1,23 @@
+.orders-app { min-height:100dvh; background:hsl(var(--background)); color:hsl(var(--foreground)); font-size:20px; line-height:1.5; letter-spacing:0; }
+.orders-app h1,.orders-app h2,.orders-app h3 { font-family:'DM Sans',system-ui,sans-serif; font-weight:600; letter-spacing:0; }
+.orders-app h1 { font-size:30px; line-height:1.2; }
+.orders-app h2 { font-size:26px; line-height:1.3; }
+.orders-app button { min-height:56px; font-size:18px; white-space:normal; line-height:1.3; }
+.orders-app input,.orders-app select,.orders-app textarea { min-height:56px; font-size:20px; border:1px solid hsl(var(--input)); border-radius:4px; background:hsl(var(--background)); color:hsl(var(--foreground)); padding:12px; max-width:100%; }
+.orders-app input:focus-visible,.orders-app select:focus-visible,.orders-app textarea:focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
+.orders-app input[type=checkbox] { min-height:24px; width:24px; accent-color:hsl(var(--primary)); }
+.orders-app .orders-provider { min-height:190px; justify-content:flex-start; align-items:flex-start; flex-direction:column; padding:28px; gap:20px; text-align:left; font-size:24px; border-radius:8px; }
+.orders-app .orders-provider svg { width:42px; height:42px; }
+.orders-app .orders-count { width:72px; height:56px; text-align:center; font-size:28px; padding:4px; font-variant-numeric:tabular-nums; }
+.orders-app .orders-step { width:56px; height:56px; padding:0; flex-shrink:0; }
+.orders-app .orders-step svg { width:24px; height:24px; }
+.orders-app .orders-product { display:grid; grid-template-columns:minmax(0,1fr) 200px; align-items:center; gap:20px; padding:24px 0; border-bottom:1px solid hsl(var(--border)); }
+.orders-app .orders-product-name { overflow-wrap:anywhere; }
+.orders-app .orders-table { width:100%; border-collapse:separate; border-spacing:0; font-size:18px; }
+.orders-app .orders-table th,.orders-app .orders-table td { border-bottom:1px solid hsl(var(--border)); padding:12px; text-align:center; vertical-align:middle; }
+.orders-app .orders-table th { position:sticky; top:0; background:hsl(var(--muted)); z-index:2; }
+.orders-app .orders-table th:first-child,.orders-app .orders-table td:first-child { position:sticky; left:0; text-align:left; background:hsl(var(--background)); z-index:1; min-width:200px; max-width:280px; overflow-wrap:anywhere; }
+.orders-app .orders-table th:first-child { z-index:3; background:hsl(var(--muted)); }
+.orders-app .orders-table td:last-child { background:hsl(var(--accent)); font-weight:700; font-size:24px; }
+@media(max-width:540px) { .orders-app .orders-product { grid-template-columns:minmax(0,1fr); gap:12px; } .orders-app .orders-provider { min-height:160px; } }
+@media print { .orders-app header,.orders-app nav,.orders-app button,.orders-app input,.orders-app select,.orders-no-print { display:none!important; } .orders-app .orders-table th,.orders-app .orders-table td:first-child { position:static; } .orders-app .orders-scroll { overflow:visible!important; max-height:none!important; } }
