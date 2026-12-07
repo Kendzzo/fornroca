@@ -10,3 +10,4 @@
 - Procurement writes go through order-api with server-derived roles, device expiry and revocation; quantity deltas are idempotent RPC operations and absolute edits require matching revisions.
 - Procurement purchase finalization locks shops before quantities and subtracts only handled units; immutable history snapshots preserve commercial names and concurrent requests.
 - Procurement realtime uses private data-free per-shop/master doorbells, with debounced refreshes; never broadcast order rows publicly.
+- Manager invitations use the worker owner's authenticated client and the existing order-api authorization, not the isolated shop session, to preserve owner-only provisioning.

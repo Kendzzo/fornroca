@@ -10,6 +10,7 @@ import { birthCode, normalizeDni, PORTAL_DOCUMENTS, PortalDocument } from '@/por
 import { openPrivateFile, safeFileName, validateFile } from '@/portal/files';
 import { InfoHint } from './InfoHint';
 import { DocumentAdmin } from './DocumentAdmin';
+import { OrdersInvitation } from './OrdersInvitation';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Worker = Tables<'workers'>;
@@ -252,6 +253,7 @@ export function AdminPanel() {
         <h2 className="heading-editorial text-foreground">Gestión de trabajadores</h2>
         <p className="text-lg text-muted-foreground">Primero los documentos comunes; después, las fichas individuales.</p>
       </div>
+      <OrdersInvitation />
       <DocumentAdmin />
       <SharedDocuments />
       <AddWorker onAdded={load} />

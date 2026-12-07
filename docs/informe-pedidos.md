@@ -31,7 +31,7 @@ Se han probado concurrencia de pulsaciones, reintentos, aislamiento SQL, caducid
 
 ## Pendientes antes de afirmar preparación para producción
 
-1. **Correo de la encargada:** falta para enviar una invitación segura y asignar el rol; no existe una contraseña máster predecible.
+1. **Invitación de la encargada:** correo confirmado y botón preparado en Gestión (Master) del portal laboral; envío pendiente de sesión autenticada del propietario. Solo se guardan datos de acceso, sin perfiles personales adicionales; no existe una contraseña máster predecible.
 2. **Recorrido integral autenticado de la encargada y escritura desde interfaz:** pendiente de cuenta y entorno de aplicación aislado; SQL aprobado no acredita el recorrido completo.
 3. **Desconexión y sincronización entre varios dispositivos reales:** implementadas, pero falta ejercitar pérdida/recuperación, conflictos, renovación y avisos privados completos.
 4. **PWA instalable:** no implementada todavía. El acceso web no necesita instalación.

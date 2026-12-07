@@ -12,7 +12,9 @@
 - [x] Entregar informe técnico con pruebas ejecutadas y limitaciones reales
 - [x] Completar 14 pruebas documentales en PostgreSQL local aislado, sin escrituras ficticias en producción
 - [x] Implementar /pedidos aislado: acceso de tiendas, catálogo, autoguardado, compras, bebidas, histórico y administración según el archivo recibido
-- [ ] Configurar acceso seguro de la encargada — pendiente de su correo
+- [x] Confirmar correo de la encargada y guardar únicamente datos de acceso, sin perfiles personales adicionales
+- [x] Preparar envío de invitación en Gestión (Master) con el correo confirmado
+- [ ] Enviar invitación y verificar acceso seguro de la encargada — necesita sesión autenticada del propietario; correo confirmado
 - [x] Verificar acceso real de cuatro tiendas, catálogos 50/40, búsqueda y siete anchos; ejecutar 57 pruebas y documentar resultados
 - [ ] Completar prueba integral de escritura desde interfaz y panel máster — necesita cuenta invitada y entorno de aplicación aislado sin pedidos ficticios en producción
 - [ ] Completar PWA instalable y validación de desconexión, exportaciones, recuperación y tiempo real entre dispositivos — pendiente de verificación integral aislada
