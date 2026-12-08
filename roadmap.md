@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Portal /treballadors: acceso DNI + fecha, navegación guiada y ayudas
 - [x] Contratos, archivos personales y PDF comunes gestionables
+- [x] Añadir un apartado visible de contratos, un PDF por trabajador, lector por páginas y propuesta revisable de datos de acceso desde el PDF
 - [x] Auditar PDF maestros, campos AcroForm, arquitectura y permisos actuales
 - [x] Añadir configuración corporativa con el domicilio confirmado «Server, 18, Palol d’Onyar, Girona», plantillas versionadas y asignaciones automáticas conservando el histórico
 - [x] Generar en servidor PDF personalizados y firmados, con evidencias, hash e idempotencia

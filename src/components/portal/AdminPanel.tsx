@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Eye, FileUp, UserPlus, Loader2, FileText, FolderUp, X } from 'lucide-react';
+import { Eye, FileUp, UserPlus, Loader2, FileText, FolderUp, ScanSearch, X } from 'lucide-react';
 import { birthCode, normalizeDni, PORTAL_DOCUMENTS, PortalDocument } from '@/portal/documents';
 import { openPrivateFile, safeFileName, validateFile } from '@/portal/files';
 import { InfoHint } from './InfoHint';
 import { DocumentAdmin } from './DocumentAdmin';
 import { OrdersInvitation } from './OrdersInvitation';
+import { ContractAdmin, ContractUploadButton } from './ContractAdmin';
+import { readContractPdf } from '@/portal/contract-pdf';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Worker = Tables<'workers'>;
@@ -100,7 +102,25 @@ function SharedDocuments() {
 function AddWorker({ onAdded }: { onAdded: () => void }) {
   const [name, setName] = useState(''); const [dni, setDni] = useState('');
   const [d, setD] = useState(''); const [m, setM] = useState(''); const [y, setY] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false); const [reading, setReading] = useState(false);
+  const contractInput = useRef<HTMLInputElement>(null);
+  const readContract = async (file: File) => {
+    const invalid = validateFile(file, true);
+    if (invalid) return toast.error(invalid);
+    setReading(true);
+    try {
+      const fields = await readContractPdf(file);
+      if (fields.fullName) setName(fields.fullName);
+      if (fields.dni) setDni(fields.dni);
+      if (fields.day) setD(fields.day);
+      if (fields.month) setM(fields.month);
+      if (fields.year) setY(fields.year);
+      if (fields.fullName || fields.dni || fields.day) toast.success('Datos copiados del contrato. Revísalos antes de dar de alta.');
+      else toast.error(fields.hasText ? 'No he encontrado los datos. Escríbelos manualmente en los recuadros.' : 'Este PDF no contiene texto legible. Escribe los datos manualmente; el contrato se podrá subir igualmente.');
+    } catch {
+      toast.error('No se pudo leer este PDF. Escribe los datos manualmente.');
+    } finally { setReading(false); }
+  };
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !dni || !d || !m || !y) return toast.error('Rellena todos los campos.');
@@ -115,8 +135,20 @@ function AddWorker({ onAdded }: { onAdded: () => void }) {
   return (
     <section className="space-y-4 rounded-md border border-border bg-card p-5 md:p-6">
       <div className="flex items-center gap-2">
-        <h3 className="heading-section text-foreground">Añadir un trabajador</h3>
-        <InfoHint text="Estos serán sus datos de entrada: primero el DNI y después esta fecha de nacimiento." />
+        <h3 className="heading-section text-foreground">1. Añadir un trabajador</h3>
+        <InfoHint text="Estos serán sus datos de entrada: primero el DNI y después esta fecha de nacimiento. Si ya está dado de alta, pasa directamente al apartado de contratos." />
+      </div>
+      <div className="flex flex-col gap-3 rounded-md border border-border bg-secondary p-4 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">¿Tienes su contrato en PDF?</p>
+          <p className="text-sm text-muted-foreground">Puedo intentar copiar su nombre, DNI y fecha. Nada se guarda hasta que pulses «Dar de alta».</p>
+        </div>
+        <Button type="button" variant="outline" disabled={reading} onClick={() => contractInput.current?.click()}>
+          {reading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ScanSearch className="mr-2 h-4 w-4" />}
+          {reading ? 'Leyendo PDF…' : 'Leer datos del contrato'}
+        </Button>
+        <input ref={contractInput} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label="Seleccionar contrato para leer los datos"
+          onChange={(event) => { const file = event.target.files?.[0]; if (file) void readContract(file); event.target.value = ''; }} />
       </div>
       <form onSubmit={add} className="grid gap-4 md:grid-cols-[2fr_1.3fr_2fr_auto] md:items-end">
         <div className="space-y-1"><Label htmlFor="n">Nombre completo</Label><Input id="n" value={name} onChange={(e) => setName(e.target.value)} /></div>
@@ -134,22 +166,9 @@ function AddWorker({ onAdded }: { onAdded: () => void }) {
 }
 
 function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Worker; sigs: Sig[]; files: WFile[]; onChange: () => void; onClose: () => void }) {
-  const [busy, setBusy] = useState<'contract' | 'document' | null>(null);
+  const [busy, setBusy] = useState<'document' | null>(null);
   const carnets = files.filter((file) => file.kind === 'carnet');
   const otherFiles = files.filter((file) => file.kind === 'document');
-
-  const uploadContract = async (file: File) => {
-    const invalid = validateFile(file, true);
-    if (invalid) return toast.error(invalid);
-    setBusy('contract');
-    const path = `${worker.id}/contract/${Date.now()}-${safeFileName(file.name)}`;
-    const { error: uploadError } = await supabase.storage.from('worker-files').upload(path, file, { contentType: 'application/pdf' });
-    if (uploadError) { setBusy(null); return toast.error('No se pudo subir el contrato.'); }
-    const { error } = await supabase.from('workers').update({ contract_path: path }).eq('id', worker.id);
-    setBusy(null);
-    if (error) return toast.error('No se pudo vincular el contrato a este trabajador.');
-    toast.success('Contrato subido correctamente'); onChange();
-  };
 
   const uploadDocument = async (file: File) => {
     const invalid = validateFile(file);
@@ -180,11 +199,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
       <section className="space-y-3">
         <div className="flex items-center gap-2"><h4 className="font-medium">Contrato</h4><InfoHint text="Este PDF es privado y solo lo verán este trabajador y el administrador." /></div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className={`inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm ${busy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
-            {busy === 'contract' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-            {worker.contract_path ? 'Sustituir contrato (PDF)' : 'Subir contrato (PDF)'}
-            <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={busy !== null} onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadContract(f); e.target.value = ''; }} />
-          </label>
+          <ContractUploadButton worker={worker} onUploaded={onChange} />
           {worker.contract_path && <Button type="button" variant="outline" onClick={() => openPrivateFile(worker.contract_path ?? '')}><Eye className="mr-2 h-4 w-4" /> Ver contrato</Button>}
           {!worker.is_master && <Button type="button" variant={worker.active ? 'destructive' : 'default'} onClick={toggle}>{worker.active ? 'Dar de baja' : 'Reactivar'}</Button>}
           {!worker.is_master && <InfoHint text={worker.active ? 'Al dar de baja, la persona no podrá entrar en el portal. Sus documentos y firmas se conservan.' : 'Al reactivar, la persona podrá volver a entrar con su DNI y fecha de nacimiento.'} />}
@@ -251,12 +266,13 @@ export function AdminPanel() {
     <section className="space-y-6">
       <div className="space-y-2">
         <h2 className="heading-editorial text-foreground">Gestión de trabajadores</h2>
-        <p className="text-lg text-muted-foreground">Primero los documentos comunes; después, las fichas individuales.</p>
+        <p className="text-lg text-muted-foreground">Para una persona nueva: primero dala de alta y después sube su contrato. Si ya existe, ve directamente al apartado 2.</p>
       </div>
+      <AddWorker onAdded={load} />
+      <ContractAdmin workers={workers} onChange={load} />
       <OrdersInvitation />
       <DocumentAdmin />
       <SharedDocuments />
-      <AddWorker onAdded={load} />
       <div className="space-y-2">
         <Label htmlFor="worker-search" className="text-lg">Buscar un trabajador</Label>
         <Input id="worker-search" placeholder="Escribe su nombre o DNI" value={q} onChange={(e) => setQ(e.target.value)} className="h-12" />
