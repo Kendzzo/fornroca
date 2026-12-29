@@ -21,7 +21,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: node scripts/comandes-check.mjs
-      - run: npm ci
+      - run: npm install
       - run: npm run build
       - name: Confirm both entrypoints and PWA assets
         run: |
