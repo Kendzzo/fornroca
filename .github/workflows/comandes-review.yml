@@ -1,0 +1,32 @@
+name: Validate private Comandas (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'comandes/**'
+      - 'public/comandes/**'
+      - 'scripts/comandes-check.mjs'
+      - 'docs/comandes/**'
+      - 'vite.config.ts'
+      - '.github/workflows/comandes-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: node scripts/comandes-check.mjs
+      - run: npm ci
+      - run: npm run build
+      - name: Confirm both entrypoints and PWA assets
+        run: |
+          test -f dist/index.html
+          test -f dist/comandes/index.html
+          test -f dist/comandes/manifest.webmanifest
+          test -f dist/comandes/icon-192.png
+          test -f dist/comandes/icon-512.png
