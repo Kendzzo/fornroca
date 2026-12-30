@@ -5,6 +5,14 @@ import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
   base: "/",
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        comandes: path.resolve(__dirname, "comandes/index.html"),
+      },
+    },
+  },
   server: {
     host: "::",
     port: 8080,
@@ -19,3 +27,4 @@ export default defineConfig(({ mode }) => ({
     },
   },
 }));
+
