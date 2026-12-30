@@ -1,5 +1,6 @@
 
 import { client } from "./auth.js";
+import { ACCOUNTS, accountForRoute, managedAccounts, validPassword } from "../supabase/functions/_shared/comandas-accounts.js";
 (function(){
 
 
@@ -174,9 +175,10 @@ function allowed(r){return !!access&&!!r&&(access.role==='admin'||(access.role==
 function defaultRoute(){return access.role==='store'?{type:'store',name:access.store}:{type:access.role};}
 function login(message=''){
   state.role=null; access=null;state.catalog=null;state.config=null;ordCtx=null;retCtx=null;window._arch=null;window._closing=null;seen.clear();
-  root().innerHTML='<div class="fr-shell">'+topbar('Acceso interno')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas · acceso privado</h1><p class="fr-muted">Solo para personal autorizado de Forn Roca.</p><form id="fr-login"><div class="fr-field"><label for="fr-email">Correo electrónico</label><input id="fr-email" type="email" autocomplete="username" required></div><div class="fr-field"><label for="fr-password">Contraseña</label><input id="fr-password" type="password" autocomplete="current-password" required></div><button class="fr-btn fr-btn-primary fr-btn-block">Entrar</button></form><p id="fr-auth-status" role="alert"></p></div></div></div>';
+  const selected=accountForRoute(hashRoute());
+  root().innerHTML='<div class="fr-shell">'+topbar('Acceso interno')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas · acceso privado</h1><p class="fr-muted">Solo para personal autorizado de Forn Roca.</p><form id="fr-login"><div class="fr-field"><label for="fr-account">Acceso</label><select id="fr-account" required><option value="">Selecciona tu tienda o función</option>'+ACCOUNTS.map(a=>'<option value="'+a.id+'"'+(selected?.id===a.id?' selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select></div><div class="fr-field"><label for="fr-password">Contraseña</label><input id="fr-password" type="password" autocomplete="current-password" required></div><button class="fr-btn fr-btn-primary fr-btn-block">Entrar</button></form><p id="fr-auth-status" role="alert"></p></div></div></div>';
   $('fr-auth-status').textContent=message;
-  $('fr-login').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;$('fr-auth-status').textContent='Comprobando…';try{const {error}=await client.auth.signInWithPassword({email:$('fr-email').value,password:$('fr-password').value});if(error)throw error;await init();}catch{$('fr-auth-status').textContent='No se ha podido iniciar sesión. Comprueba tus datos.';button.disabled=false;}});
+  $('fr-login').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');const account=ACCOUNTS.find(a=>a.id===$('fr-account').value);if(!account)return;button.disabled=true;$('fr-auth-status').textContent='Comprobando…';try{const password=$('fr-password').value;$('fr-password').value='';const {error}=await client.auth.signInWithPassword({email:account.email,password});if(error)throw error;await init();}catch{const status=$('fr-auth-status');if(status)status.textContent='No se ha podido iniciar sesión. Comprueba tus datos.';button.disabled=false;}});
 }
 async function logout(){if(dirty())return toast("Hay cambios pendientes. Espera al guardado o recarga si falló.");clearTimeout(ordTimer);clearTimeout(retTimer);await client.auth.signOut({scope:'local'});login();}
 async function initializeSeed(){
@@ -200,7 +202,7 @@ async function init(){
     access=result.data;
     const cat=await sGet('catalog'), cfg=await sGet('config');
     if(!cat||!cfg){
-      root().innerHTML='<div class="fr-shell">'+topbar('Puesta en marcha')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas pendientes de configurar</h1>'+(access.role==='admin'?'<p class="fr-muted">Importa el archivo JSON inicial privado. No se sobrescriben registros.</p><input type="file" id="fr-seed" accept="application/json,.json"><button class="fr-btn fr-btn-primary" onclick="FR.initializeSeed()">Importar datos iniciales</button>':'<p>Administración debe configurar el catálogo antes de empezar.</p>')+'<p><button class="fr-btn fr-btn-secondary" onclick="FR.goHome()">Salir</button></p></div></div></div>';return;
+      root().innerHTML='<div class="fr-shell">'+topbar('Puesta en marcha')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas pendientes de configurar</h1>'+(access.role==='admin'?'<p class="fr-muted">Importa el archivo JSON inicial privado. No se sobrescriben registros.</p><input type="file" id="fr-seed" accept="application/json,.json"><button class="fr-btn fr-btn-primary" onclick="FR.initializeSeed()">Importar datos iniciales</button><div id="fr-access-panel" style="margin-top:20px;"></div>':'<p>Administración debe configurar el catálogo antes de empezar.</p>')+'<p><button class="fr-btn fr-btn-secondary" onclick="FR.goHome()">Salir</button></p></div></div></div>';if(access.role==='admin')void renderAccessAccounts('fr-access-panel');return;
     }
     state.catalog=cat;state.config=cfg;
     const requested=hashRoute();state.role=allowed(requested)?requested:defaultRoute();
@@ -351,35 +353,43 @@ async function autoSaveReturns(){
 }
 
 /* ---------- obrador ---------- */
+function dailyProduction(date,orders,versions,daysOff,catalog){
+  const shops=STORES.map(store=>{
+    const rec=orders[store]||null, closed=isClosed(store,date,daysOff);
+    const units=dayUnits(store,date,rec,versions[store]||[],daysOff,catalog);
+    const lines=catalog.map(p=>({id:p.id,name:p.name,units:units[p.id]||0})).filter(p=>p.units>0);
+    return {store,closed,submitted:!!rec?._t,last:rec?._t||null,units,lines,total:lines.reduce((n,p)=>n+p.units,0)};
+  });
+  return {shops,grand:shops.reduce((n,shop)=>n+shop.total,0),products:catalog.map(p=>({id:p.id,name:p.name,total:shops.reduce((n,shop)=>n+(shop.units[p.id]||0),0)})).filter(p=>p.total>0)};
+}
+let obradorRenderId=0;
 async function renderObrador(selDate){
+  const requestId=++obradorRenderId;
   const info=getTargetOrderDate(), date=selDate||info.target, mkey=monthKeyOf(date), day=dayOf(date);
-  const per={}, closed=[], times=[];
-  for(const s of STORES){
-    const month=await loadOrderMonth(s,mkey), versions=await loadStanding(s), rec=month[day]||null;
-    per[s]=dayUnits(s,date,rec,versions,holidays(),state.catalog);
-    if(isClosed(s,date,holidays())) closed.push(s); else if(rec&&rec._t) times.push(s+" "+stampTime(rec._t));
-  }
+  const today=fmtDate(new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Madrid"})));
+  const orders={},versions={};
+  await Promise.all(STORES.map(async s=>{const [month,standing]=await Promise.all([loadOrderMonth(s,mkey),loadStanding(s)]);orders[s]=month[day]||null;versions[s]=standing;}));
+  if(requestId!==obradorRenderId||state.role?.type!=='obrador'||!allowed(state.role))return;
+  const {shops,grand,products}=dailyProduction(date,orders,versions,holidays(),state.catalog);
+  const rows=products.map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td>'+shops.map(s=>'<td class="fr-mono">'+(s.units[p.id]||'–')+'</td>').join('')+'<td class="fr-mono fr-bold">'+p.total+'</td></tr>').join('');
+  const cards=shops.map(s=>{
+    const status=s.closed?'Cerrada':s.submitted?'Comanda guardada':s.total?'Solo comanda fija':'Sin comanda';
+    const detail=s.lines.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="fr-mono">'+p.units+'</td></tr>').join('');
+    return '<section class="fr-ticket fr-store-summary"><div class="fr-ticket-body"><div class="fr-row-between"><h2 class="fr-h2">'+esc(s.store)+'</h2><span class="fr-stamp '+(s.closed||!s.submitted?'closed':'open')+'">'+status+'</span></div><div class="fr-muted">'+(s.last&&!s.closed?'Actualizada: '+stampTime(s.last):s.closed?'No hay producción para esta tienda':'Sin envío manual registrado')+'</div><table class="fr-table"><thead><tr><th>Artículo</th><th>Unidades</th></tr></thead><tbody>'+(detail||'<tr><td colspan="2" class="fr-muted">Sin artículos</td></tr>')+'</tbody><tfoot><tr><td>Total tienda</td><td class="fr-mono">'+s.total+'</td></tr></tfoot></table></div></section>';
+  }).join('');
   const provisional=(date===info.target&&info.cutoffToday);
-  const totals={}; STORES.forEach(s=>totals[s]=0);
-  const rows=state.catalog.map(p=>{
-    let t=0; const cells=STORES.map(s=>{const v=per[s][p.id]||0;t+=v;totals[s]+=v;return '<td class="fr-mono">'+(v||"–")+'</td>';}).join("");
-    return t?'<tr><td class="fr-pname">'+esc(p.name)+'</td>'+cells+'<td class="fr-mono" style="font-weight:700;">'+t+'</td></tr>':"";
-  }).join("");
-  const grand=STORES.reduce((s,k)=>s+totals[k],0);
-  root().innerHTML='<div class="fr-shell">'+topbar("Obrador · Producción")+'<div class="fr-ticket"><div class="fr-ticket-body">'+
-   '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda consolidada</div><div class="fr-muted">'+dateHuman(date)+'</div></div><span class="fr-stamp '+(provisional?'closed':'open')+'"><span class="dot"></span>'+(provisional?'Provisional':'Confirmada')+'</span></div>'+
-   '<div style="margin-top:10px;"><input type="date" value="'+date+'" class="fr-num-input" style="width:auto;" onchange="FR.enterObrador(this.value)"/></div><hr class="fr-divider"/>'+
-   '<div class="fr-scroll"><table class="fr-table"><thead><tr><th>Artículo</th>'+STORES.map(s=>'<th style="text-align:center;">'+s.split(" ")[0]+(closed.indexOf(s)>=0?' ✕':'')+'</th>').join("")+'<th style="text-align:center;">Total</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="fr-muted">Sin pedidos para este día.</td></tr>')+'</tbody>'+
-   '<tfoot><tr><td>Total unidades</td>'+STORES.map(s=>'<td class="fr-mono">'+totals[s]+'</td>').join("")+'<td class="fr-mono">'+grand+'</td></tr></tfoot></table></div>'+
-   (closed.length?'<div class="fr-muted" style="margin-top:10px;">✕ Cerradas: '+closed.join(", ")+'</div>':'')+
-   (times.length?'<div class="fr-muted" style="margin-top:6px;">Últimas modificaciones: '+times.join(" · ")+'</div>':'')+
-   '</div></div></div>';
+  root().innerHTML='<div class="fr-shell fr-production">'+topbar("Obrador · Producción")+'<section class="fr-ticket"><div class="fr-ticket-body">'+
+   '<div class="fr-row-between"><div><h1 class="fr-h2">Comanda del día</h1><div class="fr-muted">Fecha de entrega: '+dateHuman(date)+'</div></div><span class="fr-stamp '+(provisional?'closed':'open')+'">'+(provisional?'En plazo':'Consulta')+'</span></div>'+
+   '<div class="fr-date-controls"><label for="fr-production-date">Fecha de entrega</label><input id="fr-production-date" type="date" value="'+date+'" class="fr-num-input" onchange="FR.enterObrador(this.value)"><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+today+'\')">Hoy</button><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+info.target+'\')">Próxima entrega</button></div>'+
+   '<div class="fr-row-between"><div class="fr-muted">Actualización automática cada 20 segundos · '+stampTime(Date.now())+'</div><strong>'+grand+' unidades</strong></div><hr class="fr-divider">'+
+   '<div class="fr-scroll"><table class="fr-table fr-consolidated"><thead><tr><th>Artículo</th>'+shops.map(s=>'<th class="fr-mono">'+esc(s.store)+'</th>').join('')+'<th class="fr-mono">Total</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="fr-muted">Sin artículos para esta fecha.</td></tr>')+'</tbody><tfoot><tr><td>Total unidades</td>'+shops.map(s=>'<td class="fr-mono">'+s.total+'</td>').join('')+'<td class="fr-mono">'+grand+'</td></tr></tfoot></table></div></div></section>'+
+   '<h2 class="fr-h2">Desglose por tienda</h2><div class="fr-store-summaries">'+cards+'</div></div>';
 }
 
 /* ---------- administración ---------- */
 async function renderAdmin(){
   if(access?.role!=='admin')return toast('Acceso no autorizado');
-  const tabs=[["catalog","Catálogo"],["standing","Comandas fijas"],["holidays","Festivos"],["returns","Abonos"],["closing","Cierre mensual"],["history","Histórico"],["config","Configuración"]];
+  const tabs=[["catalog","Catálogo"],["standing","Comandas fijas"],["holidays","Festivos"],["returns","Abonos"],["closing","Cierre mensual"],["history","Histórico"],["access","Accesos"],["config","Configuración"]];
   root().innerHTML='<div class="fr-shell">'+topbar("Administración")+'<div class="fr-tabs">'+tabs.map(t=>'<div class="fr-tab '+(adminTab===t[0]?'active':'')+'" onclick="FR.setAdminTab(\''+t[0]+'\')">'+t[1]+'</div>').join("")+'</div><div id="fr-admin-panel"></div></div>';
   if(adminTab==="catalog") renderAdminCatalog();
   else if(adminTab==="standing") await renderAdminStanding();
@@ -387,7 +397,37 @@ async function renderAdmin(){
   else if(adminTab==="returns") await renderAdminReturns();
   else if(adminTab==="closing") await renderAdminClosing();
   else if(adminTab==="history") await renderAdminHistory();
+  else if(adminTab==="access") await renderAccessAccounts("fr-admin-panel");
   else renderAdminConfig();
+}
+
+async function accessCall(body){
+  const {data,error}=await client.functions.invoke('comandas-access',{body});
+  if(error){
+    let message='No se pudo completar la operación. Verifica que el servicio de accesos está activo.';
+    try{const response=await error.context?.clone().json();if(typeof response?.error==='string')message=response.error;}catch{}
+    throw new Error(message);
+  }
+  return data;
+}
+async function renderAccessAccounts(target){
+  if(access?.role!=='admin'||!$(target))return;
+  const container=$(target);
+  container.innerHTML='<section class="fr-ticket"><div class="fr-ticket-body"><h2 class="fr-h2">Accesos de Comandas</h2><p class="fr-muted">Crea o cambia la contraseña de cada tienda y del Obrador. Las contraseñas existentes no se pueden consultar.</p><p role="status">Comprobando cuentas…</p></div></section>';
+  try{
+    const data=await accessCall({action:'list'});
+    if(access?.role!=='admin'||$(target)!==container)return;
+    const accounts=Array.isArray(data?.accounts)?data.accounts:[];
+    container.innerHTML='<section class="fr-ticket"><div class="fr-ticket-body"><h2 class="fr-h2">Accesos de Comandas</h2><p class="fr-muted">Solo afecta a Comandas; no modifica los PIN de compras.</p><div class="fr-scroll"><table class="fr-table"><thead><tr><th>Acceso</th><th>Estado</th></tr></thead><tbody>'+managedAccounts.map(a=>{const status=accounts.find(r=>r.id===a.id)?.status;return '<tr><td>'+esc(a.label)+'</td><td>'+({pending:'Sin configurar',configured:'Activo',conflict:'Revisar permiso'}[status]||'No disponible')+'</td></tr>';}).join('')+'</tbody></table></div><hr class="fr-divider"><form id="fr-access-form"><div class="fr-field"><label for="fr-access-account">Acceso</label><select id="fr-access-account" required><option value="">Selecciona</option>'+managedAccounts.filter(a=>accounts.some(r=>r.id===a.id&&(r.status==='pending'||r.status==='configured'))).map(a=>'<option value="'+a.id+'">'+esc(a.label)+'</option>').join('')+'</select></div><div class="fr-field"><label for="fr-access-password">Nueva contraseña</label><input id="fr-access-password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></div><div class="fr-field"><label for="fr-access-repeat">Repetir contraseña</label><input id="fr-access-repeat" type="password" autocomplete="new-password" required></div><p class="fr-muted">Al menos 12 caracteres, con letras y números. Comunícala por un canal privado. Las sesiones antiguas pueden permanecer válidas hasta la caducidad de su token.</p><button class="fr-btn fr-btn-primary fr-btn-block">Crear o cambiar contraseña</button><p id="fr-access-status" role="alert"></p></form></div></section>';
+    $('fr-access-form').addEventListener('submit',async e=>{
+      e.preventDefault();const button=e.target.querySelector('button'),password=$('fr-access-password').value,repeat=$('fr-access-repeat').value,identity=$('fr-access-account').value,status=$('fr-access-status');
+      if(!validPassword(password)||password!==repeat){status.textContent='Verifica la contraseña y su repetición.';return;}
+      if(!identity||!confirm('¿Confirmas crear o cambiar la contraseña de este acceso de Comandas?'))return;
+      button.disabled=true;$('fr-access-password').value='';$('fr-access-repeat').value='';status.textContent='Guardando…';
+      try{await accessCall({action:'setPassword',account:identity,password});toast('Acceso actualizado');await renderAccessAccounts(target);}
+      catch(error){status.textContent=error.message;button.disabled=false;}
+    });
+  }catch(error){if($(target)===container){container.innerHTML='<section class="fr-ticket"><div class="fr-ticket-body"><h2 class="fr-h2">Accesos</h2><p role="alert">'+esc(error.message)+'</p></div></section>';}}
 }
 
 function renderAdminCatalog(){

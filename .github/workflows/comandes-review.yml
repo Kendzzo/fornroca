@@ -6,6 +6,9 @@ on:
       - 'comandes/**'
       - 'public/comandes/**'
       - 'scripts/comandes-check.mjs'
+      - 'scripts/comandes-access-test.mjs'
+      - 'supabase/functions/comandas-access/**'
+      - 'supabase/functions/_shared/comandas-accounts.js'
       - 'scripts/comandes-rls-test.sql'
       - 'docs/comandes/**'
       - 'vite.config.ts'
@@ -35,6 +38,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: node scripts/comandes-check.mjs
+      - run: node scripts/comandes-access-test.mjs
       - name: Verify RLS in disposable PostgreSQL
         env:
           PGPASSWORD: local-test-only
