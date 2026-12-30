@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/dialog';
 import { orderAction,ordersClient } from './api';
 import { Exports } from './Exports';
+import { ProductArt } from './ProductArt';
 import type { Snapshot,Supplier } from './model';
 type Entity='product'|'category'|'shop';
 type Fields={id?:string;name:string;position:number;active:boolean;provider?:Supplier;category_id?:string;format?:string;promotion?:string;notes?:string;archived?:boolean;pin?:string};
@@ -21,7 +22,7 @@ export function OrdersAdmin({data,onBack,onRefresh}:{data:Snapshot;onBack:()=>vo
  <p className="text-lg text-muted-foreground">Utilizar el mismo PIN en todas las tiendas reduce la seguridad. Cada tienda puede tener un PIN distinto.</p></div>:
  <><div className="flex flex-wrap gap-3 items-center mb-6">{tab!=='shop'&&<label className="sr-only" htmlFor="admin-supplier">Proveedor</label>}{tab!=='shop'&&<select id="admin-supplier" value={provider} onChange={e=>setProvider(e.target.value as Supplier)}><option value="market">Gros Mercat</option><option value="drinks">Bebidas</option></select>}<input className="flex-1 min-w-0 w-48" aria-label="Buscar en administración" placeholder="Buscar…" value={search} onChange={e=>setSearch(e.target.value)}/><Button onClick={create}><Plus/>Añadir {tab==='shop'?'tienda':tab==='category'?'categoría':'producto'}</Button></div>
  {tab==='product'&&<Exports name={`Catálogo-${provider}`} rows={[['Producto','Formato','Categoría','Promoción','Activo'],...data.products.filter(p=>p.provider===provider).map(p=>[p.name,p.format,data.categories.find(c=>c.id===p.category_id)?.name||'',p.promotion,p.active?'Sí':'No'])]}/>}
- <div className="mt-6">{items.filter(item=>item.name.toLowerCase().includes(search.toLowerCase())).map(item=><div key={item.id} className="py-5 border-b flex flex-wrap gap-4 items-center justify-between"><div className="min-w-0 flex-1"><p className="font-medium break-words">{item.name}</p><p className="text-base text-muted-foreground">Orden {item.position} · {item.active?'Activo':'Inactivo'}</p></div><div className="flex gap-2 flex-wrap"><Button variant="outline" onClick={()=>{
+ <div className="mt-6">{items.filter(item=>item.name.toLowerCase().includes(search.toLowerCase())).map(item=><div key={item.id} className="py-5 border-b flex flex-wrap gap-4 items-center justify-between"><div className="orders-art-title min-w-0 flex-1">{tab==='product'&&<ProductArt provider={provider} name={item.name} compact/>}<div className="min-w-0"><p className="font-medium break-words">{item.name}</p><p className="text-base text-muted-foreground">Orden {item.position} · {item.active?'Activo':'Inactivo'}</p></div></div><div className="flex gap-2 flex-wrap"><Button variant="outline" onClick={()=>{
  if(tab==='product'){const p=data.products.find(p=>p.id===item.id);if(p)setFields({id:p.id,name:p.name,position:p.position,active:p.active,provider:p.provider as Supplier,category_id:p.category_id,format:p.format,promotion:p.promotion,notes:p.notes,archived:p.archived});}
  if(tab==='category'){const c=data.categories.find(c=>c.id===item.id);if(c)setFields({id:c.id,name:c.name,position:c.position,active:c.active,provider:c.provider as Supplier});}
  if(tab==='shop')setFields({id:item.id,name:item.name,position:item.position,active:item.active,pin:''});

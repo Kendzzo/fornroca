@@ -1,0 +1,632 @@
+{
+  "market:Aceite girasol 1 L (12 unid.)": {
+    "file": "p01.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202607/13/00118046000099____1__1200x1200.jpg",
+    "source": "https://www.elcorteingles.es/supermercado/B001018046000099-el-corte-ingles-aceite-refinado-de-girasol-botella-1-l/",
+    "sourceTitle": "aceite refinado de girasol botella 1 l · EL CORTE INGLES · Supermercado El Corte Inglés (https://www.elcorteingles.es/supermercado/B001018046000099-el-corte-ingles-aceite-refinado-de-girasol-botella-1-l/)",
+    "sha256": "130b88839a5069bf2d115461a52debd8b3ceb1e0f7930f44aec1f9a381bbef14"
+  },
+  "market:Aceite oliva (para bocadillos)": {
+    "file": "p02.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/128215_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/aceite-de-oliva-suave-04-carrefour-1-l/R-526600666/p",
+    "sourceTitle": "Aceite de oliva suave 0,4º Carrefour 1 l. | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/aceite-de-oliva-suave-04-carrefour-1-l/R-526600666/p)",
+    "sha256": "490b9addd5a0d2ebd716ce68fad3e4a35c6632225536d20572d9876c5cab93da"
+  },
+  "market:Alubias bote grande (12 unid.)": {
+    "file": "p03.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202409/26/00118007300777____3__1200x1200.jpg",
+    "source": "https://www.hipercor.es/supermercado/0110118007300777-luengo-alubia-blanca-cocida-frasco-570-g/",
+    "sourceTitle": "Comprar Alubia blanca cocida frasco 570 g · LUENGO · Supermercado Supermercado Hipercor (https://www.hipercor.es/supermercado/0110118007300777-luengo-alubia-blanca-cocida-frasco-570-g/)",
+    "sha256": "a047501ed60afa35fd2bbbe69d56b4619cad0fecb1daab99cc2a8e46e232bd6a"
+  },
+  "market:Alubias bote pequeño (24 unid.)": {
+    "file": "p04.webp",
+    "url": "https://static.condisline.com/resize_1280x1347/images/catalog/large/511024.jpg",
+    "source": "https://www.condisline.cat/ALUBIAS-LUENGO-COCIDAS-NATURAL-200-G_511024_prd_es_ES.jsp",
+    "sourceTitle": "Comprar ALUBIAS LUENGO COCIDAS NATURAL 200 G | Conservas vegetales en Condisline (https://www.condisline.cat/ALUBIAS-LUENGO-COCIDAS-NATURAL-200-G_511024_prd_es_ES.jsp)",
+    "sha256": "e49fd8edb0633ade32b7938399f7e7a63f8390191b3902bfd76932fe798f872e"
+  },
+  "market:Atún lata (pack 3 unid.)": {
+    "file": "p05.webp",
+    "url": "https://a1.soysuper.com/2412d000f842693abcf6080a6bb85710.1500.0.0.0.wmark.0ddaebd5.jpg",
+    "source": "https://soysuper.com/p/atun-claro-aceite-vegetal-girasol-abrefacil-solapin-hacendado-pack-3-u-240-g",
+    "sourceTitle": "Hacendado Atún claro en aceite vegetal girasol (abre fácil solapa) Pack 3 latas x 56 g peso neto escurrido (https://soysuper.com/p/atun-claro-aceite-vegetal-girasol-abrefacil-solapin-hacendado-pack-3-u-240-g)",
+    "sha256": "d8c869c0041636a721ec58a36629b7bc81884a7a91c0e758cc88a639c85e2818"
+  },
+  "market:Avecrem": {
+    "file": "p06.webp",
+    "url": "https://gbprodcdnimages2.azureedge.net/files/product/2022-09/05/1337/Avecrem-100-natural-pollo.png",
+    "source": "https://www.gallinablanca.es/producto/avecrem-100-natural-pollo/",
+    "sourceTitle": "Avecrem 100% Natural Pollo: Caldo de Corral | Gallina Blanca (https://www.gallinablanca.es/producto/avecrem-100-natural-pollo/)",
+    "sha256": "c76b5ea13bf0f0c5cd6a91ef4e93525f470e4faf9413c6f016738ddb1c0f5b53"
+  },
+  "market:Azúcar 1 kg (12 unid.)": {
+    "file": "p07.webp",
+    "url": "https://www.bodegasjucar.es/25612-medium_default/azucar-blanco-azucarera-1kg.jpg",
+    "source": "https://www.bodegasjucar.es/es/inicio/21853-azucar-blanco-azucarera-1kg.html",
+    "sourceTitle": "Azúcar Blanco Azucarera 1Kg (https://www.bodegasjucar.es/es/inicio/21853-azucar-blanco-azucarera-1kg.html)",
+    "sha256": "5b05208ab2e89ef04f55ce4121396a4833dbd79e673c4d95a421ef7150e97dc7"
+  },
+  "market:Café molido (Bonka) 12 unid.": {
+    "file": "p08.webp",
+    "url": "https://a2.soysuper.com/3831d51ed2ffaf16b5ef36153022d23d.1500.0.0.0.wmark.48460786.jpg",
+    "source": "https://soysuper.com/p/cafe-natural-molido-bonka-nestle-paquete-250-g",
+    "sourceTitle": "Bonka Nestlé Bonka Café molido Natural 250 g (https://soysuper.com/p/cafe-natural-molido-bonka-nestle-paquete-250-g)",
+    "sha256": "9864c12bce2b09d941f1efa0792385d24a6318f8d94181ff176f3cc8074fdc2d"
+  },
+  "market:Café molido (Gourmet) 12 unid.": {
+    "file": "p09.webp",
+    "url": "https://amanosupermercados.com/251-large_default/cafe-gourmet-molido-natural-250-gr.jpg",
+    "source": "https://amanosupermercados.com/cafe-y-capsulas/280213-cafe-gourmet-molido-natural-250-gr-280213.html",
+    "sourceTitle": "CAFE GOURMET MOLIDO NATURAL 250 GR. (https://amanosupermercados.com/cafe-y-capsulas/280213-cafe-gourmet-molido-natural-250-gr-280213.html)",
+    "sha256": "fa0456753586ba36751b1c89ef84621da81b6f102feb0138b49d6ba4a1da0f4b"
+  },
+  "market:Fideos nº 1 250 g (24 unid.)": {
+    "file": "p10.webp",
+    "url": "https://laislena.es/wp-content/uploads/2021/05/fideo_n1_250g_pastasclasicas_laislena_2.jpg",
+    "source": "https://laislena.es/producto/fideo-1-250g/",
+    "sourceTitle": "Fideo nº1 250g - La Isleña",
+    "sha256": "521697831b321c3ed077384ad044efc00938cc7e050ac8c912237f2f137993ff"
+  },
+  "market:Fideos nº 4 250 g (24 unid.)": {
+    "file": "p11.webp",
+    "url": "https://coalimentlasecuita.com/966/pasta-gallo-fideo-n-4.jpg",
+    "source": "https://coalimentlasecuita.com/alimentacion/pastas-y-arroces/931-pasta-gallo-fideo-n-4.html",
+    "sourceTitle": "Pasta Gallo Fideo n. 4 (https://coalimentlasecuita.com/alimentacion/pastas-y-arroces/931-pasta-gallo-fideo-n-4.html)",
+    "sha256": "0ca7c91c787be0947828d5664748eacae8d8d266d18bcbfe8717566cd0d74c3e"
+  },
+  "market:Garbanzos bote grande (12 unid.)": {
+    "file": "p12.webp",
+    "url": "https://www.burcol.es/wp-content/uploads/2022/08/Garbanzos2.png",
+    "source": "https://www.burcol.es/tienda/producto/garbanzos-cocidos-de-frasco-560-g/",
+    "sourceTitle": "Garbanzos cocidos frasco 560g Burcol",
+    "sha256": "8da2577547773bf7143010e02c9703d4800631130b2874d2e791c252ca6f0490"
+  },
+  "market:Garbanzos bote pequeño (24 unid.)": {
+    "file": "p13.webp",
+    "url": "https://storage.gadisline.com/catalog/d967cdbd-0297-4ae5-8b8d-0890be70a8e8",
+    "source": "https://preciosdelsuper.es/producto/garbanzos-cocidos-luengo-frasco-200-g-pne",
+    "sourceTitle": "Garbanzos cocidos LUENGO frasco 200 g pne. - 0,89€ | GADIS (https://preciosdelsuper.es/producto/garbanzos-cocidos-luengo-frasco-200-g-pne)",
+    "sha256": "e075402f96468c999c79dc8e7411fbcf0209d33c567827fac89fc39f24b37669"
+  },
+  "market:Ketchup (bote plástico 6 unid.)": {
+    "file": "p14.webp",
+    "url": "https://tienda.coosur.com/cdn/shop/files/Infografia_Salsas_3.png?v=1775473099&width=1500",
+    "source": "https://tienda.coosur.com/products/ketchup-1850-gramos-coosur",
+    "sourceTitle": "Pack de 6 x 1850 gr Kétchup 1850 Coosur (https://tienda.coosur.com/products/ketchup-1850-gramos-coosur)",
+    "sha256": "70ba85692210a2919f6d831a16ca524accca810ff0b268b96878aaa7d9d0034a"
+  },
+  "market:Ketchup en sobres (caja)": {
+    "file": "p15.webp",
+    "url": "https://cdn.allotta.io/image/upload/v1737318951/dxp-images/heinz/products/08410066133741-ktchup-sobres/product-image-front-center-in-package-no-plunge-a-1n1_f222180dbf4b763cee04d48d66f8fdc8a4325f82_96bdb729cc06f9116ac07c4fdf8d512d.png",
+    "source": "https://www.heinz.com/es-ES/productos/08410066133741-ketchup-sobres",
+    "sourceTitle": "Kétchup sobres | Heinz (https://www.heinz.com/es-ES/productos/08410066133741-ketchup-sobres)",
+    "sha256": "52fa49c3c7d517aa79ea316740262c52cbe37c79a381e123205e74735a67ddb8"
+  },
+  "market:Leche 1 L desnatada": {
+    "file": "p16.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202204/20/00120912300074____12__1200x1200.jpg",
+    "source": "https://www.elcorteingles.es/supermercado/B001020912300074-pascual-leche-desnatada-uht-0-materia-grasa-brik-1-l/",
+    "sourceTitle": "leche desnatada 0% Materia Grasa brik 1 l · PASCUAL · Supermercado El Corte Inglés (https://www.elcorteingles.es/supermercado/B001020912300074-pascual-leche-desnatada-uht-0-materia-grasa-brik-1-l/)",
+    "sha256": "453c9f985a70ac54b831fd497ea4a8534443f97fd4516d6e3c6879ed3660b7ba"
+  },
+  "market:Leche 1 L entera": {
+    "file": "p17.webp",
+    "url": "https://a1.soysuper.com/7ba6607682f24caf9b4c73c18f561ad2.1500.0.0.0.wmark.a33917db.jpg",
+    "source": "https://soysuper.com/p/leche-entera-hacendado-brick-1-l",
+    "sourceTitle": "Hacendado Leche entera Brik 1 l (https://soysuper.com/p/leche-entera-hacendado-brick-1-l)",
+    "sha256": "aebf34f63652856879272b4ef62533467c2d5087b2342ab96459eb59c13c4e42"
+  },
+  "market:Leche 1 L semi": {
+    "file": "p18.webp",
+    "url": "https://a2.soysuper.com/e69ffb9795da676d6124e76337be9e7c.1500.0.0.0.wmark.0de38687.jpg",
+    "source": "https://soysuper.com/p/leche-pasteurizada-semidesnatada-puleva-pet-1-lt-puleva-pet-1-lt",
+    "sourceTitle": "Puleva Leche semidesnatada fresca Puleva Botella 1 l (https://soysuper.com/p/leche-pasteurizada-semidesnatada-puleva-pet-1-lt-puleva-pet-1-lt)",
+    "sha256": "bfcb84ad6f7859dc7c3206fd9ec4d46bc88e1278ad5f2a0839af989e0a9ae110"
+  },
+  "market:Leche 1 L sin lactosa": {
+    "file": "p19.webp",
+    "url": "https://prod-mercadona.imgix.net/images/a3d65a6be57053c0501124691675ef01.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/10710/leche-entera-sin-lactosa-hacendado-brick",
+    "sourceTitle": "Mercadona compra online (https://tienda.mercadona.es/product/10710/leche-entera-sin-lactosa-hacendado-brick)",
+    "sha256": "b1fb61634f3ba819f1a994d92ac788cd1a2c91df72931230cc1186c75ca14354"
+  },
+  "market:Macarrones 250 g (24 unid.)": {
+    "file": "p20.webp",
+    "url": "https://supercostablanca.es/3614/gallo-maccheroni-al-huevo-250g--pasta-macarrones.jpg",
+    "source": "https://supercostablanca.es/es/alimentacion/2345-gallo-maccheroni-al-huevo-250g--pasta-macarrones",
+    "sourceTitle": "Gallo Maccheroni al Huevo / Pasta Macarrones 250g (https://supercostablanca.es/es/alimentacion/2345-gallo-maccheroni-al-huevo-250g--pasta-macarrones)",
+    "sha256": "fe205da89d87b5e93228c9ce0dbe5f1b952bde6d0f52161c985e530c2b10de61"
+  },
+  "market:Mayonesa (bote plástico 6 unid.)": {
+    "file": "p21.webp",
+    "url": "https://a2.soysuper.com/9252bda9c127e2f0a83af7b15b489381.1500.0.0.0.wmark.3de4bc71.jpg",
+    "source": "https://soysuper.com/p/mayonesa-bocabajo-hellmann-s-envase-250-ml-1",
+    "sourceTitle": "Hellmann's Hellmann\"s Salsa mayonesa en formato bote bocabajo 250 ml (https://soysuper.com/p/mayonesa-bocabajo-hellmann-s-envase-250-ml-1)",
+    "sha256": "99a48002327fee99c88a2a2047ff4ec592e33355f335f48c3b54e613a8d758e8"
+  },
+  "market:Mayonesa en sobres (caja)": {
+    "file": "p22.webp",
+    "url": "https://prod-mercadona.imgix.net/images/6b9a1437ed7f3785c2319cb081540046.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/23816/mayonesa-sobres-individuales-pack-12",
+    "sourceTitle": "Mayonesa en sobres individuales Hacendado | Mercadona compra online (https://tienda.mercadona.es/product/23816/mayonesa-sobres-individuales-pack-12)",
+    "sha256": "06f7cd5aca35b2c398811f51b377832a5c6220da0b42fb98fc3235f50c4c162a"
+  },
+  "market:Mostaza en sobres (caja)": {
+    "file": "p23.webp",
+    "url": "https://picoandalus.com/catalogo/546-thickbox_default/mostaza-prima-4-gr-x-180-und.jpg",
+    "source": "https://picoandalus.com/catalogo/281-salsas-salsas/754-mostaza-prima-4-gr-x-180-und.html",
+    "sourceTitle": "Mostaza Prima 4 gr x 180 und - PICOANDALUS (https://picoandalus.com/catalogo/281-salsas-salsas/754-mostaza-prima-4-gr-x-180-und.html)",
+    "sha256": "ac518b65be270f984d914023d89eef86e3f0363dc848028b5c450fb037e15385"
+  },
+  "market:Nutella o Nocilla cristal pequeño (24 unid.)": {
+    "file": "p24.webp",
+    "url": "https://lanavedelasbodas.com/WebRoot/acens/Shops/1346326/6728/A79D/7C07/9800/9B8B/0A01/016E/271B/nutella-3.jpg",
+    "source": "https://lanavedelasbodas.com/Nutella-mini-25gr-Bote-de-cristal-Nutela",
+    "sourceTitle": "Nutella mini 25gr Bote de cristal. Crema avellanas y cacao,Nutela (https://lanavedelasbodas.com/Nutella-mini-25gr-Bote-de-cristal-Nutela)",
+    "sha256": "c216cb63809fcbf4fde666e864980141160cab06672774b2550747fe7ffb0e8b"
+  },
+  "market:Nesquik o ColaCao bote pequeño (12 unid.)": {
+    "file": "p25.webp",
+    "url": "https://prod-mercadona.imgix.net/images/90d078519635d4ce298330f48de57545.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/13019/cacao-soluble-colacao-original-bote",
+    "sourceTitle": "Cacao soluble ColaCao original | Mercadona compra online (https://tienda.mercadona.es/product/13019/cacao-soluble-colacao-original-bote)",
+    "sha256": "6fbdb9d2d7e2cc2476cf289b1f36f7249ca02ca09c3b5ac1a40978b6be620ce4"
+  },
+  "market:Paté Mina lata (3 unid.)": {
+    "file": "p26.webp",
+    "url": "https://a2.soysuper.com/4ec890de723b51e4fc3bb2080534aa3c.1500.0.0.0.wmark.b262a39f.jpg",
+    "source": "https://soysuper.com/p/pate-de-higado-de-cerdo-mina-3-x-0-08-kg",
+    "sourceTitle": "Mina Paté clásico Mina 3 x 80 g (https://soysuper.com/p/pate-de-higado-de-cerdo-mina-3-x-0-08-kg)",
+    "sha256": "655c20b31a7f4d8f22f412296bacfbd1b6f58c6d67e1ab5fd61e3c06b78f3eb9"
+  },
+  "market:Sal (caja 6 unid.)": {
+    "file": "p27.webp",
+    "url": "https://a0.soysuper.com/cf42fe53426b537d8ef1d0406e401007.1500.0.0.0.wmark.1f765ea0.jpg",
+    "source": "https://soysuper.com/p/sal-marina-fina-1kg",
+    "sourceTitle": "Soysuper (https://soysuper.com/p/sal-marina-fina-1kg)",
+    "sha256": "76c95391b56cff9a1729352b4c71725f06750bd542d0dba3d0034749ace8c40b"
+  },
+  "market:Tomate Solís (bote grande)": {
+    "file": "p28.webp",
+    "url": "https://a2.soysuper.com/36e2851c8481bc3c1497a8fbcc8f9a3f.1500.0.0.0.wmark.09cc52d5.jpg",
+    "source": "https://soysuper.com/p/tomate-frito-sin-gluten-solis-2-6-kg-2-6-kg",
+    "sourceTitle": "Solís Tomate frito sin gluten 2,6 kg (https://soysuper.com/p/tomate-frito-sin-gluten-solis-2-6-kg-2-6-kg)",
+    "sha256": "8c6774e84eed4e756d4ff93f172859d7e1cfdd288b60add049f446bc19d9823e"
+  },
+  "market:Tomate Solís (bote pequeño)": {
+    "file": "p29.webp",
+    "url": "https://www.dia.es/product_images/1748/1748_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/aceites-salsas-y-especias/tomate/p/1748",
+    "sourceTitle": "Tomate frito Solís frasco 360 g - Supermercados DIA (https://www.dia.es/aceites-salsas-y-especias/tomate/p/1748)",
+    "sha256": "c0c7adcf70c6428b8931b2e45edba259adfb37dee316da275c9252d92f094734"
+  },
+  "market:Vino blanco cartón 1 L": {
+    "file": "p30.webp",
+    "url": "https://supermercado.eroski.es/images/385336_2_x.jpg",
+    "source": "https://supermercado.eroski.es/es/productdetail/385336-vino-blanco-eroski-basic-brik-1-litro/",
+    "sourceTitle": "Vino Blanco EROSKI basic, brik 1 litro (https://supermercado.eroski.es/es/productdetail/385336-vino-blanco-eroski-basic-brik-1-litro/)",
+    "sha256": "4524e8b25a123f9e4d08da0e34d41d09dba8be2fc1d8ba44418e0823ce586fb7"
+  },
+  "market:Vino rosado cartón 1 L": {
+    "file": "p31.webp",
+    "url": "https://a0.soysuper.com/bb3d9320765e3aa1853b57e42d43448c.1500.0.0.0.wmark.dc09542e.jpg",
+    "source": "https://soysuper.com/p/vino-rosado-don-simon-brick-1-l",
+    "sourceTitle": "Don Simón DON simon Vino rosado de mesa DON simon Brik 1 l (https://soysuper.com/p/vino-rosado-don-simon-brick-1-l)",
+    "sha256": "082e76419b60fd6b591185754dab8c29623a71374e8b2caf52ad549b5d9150bc"
+  },
+  "market:Vino tinto cartón 1 L": {
+    "file": "p32.webp",
+    "url": "https://a0.soysuper.com/460f3f96a6d134e14d5f2d611c0f8999.1500.0.0.0.wmark.324fdff2.jpg",
+    "source": "https://soysuper.com/p/vino-tinto-castillo-de-velasco-brick-1-lt",
+    "sourceTitle": "Castillo de velasco Vino tinto Castillo de Velasco 1 l (https://soysuper.com/p/vino-tinto-castillo-de-velasco-brick-1-lt)",
+    "sha256": "c8dab319a9d7937b4c4233f2d9d673bd9de84365a22d0d29656fd74b87b577b3"
+  },
+  "market:Vinagre bote pequeño plástico": {
+    "file": "p33.webp",
+    "url": "https://walmartcr.vtexassets.com/arquivos/ids/566383/Vinagre-Ybarra-De-Vino-De-Uva-500ml-2-34516.jpg?v=638459085950630000",
+    "source": "https://www.walmart.co.cr/vinagre-ybarra-vino-uva-500ml/p",
+    "sourceTitle": "Comprar Vinagre Ybarra De Vino De Uva - 500ml | Walmart Costa Rica - Walmart | Costa Rica (https://www.walmart.co.cr/vinagre-ybarra-vino-uva-500ml/p)",
+    "sha256": "5691f7849744256260016931553097998e738bba7aff82da3318718068f9f69e"
+  },
+  "market:Amoniaco (botella 1 L)": {
+    "file": "p34.webp",
+    "url": "https://kplimpieza.es/wp-content/uploads/2021/09/amoniaco_visasol_sin_perfume_kp_limpieza.jpg",
+    "source": "https://kplimpieza.es/producto/amoniaco-1l-visasol",
+    "sourceTitle": "Amoniaco 1L Visasol - KP Limpieza (https://kplimpieza.es/producto/amoniaco-1l-visasol)",
+    "sha256": "a12c9172a2f7e6b2022e319b53d01a1a53203cdc979c0255ad59c556a1c43bb0"
+  },
+  "market:Bayetas amarillas": {
+    "file": "p35.webp",
+    "url": "https://hosteleria10.com/recursos/fotos/blancoplata-bayeta-microfibra-amarillo-01.jpg",
+    "source": "https://hosteleria10.com/limpieza/bayetas-panos/blancoplata-bayeta-microfibra-amarillo.html",
+    "sourceTitle": "Bayeta Blancoplata Multisuperficies Microfibra Amarilla (https://hosteleria10.com/limpieza/bayetas-panos/blancoplata-bayeta-microfibra-amarillo.html)",
+    "sha256": "4153437472253f4bd0c01758236faeaa8b8a3f2aac3148a52c287fa99db0f1b6"
+  },
+  "market:Bolsas basura grandes": {
+    "file": "p36.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/316284_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/bolsas-de-basura-ultra-resistente-carrefour-expert-100l-10-ud/R-VC4AECOMM-316284/p",
+    "sourceTitle": "Bolsas de Basura Ultra Resistente CARREFOUR EXPERT 100L 10 ud | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/bolsas-de-basura-ultra-resistente-carrefour-expert-100l-10-ud/R-VC4AECOMM-316284/p)",
+    "sha256": "1e6a4de258dd51603e8f1a7e10eb0c85f42dfe68ffd97fedf2e67b7227b424d7"
+  },
+  "market:Cepillo escoba": {
+    "file": "p37.webp",
+    "url": "https://action.com/hostedassets/CMSArticleImages/36/41/298513_8715062105557-110_01_20250213145322.png?quality=75&width=750",
+    "source": "https://www.action.com/es-es/p/298513/cepillo-blando-para-escoba/",
+    "sourceTitle": "Cepillo blando para escoba – 28 cm | Action ES (https://www.action.com/es-es/p/298513/cepillo-blando-para-escoba/)",
+    "sha256": "97d02e24989327788a97e5edc2cff85f06e9bb73be698dea1a4d4ab007b6048d"
+  },
+  "market:Desengrasante líquido 5 L": {
+    "file": "p38.webp",
+    "url": "https://www.climprofesional.com/4115-large_default/desengrasante-multiusos-profesional.jpg",
+    "source": "https://www.climprofesional.com/desengrasantes/desengrasante-multiusos-profesional-60.html",
+    "sourceTitle": "Desengrasante multiusos universal. Garrafa de 5L (https://www.climprofesional.com/desengrasantes/desengrasante-multiusos-profesional-60.html)",
+    "sha256": "7af05c1cc6773ebd0dc001d70c0287346699b5969e1578f992c6e1d07ca48514"
+  },
+  "market:Estropajo nanas": {
+    "file": "p39.webp",
+    "url": "https://a0.soysuper.com/f545dfebeda93287f05d23cf7db753d0.600.0.0.0.wmark.16c9635f.jpg",
+    "source": "https://soysuper.com/p/estropajo-metalico-niquel-nanas-envase-30-g",
+    "sourceTitle": "Nanas estropajo metálico níquel envase 30 g (https://soysuper.com/p/estropajo-metalico-niquel-nanas-envase-30-g)",
+    "sha256": "23f48f6b503f747aae1a22355d0b8a1a3cfa9fe153bef4db5259a5286edea161"
+  },
+  "market:Estropajos de fregar": {
+    "file": "p40.webp",
+    "url": "https://prod-mercadona.imgix.net/images/88b1807b06f051404e76ad52e9a46be4.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/71342/estropajo-suciedad-resistente-bosque-verde-paquete",
+    "sourceTitle": "Estropajo suciedad resistente Bosque Verde | Mercadona compra online (https://tienda.mercadona.es/product/71342/estropajo-suciedad-resistente-bosque-verde-paquete)",
+    "sha256": "d2779a1fb9d5b6e212f814258b13f94f1dc3e8f9c3afd9499e07a70ed0636dc9"
+  },
+  "market:Fregasuelos lavanda 5 L": {
+    "file": "p41.webp",
+    "url": "https://tecnoquimicos.es/wp-content/uploads/2025/12/Friegasuelos-LAVANDA.png",
+    "source": "https://tecnoquimicos.es/producto/friegasuelos-lavanda-5l/",
+    "sourceTitle": "Friegasuelos LAVANDA 5L – Tecnoquimicos",
+    "sha256": "e38a4dadcf73a41efc195e0625a9690dca6fa1807aacf14e3a98fdc7e63cbb51"
+  },
+  "market:Guantes (talla M)": {
+    "file": "p42.webp",
+    "url": "https://prod-mercadona.imgix.net/images/0685bb726ca5ad1db983e103654f855a.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/71226/guantes-nitrilo-bosque-verde-talla-mediana-desechables-caja",
+    "sourceTitle": "Guantes de nitrilo Bosque Verde talla mediana | Mercadona compra online (https://tienda.mercadona.es/product/71226/guantes-nitrilo-bosque-verde-talla-mediana-desechables-caja)",
+    "sha256": "5b91f195592322508665a0ec4bbb6d9f2d96daf6de8e07ccb51fced1206ee291"
+  },
+  "market:Jabón lavavajillas para fregar": {
+    "file": "p43.webp",
+    "url": "https://prod-mercadona.imgix.net/images/30ccd8015874b0d2ed7b3b5b87a8cd25.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/35998/lavavajillas-ultra-concentrado-bosque-verde-lavado-mano-botella",
+    "sourceTitle": "Mercadona compra online (https://tienda.mercadona.es/product/35998/lavavajillas-ultra-concentrado-bosque-verde-lavado-mano-botella)",
+    "sha256": "6ef6066f5af3fccf89cb475ce13f1c746411217d57e53b0babb5813764464224"
+  },
+  "market:Lejía 2 L": {
+    "file": "p44.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/135934_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/lejia-uso-domestico-carrefour-2-l/R-861000518/p",
+    "sourceTitle": "Lejía uso doméstico Carrefour 2 l. | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/lejia-uso-domestico-carrefour-2-l/R-861000518/p)",
+    "sha256": "38e81879f9a97e13c896c82b0282c9e16316fde0ab4e29ed737168e3a4903ba2"
+  },
+  "market:Limpiacristales": {
+    "file": "p45.webp",
+    "url": "https://a0.soysuper.com/c29659489307ac5af632a74750d6b49b.1500.0.0.0.wmark.9056f47e.jpg",
+    "source": "https://soysuper.com/p/limpiacristales-y-multiusos-pistola-bosque-verde-botella-1-l",
+    "sourceTitle": "Bosque Verde Limpiacristales y multiusos Bosque Verde Botella 1 l (https://soysuper.com/p/limpiacristales-y-multiusos-pistola-bosque-verde-botella-1-l)",
+    "sha256": "d2fb26da32b1f2ed861b27660034eb0d5b3f0dbcd88d343198e689d5cb2ccd65"
+  },
+  "market:Mocho fregona": {
+    "file": "p46.webp",
+    "url": "https://lindamer.com/17492-large_default/fregona-microfibras-170-g-violeta.jpg",
+    "source": "https://lindamer.com/es/microfibra/1040-fregona-microfibras-170-g-violeta.html",
+    "sourceTitle": "Fregona (Mery) microfibras  170 g. violeta (1 un.) (https://lindamer.com/es/microfibra/1040-fregona-microfibras-170-g-violeta.html)",
+    "sha256": "45e17ee1150121b1378cefda286429ff683091e2412f43b7a11c1a94536f4d58"
+  },
+  "market:Palo fregona/escoba": {
+    "file": "p47.webp",
+    "url": "https://media.adeo.com/marketplace/MKP/88868332/8ffeb5bf369bdb695e421120ed691c15.jpeg",
+    "source": "https://www.leroymerlin.es/productos/jardin-y-terraza/herramientas-de-jardin/rastrillos-escobas-y-escobones/palo-para-escoba-soft-140-x-2-cm-88868332.html?highlightedOfferCode=4e7ea99443ca3e19fdc0cf33e73b0500074ec191",
+    "sourceTitle": "Palo para Escoba Soft (140 x 2 cm) | Leroy Merlin (https://www.leroymerlin.es/productos/jardin-y-terraza/herramientas-de-jardin/rastrillos-escobas-y-escobones/palo-para-escoba-soft-140-x-2-cm-88868332.html?highlightedOfferCode=4e7ea99443ca3e19fdc0cf33e73b0500074ec191)",
+    "sha256": "3e429bac1b196f8b5ee73b6bf4ecbcad1b0b018b32ab5d893fcc75bfd3300c79"
+  },
+  "market:Servilletas": {
+    "file": "p48.webp",
+    "url": "https://www.ahorramas.com/on/demandware.static/-/Sites-ahorramas-master/default/dw82840da6/Assets/088265_C1C1/large/4/6/1/c/461ccd32004abc93510a59a437d0abe1ebaa5140_088265_C1C1.JPG",
+    "source": "https://www.ahorramas.com/servilleta-suaves-y-resistentes-lanta-100-unidades-2-capas-88265.html",
+    "sourceTitle": "Servilleta suaves y resistentes Lanta 100 unidades 2 capas | Ahorramas (https://www.ahorramas.com/servilleta-suaves-y-resistentes-lanta-100-unidades-2-capas-88265.html)",
+    "sha256": "c83bf6c52a7abb5f34b03d368c75651aae6502f262cd128c4a43d9e74a971928"
+  },
+  "market:Servilletas blancas cuadradas (caja)": {
+    "file": "p49.webp",
+    "url": "https://static.wixstatic.com/media/504aa4_3a61b09d487d48c690a81aa3da21e73d~mv2.png/v1/fill/w_1313%2Ch_1313%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/504aa4_3a61b09d487d48c690a81aa3da21e73d~mv2.png",
+    "source": "https://www.descarpackdistribuidora.com/product-page/caja-servilletas-papel-30-x-30-blanca-alumax",
+    "sourceTitle": "Caja Servilletas Papel 30 X 30 Blanca Alumax | Descarpack (https://www.descarpackdistribuidora.com/product-page/caja-servilletas-papel-30-x-30-blanca-alumax)",
+    "sha256": "f43222634c1b2980bfe684210659cb6509aa3ae8770e4832b451c0788a3d6338"
+  },
+  "market:Vinagre limpieza 1 L": {
+    "file": "p50.webp",
+    "url": "https://a1.soysuper.com/2320c700403c4139e686e3277c358902.1500.0.0.0.wmark.55d1da27.jpg",
+    "source": "https://soysuper.com/p/vinagre-limpieza-bosque-verde-botella-1-l",
+    "sourceTitle": "Bosque Verde Vinagre de Limpieza Bosque Verde concentrado Botella 1 l (https://soysuper.com/p/vinagre-limpieza-bosque-verde-botella-1-l)",
+    "sha256": "f5bf38a8bbff72ff66af0b81094fc56d5de2d9a951fe923598bc538cb89b521d"
+  },
+  "drinks:Agua Viladrau 1,5 L": {
+    "file": "p51.webp",
+    "url": "https://www.dia.es/product_images/35478/35478_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/agua-y-refrescos/agua/p/35478",
+    "sourceTitle": "Agua mineral natural Viladrau botella 1.5 L - Supermercados DIA (https://www.dia.es/agua-y-refrescos/agua/p/35478)",
+    "sha256": "17f10a9d800228a7269096d30ab6e260b92c9ad84be28633f880d4a5b8b1b3ea"
+  },
+  "drinks:Agua Viladrau 0,50 cl": {
+    "file": "p52.webp",
+    "url": "https://www.nestlefamilyclub.es/sites/default/files/styles/480x480_trans_/public/2022-11/ImgHandler_8_3.jpg?itok=HAsM1PwZ",
+    "source": "https://nestlefamilyclub.es/producto/agua-mineral-natural-sin-gas-para-llevar-viladrau-50cl",
+    "sourceTitle": "VILADRAU agua mineral natural sin gas 50cl | Nestlé Family Club (https://nestlefamilyclub.es/producto/agua-mineral-natural-sin-gas-para-llevar-viladrau-50cl)",
+    "sha256": "937db16b6069e3ef598f78bce4d315110176e0ad20ff900625668cdf2e3f2c78"
+  },
+  "drinks:Agua 5 L": {
+    "file": "p53.webp",
+    "url": "https://www.dia.es/product_images/48000/48000_ISO_0_ES.jpg?imwidth=392",
+    "source": "https://www.dia.es/agua-y-refrescos/agua/p/48000",
+    "sourceTitle": "Agua mineral Viladrau 5 L - Supermercados DIA (https://www.dia.es/agua-y-refrescos/agua/p/48000)",
+    "sha256": "53ebaa921147778e7fa1236ca6627b128cf8fe7923771b23da08cdf840a775b7"
+  },
+  "drinks:Leche entera (caja 6 unid.)": {
+    "file": "p54.webp",
+    "url": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/13c90d4d-b9f4-4790-b445-692c63a0d91e/1280x1280.jpg",
+    "source": "https://www.compraonline.alcampo.es/products/PASCUAL-Leche-entera-procedente-de-animales-con-bienestar-garantizado-6x-1l/54497",
+    "sourceTitle": "PASCUAL Leche entera procedente de animales con bienestar garantizado 6x 1l. - Alcampo ¡Haz tu Compra Online y Recoge Más de 50.000 Productos a Precios Alcampo A Partir de 2h! (https://www.compraonline.alcampo.es/products/PASCUAL-Leche-entera-procedente-de-animales-con-bienestar-garantizado-6x-1l/54497)",
+    "sha256": "d8fccfeafd770d29ca74832dc27bde179a135ca9fdc318eb3728ba39df744c64"
+  },
+  "drinks:Leche semi (caja 6 unid.)": {
+    "file": "p55.webp",
+    "url": "https://www.compraonline.alcampo.es/images-v3/37ea0506-72ec-4543-93c8-a77bb916ec12/c4c5c838-b414-40a7-b91a-30de65ef0056/1280x1280.jpg",
+    "source": "https://www.compraonline.alcampo.es/products/pascual-leche-semidesnatada-procedente-de-animales-con-bienestar-garantizado-6-x-1l/54505",
+    "sourceTitle": "PASCUAL Leche semidesnatada procedente de animales con bienestar garantizado 6 x 1l. - Alcampo Tu Supermercado Online (https://www.compraonline.alcampo.es/products/pascual-leche-semidesnatada-procedente-de-animales-con-bienestar-garantizado-6-x-1l/54505)",
+    "sha256": "6a493b68630e785d803062d8e1c586118ab97c05b44fa18ce8642a9c477e117f"
+  },
+  "drinks:Cerveza Estrella lata": {
+    "file": "p56.webp",
+    "url": "https://www.dia.es/product_images/678/678_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/cervezas-vinos-y-licores/cervezas/p/678",
+    "sourceTitle": "Cerveza Estrella Damm lata 33 cl - Supermercados DIA (https://www.dia.es/cervezas-vinos-y-licores/cervezas/p/678)",
+    "sha256": "2e647ab237fa0f42a3675c5039d1afb3e3a32debb3273c80258ac33c24be65dc"
+  },
+  "drinks:Coca-Cola int. lata": {
+    "file": "p57.webp",
+    "url": "https://www.golosinasysnacks.com/13092-medium_default/coca-cola-original-24-latas-de-330ml.jpg",
+    "source": "https://www.golosinasysnacks.com/refrescos/11090-coca-cola-original-24-latas-de-330ml.html",
+    "sourceTitle": "Coca-Cola Original 24 latas de 330ml, comprar online (https://www.golosinasysnacks.com/refrescos/11090-coca-cola-original-24-latas-de-330ml.html)",
+    "sha256": "4cfbd281d8c812b4f72e2b72ce2b955a501864af54c7109628caefc045db5a39"
+  },
+  "drinks:Coca-Cola Zero lata": {
+    "file": "p58.webp",
+    "url": "https://prod-mercadona.imgix.net/images/d65d3f547ec939a26624e82102b53b98.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/27414/refresco-coca-cola-zero-azucar-lata",
+    "sourceTitle": "Refresco Coca-Cola zero azúcar | Mercadona compra online (https://tienda.mercadona.es/product/27414/refresco-coca-cola-zero-azucar-lata)",
+    "sha256": "c209637c558d51079d9b672d8d5cbc7b5c85119ea6cf5059d32a699413aff33b"
+  },
+  "drinks:Fanta naranja lata": {
+    "file": "p59.webp",
+    "url": "https://distribucionesfernandez.es/wp-content/uploads/2020/03/Refrescos-Naranja-Lata-Fanta-1336.jpg",
+    "source": "https://distribucionesfernandez.es/producto/naranja-lata-fanta/",
+    "sourceTitle": "Naranja Lata Fanta - Distribuciones Fernández",
+    "sha256": "6d9a8cd3c4c3972760556ce2dc7261176f29be4805342cebc4369dd66e391591"
+  },
+  "drinks:Fanta limón lata": {
+    "file": "p60.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202005/11/00118612100166____14__600x600.jpg",
+    "source": "https://www.elcorteingles.es/supermercado/0110118612100166-fanta-refresco-de-limon-con-gas-lata-33-cl/",
+    "sourceTitle": "Challenge Validation (https://www.elcorteingles.es/supermercado/0110118612100166-fanta-refresco-de-limon-con-gas-lata-33-cl/)",
+    "sha256": "9de440077bb1f313ad8eccdee77addd133b5e6d7636aec2a55fdba0a325543e6"
+  },
+  "drinks:Nestea lata": {
+    "file": "p61.webp",
+    "url": "https://distribucionesplata.com/tienda/19333/nestea-limon-lata-33-cl.jpg",
+    "source": "https://distribucionesplata.com/tienda/refrescos/41931-nestea-limon-lata-33-cl-5449000012913.html?srsltid=AfmBOor7O9VxdduwwemzaNti35UoiyfGVbsU2vX7CV3gMmnJs9geyhvz",
+    "sourceTitle": "Comprar Nestea Limón Lata 33cl Hostelería y Particulares (https://distribucionesplata.com/tienda/refrescos/41931-nestea-limon-lata-33-cl-5449000012913.html?srsltid=AfmBOor7O9VxdduwwemzaNti35UoiyfGVbsU2vX7CV3gMmnJs9geyhvz)",
+    "sha256": "9e62b8faaa1fd5b3c1c20bf0f354371b626a5d60234a814967be5936fff68a89"
+  },
+  "drinks:Nestea maracuyá lata": {
+    "file": "p62.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/003919_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/nestea-te-verde-maracuya-lata-33-cl/R-654801691/p",
+    "sourceTitle": "Nestea té verde maracuyá lata 33 cl. | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/nestea-te-verde-maracuya-lata-33-cl/R-654801691/p)",
+    "sha256": "a1218cf3bddb08d36844dea29e929bb55f4a0369b08e7b823eb25cdb2191792b"
+  },
+  "drinks:Aquarius lata": {
+    "file": "p63.webp",
+    "url": "https://prod-mercadona.imgix.net/images/3b9a27cf9b7d71bcca066febad519163.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/29625/bebida-isotonica-limon-aquarius-lata",
+    "sourceTitle": "Bebida isotónica limón Aquarius | Mercadona compra online (https://tienda.mercadona.es/product/29625/bebida-isotonica-limon-aquarius-lata)",
+    "sha256": "c80a6f46d116849440f5365dcab5c0ff7bf9172565ff445f6e55503f1a7f9546"
+  },
+  "drinks:Aquarius naranja lata": {
+    "file": "p64.webp",
+    "url": "https://www.ahorramas.com/on/demandware.static/-/Sites-ahorramas-master/default/dw2c4e6567/Assets/034581_C1N1_E/large/3/a/0/6/3a063bb42b48f9d8c25e01f03402319c4f8cbcbb_034581_C1N1_E.jpg",
+    "source": "https://www.ahorramas.com/bebida-isotonica-aquarius-lata-33cl-naranja-34581.html",
+    "sourceTitle": "Bebida isotónica Aquarius lata 33cl naranja | Ahorramas (https://www.ahorramas.com/bebida-isotonica-aquarius-lata-33cl-naranja-34581.html)",
+    "sha256": "ef59892ea6449c172c2ed1220272575904bd4ff9462c01cf214a2716ce864211"
+  },
+  "drinks:Red Bull lata": {
+    "file": "p65.webp",
+    "url": "https://cdn-fornes.aktiosdigitalservices.com/tol/fornes/media/product/img/1600x1600/09002490100070.jpg?t=20250520040008",
+    "source": "https://tienda.masymas.com/es/p/bebida-energetica/20015",
+    "sourceTitle": " (https://tienda.masymas.com/es/p/bebida-energetica/20015)",
+    "sha256": "18d148a392c073d6d7d1d97a35eb86502cf8fe6df6422258ddfb5c6a860e0595"
+  },
+  "drinks:Monster lata": {
+    "file": "p66.webp",
+    "url": "https://www.continente.pt/dw/image/v2/BDVS_PRD/on/demandware.static/-/Sites-col-master-catalog/default/dw45ddd3ab/images/col/474/4748534-Hero.jpg?sh=2000&sw=2000",
+    "source": "https://www.continente.pt/produto/bebida-energetica-energy-green-monster-monster-4748534.html?srsltid=AfmBOorjHaAWxWMLUhd8kkMM6Jfdy-RCQy6aubNfdfiE2aup-pu6pp83",
+    "sourceTitle": "Bebida Energética Energy Green Monster | Continente Online (https://www.continente.pt/produto/bebida-energetica-energy-green-monster-monster-4748534.html?srsltid=AfmBOorjHaAWxWMLUhd8kkMM6Jfdy-RCQy6aubNfdfiE2aup-pu6pp83)",
+    "sha256": "57d0bb8d9b8ed580fdc94bddb13fdcef4f91deb39d532537df456419c2b55d41"
+  },
+  "drinks:Trinaranjus lata": {
+    "file": "p67.webp",
+    "url": "https://donkebabporrino.com/web/image/product.product/164/image_1024/Trina%20Naranja%20330ml?unique=5251c9f",
+    "source": "https://www.donkebabporrino.com/shop/trina-naranja-330ml-164",
+    "sourceTitle": "Trina Naranja 330ml | Don Kebab (https://www.donkebabporrino.com/shop/trina-naranja-330ml-164)",
+    "sha256": "9f5f0e1e671ec6e1f2a736fe17fb5ba41db17cbb3f6d1380ac23082a5ce98d9e"
+  },
+  "drinks:Tónica lata": {
+    "file": "p68.webp",
+    "url": "https://cdn-bm.aktiosdigitalservices.com/tol/bm/media/product/img/700x700/A01560_00.jpg?t=20260402030037",
+    "source": "https://www.online.bmsupermercados.es/es/p/tonica-lata-33-cl/1560",
+    "sourceTitle": " (https://www.online.bmsupermercados.es/es/p/tonica-lata-33-cl/1560)",
+    "sha256": "92babce81e3120e2c6084e1cc41924362d999efab1ce6348f726067d3c9f4b9b"
+  },
+  "drinks:Coca-Cola 2 L": {
+    "file": "p69.webp",
+    "url": "https://www.dia.es/product_images/659/659_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/agua-refrescos-y-zumos/cola/p/659",
+    "sourceTitle": "Coca-Cola 2 L - Supermercados DIA (https://www.dia.es/agua-refrescos-y-zumos/cola/p/659)",
+    "sha256": "9a39c65a736306de8bde10c595651ee570e673d8cd178937e72badc5f2d00b15"
+  },
+  "drinks:Coca-Cola Zero 2 L": {
+    "file": "p70.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202109/28/00118622400267____30__1200x1200.jpg",
+    "source": "https://www.elcorteingles.es/supermercado/0110118622400267-coca-cola-zero-refresco-de-cola-sin-azucar-botella-2-l/",
+    "sourceTitle": "Sin-título-1 (https://www.elcorteingles.es/supermercado/0110118622400267-coca-cola-zero-refresco-de-cola-sin-azucar-botella-2-l/)",
+    "sha256": "6ab0c99103de8f247c6400cd99bdefc7696a638832687086edb0731fa8b0deb5"
+  },
+  "drinks:Fanta naranja 2 L": {
+    "file": "p71.webp",
+    "url": "https://prod-mercadona.imgix.net/images/ba6a9420f28bf6f56a13e033210a4a7d.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/27508/refresco-fanta-naranja-botella",
+    "sourceTitle": "Refresco Fanta naranja | Mercadona compra online (https://tienda.mercadona.es/product/27508/refresco-fanta-naranja-botella)",
+    "sha256": "82b1c79ca82c5f312499cbc0426f6369197c85b7466254e160479269c3f546a2"
+  },
+  "drinks:Fanta limón 2 L": {
+    "file": "p72.webp",
+    "url": "https://www.ahorramas.com/on/demandware.static/-/Sites-ahorramas-master/default/dw09d2dffa/Assets/077577_C1C1/large/1/c/0/c/1c0ca4288b700ecdd1c3c2e5c135979d8c24c4df_077577_C1C1.jpg",
+    "source": "https://www.ahorramas.com/refresco-limon-fanta-botella-2l-77577.html",
+    "sourceTitle": "Refresco limón Fanta botella 2l | Ahorramas (https://www.ahorramas.com/refresco-limon-fanta-botella-2l-77577.html)",
+    "sha256": "9c84eafdada628452edb3ef5fe0074b38f2a407d47029a2bfeedcca4a191b618"
+  },
+  "drinks:Cerveza Xibeca 1 L": {
+    "file": "p73.webp",
+    "url": "https://sgfm.elcorteingles.es/SGFM/dctm/MEDIA03/202102/09/00118602200406____3__600x600.jpg",
+    "source": "https://www.elcorteingles.es/supermercado/0110118602200406-xibeca-cerveza-rubia-botella-1-l/",
+    "sourceTitle": "Challenge Validation (https://www.elcorteingles.es/supermercado/0110118602200406-xibeca-cerveza-rubia-botella-1-l/)",
+    "sha256": "759759f3d44ed502561796204eb5378c20acc8f00c260e5cfaf94252091ad439"
+  },
+  "drinks:Prime": {
+    "file": "p74.webp",
+    "url": "https://pamplona.e-leclerc.es/documents/10180/10815/7649989242341_G.jpg",
+    "source": "https://pamplona.e-leclerc.es/detalle/-/Producto/bebida-isotonica-hidratante-sabor-frambuesa-azul/7649989242341",
+    "sourceTitle": "Bebida isotónica hidratante sabor frambuesa azul - E.leclerc Pamplona (https://pamplona.e-leclerc.es/detalle/-/Producto/bebida-isotonica-hidratante-sabor-frambuesa-azul/7649989242341)",
+    "sha256": "35e0cd2e4c9172b440aa99734907a3e898ff10a91c95cbe21f056dbfdc6b9e5a"
+  },
+  "drinks:Powerade": {
+    "file": "p75.webp",
+    "url": "https://www.dia.es/product_images/47652/47652_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/agua-y-refrescos/bebidas-isotonicas/p/47652",
+    "sourceTitle": "Bebida refrescante aromatizada ice storm Powerade botella 500 ml - Supermercados DIA (https://www.dia.es/agua-y-refrescos/bebidas-isotonicas/p/47652)",
+    "sha256": "9b1e42970f43d440c69b66ca9a688919d4ac3fd77a4c4c4da761fb2e45cda140"
+  },
+  "drinks:Cacaolat 1 L": {
+    "file": "p76.webp",
+    "url": "https://cdn-fornes.aktiosdigitalservices.com/tol/fornes/media/product/img/1600x1600/08412700130468.jpg?t=20260226051503",
+    "source": "https://tienda.masymas.com/es/p/batido-cacao/41189",
+    "sourceTitle": " (https://tienda.masymas.com/es/p/batido-cacao/41189)",
+    "sha256": "0c73c5ef2d01ded04231fb053a78c4ae60ed08f6a6d72271f2147a80baffc91b"
+  },
+  "drinks:Cacaolat 200 ml": {
+    "file": "p77.webp",
+    "url": "https://static.wixstatic.com/media/f5c196_2197620390dc47f294305904624f8e22~mv2.jpg/v1/fit/w_500%2Ch_500%2Cq_90/file.jpg",
+    "source": "https://www.spanishoutlet.co.uk/product-page/cacaolat-chocolate-milkshake",
+    "sourceTitle": "Cacaolat Chocolate Milkshake 200ml | Spanish Outlet Ltd. (https://www.spanishoutlet.co.uk/product-page/cacaolat-chocolate-milkshake)",
+    "sha256": "a72bc03e4de9bbd0a1bb996a363a8d5ddf873ac6df1498f2adf2c569d17b6af3"
+  },
+  "drinks:Arroz 1 kg": {
+    "file": "p78.webp",
+    "url": "https://pamplona.e-leclerc.es/documents/10180/10815/8480012006023_G.jpg",
+    "source": "https://pamplona.e-leclerc.es/detalle/-/Producto/arroz-redondo-extra---eliges---1kg/8480012006023",
+    "sourceTitle": "Arroz redondo extra - Eliges - 1kg - E.leclerc Pamplona (https://pamplona.e-leclerc.es/detalle/-/Producto/arroz-redondo-extra---eliges---1kg/8480012006023)",
+    "sha256": "f13c15ac74c4ee843d9d11dcf0e8fd8ada79170f10b0a43d727f16f3e89d0f7b"
+  },
+  "drinks:Sal 500 g": {
+    "file": "p79.webp",
+    "url": "https://soria.e-leclerc.es/documents/10180/10815/8480012017081_G.jpg",
+    "source": "https://soria.e-leclerc.es/detalle/-/Producto/sal-fina-yodada---eliges---500g/8480012017081",
+    "sourceTitle": "Sal fina yodada - Eliges - 500g - E.leclerc Soria (https://soria.e-leclerc.es/detalle/-/Producto/sal-fina-yodada---eliges---500g/8480012017081)",
+    "sha256": "9165a27afd07b1637400f8d2e6cdb6e9cdea100fcae9225bfd8555ca40b4024f"
+  },
+  "drinks:Azúcar 1 kg": {
+    "file": "p80.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/463155_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/azucar-blanco-carrefour-classic-1-kg/R-VC4AECOMM-463155/p",
+    "sourceTitle": "Azúcar blanco Carrefour Classic 1 kg. | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/azucar-blanco-carrefour-classic-1-kg/R-VC4AECOMM-463155/p)",
+    "sha256": "a8e697913b1f37b59630cb449d09155ba9698a73679c543a017201f399cbd969"
+  },
+  "drinks:Aceite girasol 1 L (caja)": {
+    "file": "p81.webp",
+    "url": "https://cdn-unide.aktiosdigitalservices.com/tol/unide/media/product/img/1600x1600/92104140.jpg?t=20211018152311",
+    "source": "https://unidesupermercados.es/es/p/aceite-girasol-masiasol-1l/92104140",
+    "sourceTitle": " (https://unidesupermercados.es/es/p/aceite-girasol-masiasol-1l/92104140)",
+    "sha256": "1f0ab6915f6872d0d1fa51fe8e58d3ca7540db186365d066229520f43019744d"
+  },
+  "drinks:Garbanzos bote 500 g": {
+    "file": "p82.webp",
+    "url": "https://static.carrefour.es/hd_510x_/img_pim_food/974719_00_1.jpg",
+    "source": "https://www.carrefour.es/supermercado/garbanzo-pedrosillano-cocido-pedro-luis-500-g/R-837306010/p",
+    "sourceTitle": "Garbanzo pedrosillano cocido Pedro Luis 500 g. | Supermercado Online Carrefour (https://www.carrefour.es/supermercado/garbanzo-pedrosillano-cocido-pedro-luis-500-g/R-837306010/p)",
+    "sha256": "f21c91e86b016a3e486cdec3fff4dc5ec03653c53e40a7e72fe014f753b092dc"
+  },
+  "drinks:Alubias 500 g": {
+    "file": "p83.webp",
+    "url": "https://www.tutrebol.es/47078/judias-blanca-luengo-500-gr.jpg",
+    "source": "https://www.tutrebol.es/judia-blanca-rion/1403-judias-blanca-luengo-500-gr.html",
+    "sourceTitle": "JUDÍAS BLANCA LUENGO 500 GR. (https://www.tutrebol.es/judia-blanca-rion/1403-judias-blanca-luengo-500-gr.html)",
+    "sha256": "fa04d396484528376b067839979a2fde29c3dbe2fb5a8b16e5edfdd7ea6adfb2"
+  },
+  "drinks:Papel WC 4 rollos (36 paquetes)": {
+    "file": "p84.webp",
+    "url": "https://a0.soysuper.com/0e3cafd8ef71ee53d6ee0c94d287df6a.650.0.0.0.wmark.1bc77a80.jpg",
+    "source": "https://soysuper.com/p/papel-higienico-seco-scottex-original-scottex-4-rollos",
+    "sourceTitle": "Soysuper (https://soysuper.com/p/papel-higienico-seco-scottex-original-scottex-4-rollos)",
+    "sha256": "1923473e16ae2d1468427636b72f5f305301c8f1f5e504901ef746da84abd153"
+  },
+  "drinks:Jabón lavavajillas para fregar": {
+    "file": "p85.webp",
+    "url": "https://prod-mercadona.imgix.net/images/30ccd8015874b0d2ed7b3b5b87a8cd25.jpg?fit=crop&h=600&w=600",
+    "source": "https://tienda.mercadona.es/product/35998/lavavajillas-ultra-concentrado-bosque-verde-lavado-mano-botella",
+    "sourceTitle": "Mercadona compra online (https://tienda.mercadona.es/product/35998/lavavajillas-ultra-concentrado-bosque-verde-lavado-mano-botella)",
+    "sha256": "6ef6066f5af3fccf89cb475ce13f1c746411217d57e53b0babb5813764464224"
+  },
+  "drinks:Lejía 1 L para venta (caja 12 unid.)": {
+    "file": "p86.webp",
+    "url": "https://tiendasuministroslimpiadores.com/1101-medium_default/lejia-normal-purificada-la-tuna-40g-total-envase-1-l-un.jpg",
+    "source": "https://tiendasuministroslimpiadores.com/productos-quimicos-limpieza/42-lejia-normal-purificada-la-tuna-40g-total-envase-1-l-un.html",
+    "sourceTitle": "Lejia normal purificada la tuna 40g. total envase 1 l un. - lejias (https://tiendasuministroslimpiadores.com/productos-quimicos-limpieza/42-lejia-normal-purificada-la-tuna-40g-total-envase-1-l-un.html)",
+    "sha256": "08f07a7535d48f9c80d85fa56c91c8d7edeff7893fd690abe92259cb78aaa0ee"
+  },
+  "drinks:Suavizante ropa 1 L": {
+    "file": "p87.webp",
+    "url": "https://www.mundolimpio.cl/cdn/shop/products/suavizante-liquido-classic-soft-1-lt-hogar-mundo-limpio-105787.jpg?v=1622133206",
+    "source": "https://www.mundolimpio.cl/products/suavizante-liquido-classic-soft-1-lt",
+    "sourceTitle": "Suavizante Liquido Classic Soft 1 Lt (https://www.mundolimpio.cl/products/suavizante-liquido-classic-soft-1-lt)",
+    "sha256": "1e59da0f9e601b50ed2fd7cb4097facb85ddb19f3acc040009640e8cd409d65c"
+  },
+  "drinks:Lavavajillas concentrado (caja 12 unid.)": {
+    "file": "p88.webp",
+    "url": "https://soydechollos.com/storage/oferta/pack-de-12x-mistol-aloe-vera-lavavajillas-liquido-a-mano-con.jpg",
+    "source": "https://soydechollos.com/pack-de-12x-mistol-aloe-vera-lavavajillas-liquido-a-mano-con",
+    "sourceTitle": "Pack de 12x Mistol Aloe Vera - Lavavajillas Líquido a Mano Concentrado 650 ml (https://soydechollos.com/pack-de-12x-mistol-aloe-vera-lavavajillas-liquido-a-mano-con)",
+    "sha256": "fcd0336304cc2455aa9b923ade5f728a61d1eceb302a5272d3a8b09f7833ae07"
+  },
+  "drinks:Limpiasuelos tipo Xampa (caja 12 unid.)": {
+    "file": "p89.webp",
+    "url": "https://static.carrefour.es/hd_1500x_/img_pim_food/000473_00_1.jpg",
+    "source": "https://ahorramercado.com/product/25136-fregasuelos-aroma-limon-xanpa-1-l",
+    "sourceTitle": "Fregasuelos aroma limón Xanpa 1 l. en Ahorramercado.com (https://ahorramercado.com/product/25136-fregasuelos-aroma-limon-xanpa-1-l)",
+    "sha256": "d5a9be06dd7418b48dd735fe35d87a0cb0d713881f189de31d3bb5ab2a801819"
+  },
+  "drinks:Rollo papel cocina 2 unid. para vender (caja 36 unid.)": {
+    "file": "p90.webp",
+    "url": "https://www.dia.es/product_images/111820/111820_ISO_0_ES.jpg",
+    "source": "https://www.dia.es/limpieza-y-hogar/papel-higienico-de-cocina-servilletas/p/111820",
+    "sourceTitle": "Papel de cocina megarollo Scottex bolsa 2 unidades - Supermercados DIA (https://www.dia.es/limpieza-y-hogar/papel-higienico-de-cocina-servilletas/p/111820)",
+    "sha256": "cf6b5bcb2a0399286452c1513c61046f7d7e71ad4230725bc50ca0e89ea6a3cc"
+  }
+}

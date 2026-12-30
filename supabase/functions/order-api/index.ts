@@ -2,11 +2,13 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
 import { buildDrinksMessage } from '../_shared/order-message.ts';
+import { sharedAccount,matchesSharedAccount } from '../_shared/order-comandas-access.ts';
 const uuid=z.string().uuid();
 const provider=z.enum(['market','drinks']);
 const schema=z.discriminatedUnion('action',[
  z.object({action:z.literal('shops')}),
  z.object({action:z.literal('login'),shop_id:uuid,pin:z.string().regex(/^\d{4}$/)}),
+ z.object({action:z.literal('login_comandas'),shop_id:uuid,password:z.string().min(1).max(72)}),
  z.object({action:z.literal('sync')}),
  z.object({action:z.literal('quantity'),operation_id:uuid,shop_id:uuid,product_id:uuid,delta:z.number().int().min(-1).max(1).optional(),value:z.number().int().min(0).max(99999).optional(),revision:z.number().int().min(0).optional()}),
  z.object({action:z.literal('history'),provider:provider.optional(),shop_id:uuid.optional(),product_id:uuid.optional(),from:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),to:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),offset:z.number().int().min(0).default(0)}),
@@ -37,7 +39,23 @@ Deno.serve(async req=>{
  try{
   const parsed=schema.safeParse(await req.json());if(!parsed.success)return reply({error:'Datos incompletos o no válidos.'},400);const body=parsed.data;
   const rpc=async(name:string,args:Record<string,unknown>)=>{const {data,error}=await db.rpc(name,args);if(error)throw error;return data;};
-  if(body.action==='shops'){const {data,error}=await db.from('order_shops').select(shopFields).eq('active',true).order('position');if(error)throw error;return reply({shops:data});}
+  if(body.action==='shops'){const {data,error}=await db.from('order_shops').select(shopFields).eq('active',true).order('position');if(error)throw error;const readiness=await db.rpc('order_shared_login_ready');const ready=!readiness.error&&readiness.data===true;return reply({shops:(data||[]).map(s=>({...s,shared_login:ready&&!!sharedAccount(s.slug)}))});}
+  if(body.action==='login_comandas'){
+   const readiness=await db.rpc('order_shared_login_ready');if(readiness.error||readiness.data!==true)return reply({error:'El acceso compartido aún no está disponible. Usa el PIN anterior de Pedidos.'},503);
+   const {data:shop,error:shopError}=await db.from('order_shops').select('id,slug,active').eq('id',body.shop_id).maybeSingle();
+   const account=shop?.active?sharedAccount(shop.slug):null;
+   if(shopError||!account)return reply({error:'No se pudo acceder. Comprueba la tienda y contraseña.'},401);
+   const publicKey=Deno.env.get('SUPABASE_ANON_KEY');if(!publicKey)return reply({error:'Servicio no disponible.'},503);
+   const loginClient=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false}});
+   const {data,error}=await loginClient.auth.signInWithPassword({email:account.email,password:body.password});
+   if(error||!data.session||!data.user)return reply({error:'No se pudo acceder. Comprueba la tienda y contraseña.'},401);
+   const {data:access,error:accessError}=await db.from('comandas_access').select('role,store').eq('user_id',data.user.id).maybeSingle();
+   if(accessError||!matchesSharedAccount(shop.slug,data.user,access))return reply({error:'No tienes acceso a esta tienda.'},403);
+   const {data:claims,error:claimsError}=await loginClient.auth.getClaims(data.session.access_token);
+   if(claimsError||!claims?.claims.session_id)throw new Error('LOGIN_FAILED');
+   await rpc('order_register_comandas_device',{p_user:data.user.id,p_shop:shop.id,p_session:claims.claims.session_id});
+   return reply({session:data.session});
+  }
   if(body.action==='login'){
    const fingerprint=await hash(secret+':'+(req.headers.get('x-forwarded-for')?.split(',')[0]||req.headers.get('cf-connecting-ip')||'unknown'));
    if(!await rpc('order_check_pin',{p_shop:body.shop_id,p_pin:body.pin,p_fingerprint:fingerprint}))return reply({error:'No se pudo acceder. Comprueba el PIN o espera 15 minutos si has realizado varios intentos.'},401);
@@ -73,6 +91,7 @@ Deno.serve(async req=>{
   if(master&&user.factors?.some(f=>f.status==='verified')&&claims.claims.aal!=='aal2')throw new Error('MFA_REQUIRED');
   if(!master){
    const [{data:device},{data:shop}]=await Promise.all([db.from('order_devices').select('*').eq('session_id',claims.claims.session_id).eq('user_id',user.id).eq('shop_id',role.shop_id).maybeSingle(),db.from('order_shops').select('active,pin_version').eq('id',role.shop_id).single()]);
+   if(role.auth_source==='comandas'&&!await rpc('order_shared_store_matches',{p_user:user.id,p_shop:role.shop_id}))throw new Error('SESSION_REVOKED');
    if(!device||!shop?.active||device.revoked_at||new Date(device.expires_at).getTime()<=Date.now()||device.pin_version!==shop.pin_version)throw new Error('SESSION_REVOKED');
   }
   if(body.action==='logout'){await db.from('order_devices').update({revoked_at:new Date().toISOString()}).eq('session_id',claims.claims.session_id).eq('user_id',user.id);return reply({ok:true});}
