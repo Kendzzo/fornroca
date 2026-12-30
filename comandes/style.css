@@ -52,6 +52,9 @@
 .fr-field{margin-bottom:12px;}
 .fr-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--gold-deep);font-family:'JetBrains Mono';margin-bottom:5px;font-weight:700;}
 .fr-field input,.fr-field select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:4px;font-family:inherit;font-size:14px;background:var(--white);}
+.fr-remember{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:600;min-height:44px;line-height:1.35;}
+.fr-remember input{width:20px;height:20px;margin:0;flex:0 0 20px;accent-color:var(--gold-deep);}
+.fr-remember-help{margin:0 0 14px;padding-left:30px;font-size:12px;line-height:1.45;}
 .fr-inline{display:flex;gap:10px;} .fr-inline .fr-field{flex:1;}
 .fr-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--gold);padding:11px 22px;border-radius:30px;font-size:13px;font-weight:700;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:88vw;text-align:center;}
 .fr-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
