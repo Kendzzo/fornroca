@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      comandas_access: {
+        Row: {
+          role: string
+          store: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role: string
+          store?: string | null
+          user_id: string
+        }
+        Update: {
+          role?: string
+          store?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      comandas_kv: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       corporate_settings: {
         Row: {
           address: string
