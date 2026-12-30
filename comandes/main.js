@@ -65,10 +65,10 @@ function getAb(rec, pid){
   if(v&&typeof v==="object") return {n:Number(v.n)||0,r:Number(v.r)||0};
   return {n:0,r:0};
 }
-function computeBilling(units, catalog, discountPct, includesVat){
-  let suma=0; const groups={};
+function computeBilling(units, catalog, discountPct, includesVat, excludedProducts=[]){
+  let suma=0; const groups={}, excluded=new Set(excludedProducts);
   catalog.forEach(p=>{
-    const u=units[p.id]||0; if(!u) return;
+    const u=units[p.id]||0; if(!u||excluded.has(p.id)) return;
     const line=u*p.price; suma+=line;
     const after=line*(1-discountPct/100);
     const r=(p.iva==null?4:Number(p.iva));
@@ -88,7 +88,7 @@ const HOLIDAYS_2027 = [
 ["2027-09-11","Diada de Cataluña"],["2027-10-12","Fiesta Nacional de España"],["2027-10-29","Sant Narcís (Girona)"],
 ["2027-11-01","Todos los Santos"],["2027-12-06","Día de la Constitución"],["2027-12-08","Inmaculada"],["2027-12-25","Navidad"]
 ];
-const DEFAULT_CONFIG = {cutoffHour:21,cutoffMinute:0,discountPct:30,pricesIncludeVat:true,vatMigrated:true,holidays:[]};
+const DEFAULT_CONFIG = {cutoffHour:21,cutoffMinute:0,discountPct:30,pricesIncludeVat:true,vatMigrated:true,holidays:[],excludedProducts:[]};
 
 let state = {role:null, catalog:null, config:null};
 let adminTab="catalog", storeTab="order";
@@ -98,7 +98,7 @@ const validId = id=>typeof id==='string' && /^p[0-9]+$/.test(id);
 const qty = v=>Number.isFinite(Number(v)) ? Math.max(0,Math.min(99999,Math.floor(Number(v)))) : 0;
 function profile(raw){return Object.fromEntries(Object.entries(raw||{}).filter(([id])=>validId(id)).map(([id,v])=>[id,qty(v)]));}
 function cleanCatalog(v){if(!Array.isArray(v)||v.length>1000)throw new Error('Catálogo no válido'); return v.map(p=>{if(!validId(p.id)||typeof p.name!=='string'||p.name.length>200||!Number.isFinite(Number(p.price))||Number(p.price)<0||!Number.isFinite(Number(p.iva)))throw new Error('Producto no válido');return {id:p.id,name:p.name,price:Number(p.price),iva:Number(p.iva)};});}
-function cleanConfig(v){return {cutoffHour:Math.min(23,qty(v.cutoffHour)),cutoffMinute:Math.min(59,qty(v.cutoffMinute)),discountPct:Math.min(100,Math.max(0,Number(v.discountPct)||0)),pricesIncludeVat:!!v.pricesIncludeVat,vatMigrated:true,holidays:(Array.isArray(v.holidays)?v.holidays:[]).filter(h=>h&&/^\d{4}-\d{2}-\d{2}$/.test(h.date)&&typeof h.name==='string').map(h=>({date:h.date,name:h.name.slice(0,200)}))};}
+function cleanConfig(v){return {cutoffHour:Math.min(23,qty(v.cutoffHour)),cutoffMinute:Math.min(59,qty(v.cutoffMinute)),discountPct:Math.min(100,Math.max(0,Number(v.discountPct)||0)),pricesIncludeVat:!!v.pricesIncludeVat,vatMigrated:true,excludedProducts:[...new Set((Array.isArray(v.excludedProducts)?v.excludedProducts:[]).filter(validId))].slice(0,1000),holidays:(Array.isArray(v.holidays)?v.holidays:[]).filter(h=>h&&/^\d{4}-\d{2}-\d{2}$/.test(h.date)&&typeof h.name==='string').map(h=>({date:h.date,name:h.name.slice(0,200)}))};}
 function cleanValue(k,v){
   if(k==='catalog')return cleanCatalog(v);
   if(k==='config')return cleanConfig(v);
@@ -234,13 +234,25 @@ async function renderStore(store){
   if(storeTab==='returns') await renderStoreReturns(store); else await renderStoreOrder(store);
 }
 
+function historyDates(today){return Array.from({length:7},(_,i)=>fmtDate(addDays(new Date(today+"T00:00:00"),-i)));}
+function historyDay(store,ds,rec,returned,versions,daysOff,catalog){
+  const closed=isClosed(store,ds,daysOff), fixed=getProfile(versions,ds);
+  const products=new Map(catalog.map(p=>[p.id,p.name]));
+  // Preserve evidence of recorded product IDs even if later removed from catalog.
+  for(const id of [...Object.keys(rec||{}),...Object.keys(fixed),...Object.keys(returned||{})])if(validId(id)&&!products.has(id))products.set(id,"Artículo "+id+" (fuera de catálogo)");
+  const lines=Array.from(products,([id,name])=>{const l=closed?{c:0,e:0}:resolveDayLine(rec,fixed,id), ab=getAb(returned,id);return {id,name,...l,total:l.c+l.e,n:ab.n,r:ab.r};});
+  const total=lines.reduce((sum,l)=>sum+l.total,0);
+  return {ds,closed,submitted:!!rec?._t,last:rec?._t||null,total,lines};
+}
+const historyPanel=()=>'<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Historial · últimos 7 días</div><div id="fr-history" class="fr-muted">Cargando…</div></div></div>';
 async function renderStoreOrder(store){
   const info=getTargetOrderDate(), target=info.target;
   const panel=$("fr-store-panel"); if(!panel) return;
   const closesStr=info.closesAt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   ordCtx=null;
   if(isClosed(store,target,holidays())){
-    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div></div></div>';
+    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div></div></div>'+historyPanel();
+    void renderStoreHistory(store);
     return;
   }
   const mkey=monthKeyOf(target);
@@ -253,7 +265,7 @@ async function renderStoreOrder(store){
    '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Comanda fija</th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
    state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td><div class="fr-pname">'+esc(p.name)+'</div></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.c+'" data-role="c"/></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.e+'" data-role="e"/></td></tr>';}).join("")+
    '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
-   '<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Historial reciente</div><div id="fr-history" class="fr-muted">Cargando…</div></div></div>';
+   historyPanel();
   qsa("#fr-order-table input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -263,7 +275,7 @@ async function renderStoreOrder(store){
     });
   });
   recalcOrderTotals();
-  renderStoreHistory(store,target);
+  void renderStoreHistory(store);
 }
 function recalcOrderTotals(){
   let u=0; qsa("#fr-order-table tbody tr").forEach(tr=>{u+=num(tr.querySelector('[data-role="c"]').value)+num(tr.querySelector('[data-role="e"]').value);});
@@ -295,19 +307,25 @@ async function autoSaveOrder(){
     const lm=$("fr-last-mod"); if(lm) lm.textContent="Última modificación: "+stampTime(rec._t);
   }catch(e){ console.error(e); restore(); }finally{saving=false;}
 }
-async function renderStoreHistory(store,target){
+async function renderStoreHistory(store){
   const el=$("fr-history"); if(!el) return;
   try{
-    const versions=await loadStanding(store), rows=[], cache={};
-    for(let i=1;i<=6;i++){
-      const ds=fmtDate(addDays(new Date(target+"T00:00:00"),-i)), mk=monthKeyOf(ds);
-      if(!cache[mk]) cache[mk]=await loadOrderMonth(store,mk);
-      const u=dayUnits(store,ds,cache[mk][dayOf(ds)]||null,versions,holidays(),state.catalog);
-      const tot=Object.keys(u).reduce((s,k)=>s+u[k],0);
-      rows.push({ds:ds,tot:tot,closed:isClosed(store,ds,holidays())});
-    }
-    el.innerHTML=rows.map(r=>'<div class="fr-row-between" style="padding:6px 0;border-bottom:1px solid var(--line);"><span>'+dateHuman(r.ds)+'</span><span style="font-family:\'JetBrains Mono\';">'+(r.closed?'cerrado':r.tot+' ud')+'</span></div>').join("");
-  }catch(e){ el.textContent="No se pudo cargar el historial."; }
+    const today=fmtDate(new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Madrid"})));
+    const dates=historyDates(today), keys=[...new Set(dates.map(monthKeyOf))];
+    const [versions,months]=await Promise.all([loadStanding(store),Promise.all(keys.map(async mk=>[mk,await loadOrderMonth(store,mk),await loadReturnsMonth(store,mk)]))]);
+    const cache=new Map(months.map(([mk,orders,returns])=>[mk,{orders,returns}]));
+    const rows=dates.map(ds=>{const {orders,returns}=cache.get(monthKeyOf(ds));return historyDay(store,ds,orders[dayOf(ds)]||null,returns[dayOf(ds)]||null,versions,holidays(),state.catalog);});
+    if($("fr-history")!==el||!allowed({type:"store",name:store}))return;
+    el.innerHTML=rows.map(r=>{
+      const status=r.closed?"Tienda cerrada":r.submitted?"Comanda guardada":r.total?"Comanda fija automática":"Sin comanda";
+      const hasAbonos=r.lines.some(l=>l.n||l.r);
+      const lines=r.lines.map(l=>'<tr data-pid="'+l.id+'"><td class="fr-pname">'+esc(l.name)+'</td><td class="fr-mono">'+l.c+'</td><td class="fr-mono">'+l.e+'</td><td class="fr-mono fr-bold">'+l.total+'</td>'+(hasAbonos?'<td class="fr-mono">'+l.n+'</td><td class="fr-mono">'+l.r+'</td>':'')+'</tr>').join("");
+      return '<details class="fr-history-day"><summary><span><b>'+esc(dateHuman(r.ds))+'</b><small>'+status+'</small></span><span class="fr-mono">'+r.total+' ud</span></summary>'+
+        '<div class="fr-history-body">'+(r.last?'<div class="fr-muted">Último guardado: '+stampTime(r.last)+'</div>':'')+
+        (r.closed&&!hasAbonos?'<p>Sin entrega programada.</p>':'<div class="fr-scroll"><table class="fr-table"><thead><tr><th>Artículo</th><th class="fr-mono">Fija</th><th class="fr-mono">Extra</th><th class="fr-mono">Pedido</th>'+(hasAbonos?'<th class="fr-mono">No servido</th><th class="fr-mono">Devuelto</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>')+
+        '<div class="fr-muted">'+(hasAbonos?'Abonos registrados por la tienda.':'No constan abonos registrados.')+'</div></div></details>';
+    }).join("");
+  }catch(e){if($("fr-history")===el)el.textContent="No se pudo cargar el historial.";}
 }
 
 async function renderStoreReturns(store){
@@ -516,37 +534,66 @@ async function renderAdminClosing(){
    '<button class="fr-btn fr-btn-secondary" onclick="FR.computeClosing()">Calcular</button><div id="fr-closing-result" style="margin-top:14px;"></div></div></div>';
   await computeClosing();
 }
+function sumBilling(bills){
+  const total={suma:0,discount:0,base:0,vat:0,total:0}, groups=new Map();
+  for(const bill of bills){
+    for(const k of Object.keys(total))total[k]+=Number(bill[k])||0;
+    for(const v of bill.vatGroups||[]){const g=groups.get(v.rate)||{rate:v.rate,base:0,vat:0};g.base+=v.base;g.vat+=v.vat;groups.set(v.rate,g);}
+  }
+  return {...total,vatGroups:[...groups.values()].sort((a,b)=>a.rate-b.rate)};
+}
+function archivedClosing(a,stores){
+  const ordered={},abon={},net={},bills={};
+  a.catalog.forEach(p=>{ordered[p.id]=0;abon[p.id]=0;net[p.id]=0;});
+  for(const store of stores){
+    const st=a.stores[store];if(!st)continue;
+    bills[store]=st.billing;
+    a.catalog.forEach(p=>{ordered[p.id]+=st.ordered[p.id]||0;abon[p.id]+=st.abon[p.id]||0;net[p.id]+=st.net[p.id]||0;});
+  }
+  return {catalog:a.catalog,mu:{ordered,abon},net,bills,b:sumBilling(Object.values(bills)),d:a.discountPct,archived:true};
+}
 async function computeClosing(){
   const ss=$("fr-close-store"), ms=$("fr-close-month"); if(ss) closeSel.store=ss.value; if(ms&&ms.value) closeSel.month=ms.value;
-  const el=$("fr-closing-result"); if(!el) return; el.innerHTML='<div class="fr-muted">Calculando…</div>';
+  const el=$("fr-closing-result"); if(!el) return; el.innerHTML='<div class="fr-muted">Calculando…</div>';window._closing=null;
+  const sel={...closeSel};
   try{
-    const stores=closeSel.store==="ALL"?STORES:[closeSel.store];
-    const [y,m]=closeSel.month.split("-").map(Number), dim=new Date(y,m,0).getDate(), now=new Date();
-    const last=(now.getFullYear()===y&&now.getMonth()+1===m)?now.getDate():dim;
-    const mu=await monthUnits(stores,closeSel.month,last);
-    const net={}; state.catalog.forEach(p=>net[p.id]=mu.ordered[p.id]-mu.abon[p.id]);
-    const d=state.config.discountPct, inc=!!state.config.pricesIncludeVat, b=computeBilling(net,state.catalog,d,inc);
-    const rows=state.catalog.filter(p=>mu.ordered[p.id]>0).map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+mu.ordered[p.id]+'</td><td class="fr-mono">'+(mu.abon[p.id]||"–")+'</td><td class="fr-mono" style="font-weight:700;">'+net[p.id]+'</td><td class="fr-total-cell">'+money(p.price)+'</td><td class="fr-total-cell">'+money(net[p.id]*p.price)+'</td></tr>').join("");
-    let perStore="";
-    if(closeSel.store==="ALL"){
-      perStore='<div class="fr-eyebrow" style="margin:14px 0 6px;">Por tienda</div><table class="fr-table"><thead><tr><th>Tienda</th><th style="text-align:right;">Base</th><th style="text-align:right;">IVA</th><th style="text-align:right;">Total</th></tr></thead><tbody>'+
-       STORES.map(s=>{const bs=computeBilling(mu.per[s],state.catalog,d,inc);return '<tr><td class="fr-pname">'+s+'</td><td class="fr-total-cell">'+money(bs.base)+'</td><td class="fr-total-cell">'+money(bs.vat)+'</td><td class="fr-total-cell">'+money(bs.total)+'</td></tr>';}).join("")+'</tbody></table>';
+    const stores=sel.store==="ALL"?STORES:[sel.store], archive=await sGet("archive:"+sel.month);
+    let result;
+    if(archive){result=archivedClosing(archive,stores);}
+    else {
+      const [y,m]=sel.month.split("-").map(Number), dim=new Date(y,m,0).getDate(), now=new Date();
+      const last=(now.getFullYear()===y&&now.getMonth()+1===m)?now.getDate():dim;
+      const config=await sGet("config");if(!config)throw new Error("Sin configuración");
+      state.config=config;
+      const mu=await monthUnits(stores,sel.month,last), catalog=state.catalog, net={};
+      catalog.forEach(p=>net[p.id]=mu.ordered[p.id]-mu.abon[p.id]);
+      const d=config.discountPct, inc=!!config.pricesIncludeVat, excluded=config.excludedProducts;
+      const bills=Object.fromEntries(stores.map(s=>[s,computeBilling(mu.per[s],catalog,d,inc,excluded)]));
+      result={catalog,mu,net,bills,b:sumBilling(Object.values(bills)),d,archived:false};
     }
-    el.innerHTML='<div class="fr-eyebrow" style="margin-bottom:8px;">'+monthHuman(closeSel.month)+'</div><div class="fr-scroll"><table class="fr-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Pedido</th><th style="text-align:center;">Abonos</th><th style="text-align:center;">Neto</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Importe</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="fr-muted">Sin movimientos este mes.</td></tr>')+'</tbody></table></div>'+
-     '<div class="fr-summary-grid"><div class="fr-summary-box"><div class="l">Suma</div><div class="v">'+money(b.suma)+'</div></div><div class="fr-summary-box"><div class="l">Descuento '+d+'%</div><div class="v">-'+money(b.discount)+'</div></div><div class="fr-summary-box"><div class="l">Base imponible</div><div class="v">'+money(b.base)+'</div></div>'+
+    if($("fr-closing-result")!==el||closeSel.store!==sel.store||closeSel.month!==sel.month)return;
+    const {catalog,mu,net,bills,b,d,archived}=result;
+    const rows=catalog.filter(p=>mu.ordered[p.id]>0).map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+mu.ordered[p.id]+'</td><td class="fr-mono">'+(mu.abon[p.id]||"–")+'</td><td class="fr-mono" style="font-weight:700;">'+net[p.id]+'</td><td class="fr-total-cell">'+money(p.price)+'</td><td class="fr-total-cell">'+money(net[p.id]*p.price)+'</td></tr>').join("");
+    let perStore="";
+    if(sel.store==="ALL"){
+      perStore='<div class="fr-eyebrow" style="margin:14px 0 6px;">Por tienda</div><table class="fr-table"><thead><tr><th>Tienda</th><th style="text-align:right;">Base</th><th style="text-align:right;">IVA</th><th style="text-align:right;">Total</th></tr></thead><tbody>'+
+       STORES.filter(s=>bills[s]).map(s=>{const bs=bills[s];return '<tr><td class="fr-pname">'+s+'</td><td class="fr-total-cell">'+money(bs.base)+'</td><td class="fr-total-cell">'+money(bs.vat)+'</td><td class="fr-total-cell">'+money(bs.total)+'</td></tr>';}).join("")+'</tbody></table>';
+    }
+    el.innerHTML='<div class="fr-eyebrow" style="margin-bottom:8px;">'+monthHuman(sel.month)+(archived?' · Archivado':'')+'</div><div class="fr-scroll"><table class="fr-table" id="fr-closing-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Pedido</th><th style="text-align:center;">Abonos</th><th style="text-align:center;">Neto</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Importe</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="fr-muted">Sin movimientos este mes.</td></tr>')+'</tbody></table></div>'+
+     '<div class="fr-summary-grid"><div class="fr-summary-box"><div class="l">Suma para liquidación</div><div class="v">'+money(b.suma)+'</div></div><div class="fr-summary-box"><div class="l">Descuento '+d+'%</div><div class="v">-'+money(b.discount)+'</div></div><div class="fr-summary-box"><div class="l">Base imponible</div><div class="v">'+money(b.base)+'</div></div>'+
      b.vatGroups.map(g=>'<div class="fr-summary-box"><div class="l">IVA '+g.rate+'% (sobre '+money(g.base)+')</div><div class="v">'+money(g.vat)+'</div></div>').join("")+
-     '<div class="fr-summary-box" style="grid-column:1/-1;background:var(--ink);color:var(--gold);"><div class="l" style="color:var(--gold);">Total a pagar al Obrador</div><div class="v">'+money(b.total)+'</div></div></div>'+perStore+
+     '<div class="fr-summary-box" style="grid-column:1/-1;background:var(--ink);color:var(--gold);"><div class="l" style="color:var(--gold);">Total a pagar al Obrador</div><div class="v" id="fr-pay-total">'+money(b.total)+'</div></div></div>'+perStore+
      '<button class="fr-btn fr-btn-secondary" style="margin-top:12px;" onclick="FR.exportClosingCSV()">Exportar CSV</button>';
-    window._closing={mu:mu,net:net,b:b};
-  }catch(e){ console.error(e); el.innerHTML='<div class="fr-muted">No se pudo calcular. Reintenta.</div>'; }
+    window._closing={...result,sel};
+  }catch(e){ console.error(e); if($("fr-closing-result")===el)el.innerHTML='<div class="fr-muted">No se pudo calcular. Reintenta.</div>'; }
 }
 function exportClosingCSV(){
   const c=window._closing; if(!c||access?.role!=="admin") return;
   let csv="Articulo;Pedido;Abonos;Neto;Precio;Importe\n";
-  state.catalog.forEach(p=>{ if(c.mu.ordered[p.id]>0) csv+=[p.name,c.mu.ordered[p.id],c.mu.abon[p.id],c.net[p.id],p.price,(c.net[p.id]*p.price).toFixed(2)].join(";")+"\n"; });
-  csv+=";;;;SUMA;"+c.b.suma.toFixed(2)+"\n;;;;DESCUENTO;-"+c.b.discount.toFixed(2)+"\n;;;;BASE;"+c.b.base.toFixed(2)+"\n";
+  c.catalog.forEach(p=>{ if(c.mu.ordered[p.id]>0) csv+=[p.name,c.mu.ordered[p.id],c.mu.abon[p.id],c.net[p.id],p.price,(c.net[p.id]*p.price).toFixed(2)].join(";")+"\n"; });
+  csv+=";;;;SUMA PARA LIQUIDACIÓN;"+c.b.suma.toFixed(2)+"\n;;;;DESCUENTO;-"+c.b.discount.toFixed(2)+"\n;;;;BASE;"+c.b.base.toFixed(2)+"\n";
   c.b.vatGroups.forEach(g=>{csv+=";;;;IVA "+g.rate+"%;"+g.vat.toFixed(2)+"\n";}); csv+=";;;;TOTAL A PAGAR;"+c.b.total.toFixed(2)+"\n";
-  download("cierre_"+closeSel.store+"_"+closeSel.month+".csv",csv,"text/csv;charset=utf-8;");
+  download("cierre_"+c.sel.store+"_"+c.sel.month+".csv",csv,"text/csv;charset=utf-8;");
 }
 function download(name,content,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type:type})); a.download=name; a.click(); }
 
@@ -556,14 +603,23 @@ function renderAdminConfig(){
    '<div class="fr-inline"><div class="fr-field"><label>Hora de cierre</label><input type="number" id="fr-cfg-h" min="0" max="23" value="'+c.cutoffHour+'"/></div><div class="fr-field"><label>Minuto</label><input type="number" id="fr-cfg-m" min="0" max="59" value="'+c.cutoffMinute+'"/></div></div>'+
    '<div class="fr-field"><label>Descuento de facturación (%)</label><input type="number" id="fr-cfg-d" value="'+c.discountPct+'"/></div>'+
    '<div class="fr-field"><label>Los precios del catálogo…</label><select id="fr-cfg-vat"><option value="no" '+(c.pricesIncludeVat?"":"selected")+'>NO incluyen IVA (se suma aparte)</option><option value="si" '+(c.pricesIncludeVat?"selected":"")+'>YA incluyen IVA</option></select></div>'+
-   '<button class="fr-btn fr-btn-primary fr-btn-block" onclick="FR.saveConfig()">Guardar configuración</button>'+
+   '<hr class="fr-divider"/><div class="fr-h2">Productos excluidos de la liquidación</div><p class="fr-muted">Marca los artículos que no deben sumarse al pago del Obrador. Se conservan las cantidades, precios e importes individuales. La selección se aplica a los meses sin archivar hasta que vuelvas a cambiarla.</p>'+
+   '<div class="fr-field"><label for="fr-exclusion-search">Buscar producto</label><input id="fr-exclusion-search" type="search" placeholder="Buscar por nombre…" autocomplete="off"/></div>'+
+   '<div class="fr-muted" id="fr-exclusion-count" aria-live="polite"></div><div class="fr-exclusion-list">'+state.catalog.map(p=>'<label class="fr-exclusion-row"><input type="checkbox" value="'+p.id+'" '+((c.excludedProducts||[]).includes(p.id)?'checked':'')+'/><span>'+esc(p.name)+'</span></label>').join("")+'</div>'+
+   '<button class="fr-btn fr-btn-primary fr-btn-block" style="margin-top:12px;" onclick="FR.saveConfig()">Guardar configuración</button>'+
    '<hr class="fr-divider"/><div class="fr-h2">Copia de seguridad</div><div class="fr-muted">Descarga todos los datos (catálogo, comandas fijas, pedidos y abonos) en un archivo.</div><button class="fr-btn fr-btn-secondary" style="margin-top:8px;" onclick="FR.backupAll()">Descargar copia (JSON)</button></div></div>';
+  const items=qsa(".fr-exclusion-row"), count=$("fr-exclusion-count");
+  function updateCount(){const n=items.filter(item=>item.querySelector("input").checked).length;count.textContent=n+" productos seleccionados";}
+  items.forEach(item=>item.querySelector("input").addEventListener("change",updateCount));
+  $("fr-exclusion-search").addEventListener("input",e=>{const q=e.target.value.toLocaleLowerCase("es").trim();items.forEach(item=>item.hidden=!item.textContent.toLocaleLowerCase("es").includes(q));});
+  updateCount();
 }
 async function saveConfig(){
-  const c=state.config;
-  c.cutoffHour=parseInt($("fr-cfg-h").value)||0; c.cutoffMinute=parseInt($("fr-cfg-m").value)||0; c.discountPct=parseFloat($("fr-cfg-d").value)||0;
-  c.pricesIncludeVat=$("fr-cfg-vat").value==="si";
-  await persistConfig("Configuración guardada ✓");
+  if(access?.role!=="admin")return;
+  const c=cleanConfig({...state.config,cutoffHour:$("fr-cfg-h").value,cutoffMinute:$("fr-cfg-m").value,discountPct:$("fr-cfg-d").value,pricesIncludeVat:$("fr-cfg-vat").value==="si",
+    excludedProducts:qsa(".fr-exclusion-row input:checked").map(input=>input.value)});
+  if(await sSet("config",c)){state.config=c;toast("Configuración guardada ✓");}
+  else toast("No se guardó la configuración. Recarga antes de reintentar.");
 }
 async function backupAll(){
   try{
@@ -594,12 +650,12 @@ async function buildArchive(mk){
       state.catalog.forEach(p=>{ const o=u[p.id]||0, x=getAb(rm[d],p.id); ord[p.id]+=o; ab[p.id]+=Math.min(o,x.n+x.r); });
     }
     state.catalog.forEach(p=>{ net[p.id]=ord[p.id]-ab[p.id]; prodTot[p.id].ordered+=ord[p.id]; prodTot[p.id].abon+=ab[p.id]; prodTot[p.id].net+=net[p.id]; });
-    stores[s]={ordered:ord,abon:ab,net:net,billing:computeBilling(net,state.catalog,state.config.discountPct,!!state.config.pricesIncludeVat)};
+    stores[s]={ordered:ord,abon:ab,net:net,billing:computeBilling(net,state.catalog,state.config.discountPct,!!state.config.pricesIncludeVat,state.config.excludedProducts)};
     daily[s]=dd;
   }
   const tot={suma:0,discount:0,base:0,vat:0,total:0};
   STORES.forEach(s=>{ const b=stores[s].billing; Object.keys(tot).forEach(k=>tot[k]+=b[k]); });
-  return {month:mk, createdAt:new Date().toISOString(), catalog:state.catalog, stores:stores, daily:daily, products:prodTot, totals:tot, discountPct:state.config.discountPct};
+  return {month:mk, createdAt:new Date().toISOString(), catalog:state.catalog, stores:stores, daily:daily, products:prodTot, totals:tot, discountPct:state.config.discountPct, excludedProducts:[...(state.config.excludedProducts||[])]};
 }
 async function hasOrdersFor(mk){
   for(const s of STORES){ if(Object.keys(await loadOrderMonth(s,mk)).length) return true; }
@@ -617,12 +673,14 @@ async function renderAdminHistory(){
   const def=prevMonthKey(fmtDate(new Date()).slice(0,7));
   const list=keys.length?keys.map(k=>{const mk=k.slice(8);return '<div class="fr-row-between" style="padding:8px 0;border-bottom:1px solid var(--line);"><span style="text-transform:capitalize;">'+monthHuman(mk)+'</span><button class="fr-tab" onclick="FR.viewArchive(\''+mk+'\')">Ver</button></div>';}).join(""):'<div class="fr-muted">Todavía no hay meses archivados.</div>';
   $("fr-admin-panel").innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Histórico mensual</div><div class="fr-muted">Cada mes se guarda solo al cambiar de mes: comandas por día y tienda, abonos y el total a pagar al Obrador.</div>'+
-   '<div class="fr-inline" style="margin-top:10px;"><div class="fr-field"><label>Mes</label><input type="month" id="fr-arch-month" value="'+def+'"/></div></div><button class="fr-btn fr-btn-secondary" onclick="FR.archiveSelected()">Archivar o recalcular este mes</button><hr class="fr-divider"/>'+list+'</div></div><div id="fr-arch-detail"></div>';
+   '<div class="fr-inline" style="margin-top:10px;"><div class="fr-field"><label>Mes</label><input type="month" id="fr-arch-month" value="'+def+'"/></div></div><button class="fr-btn fr-btn-secondary" onclick="FR.archiveSelected()">Archivar este mes</button><hr class="fr-divider"/>'+list+'</div></div><div id="fr-arch-detail"></div>';
   if(!histSel && keys.length) histSel=keys[0].slice(8);
   if(histSel) await renderArchiveDetail(histSel);
 }
 async function archiveSelected(){
   const mk=$("fr-arch-month").value; if(!mk) return toast("Indica el mes");
+  if(mk>=fmtDate(new Date()).slice(0,7))return toast("Espera a que termine el mes.");
+  if(await sGet("archive:"+mk))return toast("Este mes ya está archivado.");
   if(!(await sSet("archive:"+mk, await buildArchive(mk))))return toast("No se pudo archivar");
   toast("Mes archivado ✓"); histSel=mk; renderAdminHistory();
 }
