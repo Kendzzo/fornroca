@@ -31,4 +31,9 @@ CREATE OR REPLACE FUNCTION public.order_current_shop() RETURNS uuid LANGUAGE sql
 $$;
 REVOKE ALL ON FUNCTION public.order_current_shop() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.order_current_shop() TO authenticated,service_role;
+CREATE OR REPLACE FUNCTION public.order_shared_login_ready() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+ SELECT count(*)=4 FROM public.order_shops s WHERE s.slug IN ('montilivi','cangibert','pl-barco','font') AND s.active AND EXISTS(SELECT 1 FROM public.comandas_access a WHERE public.order_shared_store_matches(a.user_id,s.id))
+$$;
+REVOKE ALL ON FUNCTION public.order_shared_login_ready() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.order_shared_login_ready() TO service_role;
 COMMIT;

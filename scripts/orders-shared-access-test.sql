@@ -15,6 +15,10 @@ CREATE SCHEMA extensions; CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
 \ir ../docs/orders/shared-access.sql
 INSERT INTO auth.users VALUES ('10000000-0000-0000-0000-000000000001','montilivi@comandas.fornroca.com','{"comandas_managed":true}'),('10000000-0000-0000-0000-000000000002','fontpolvora@comandas.fornroca.com','{"comandas_managed":true}'),('10000000-0000-0000-0000-000000000003','admin@comandas.fornroca.com','{"comandas_managed":true}'),('10000000-0000-0000-0000-000000000004','legacy@demo.invalid','{}');
 INSERT INTO comandas_access VALUES ('10000000-0000-0000-0000-000000000001','store','Montilivi'),('10000000-0000-0000-0000-000000000002','store','Font Pólvora'),('10000000-0000-0000-0000-000000000003','admin',null);
+DO $$BEGIN IF order_shared_login_ready() THEN RAISE EXCEPTION 'INCOMPLETE SHARED LOGIN ADVERTISED';END IF;END$$;
+INSERT INTO auth.users VALUES ('10000000-0000-0000-0000-000000000005','cangibert@comandas.fornroca.com','{"comandas_managed":true}'),('10000000-0000-0000-0000-000000000006','plbarco@comandas.fornroca.com','{"comandas_managed":true}');
+INSERT INTO comandas_access VALUES ('10000000-0000-0000-0000-000000000005','store','Cangibert'),('10000000-0000-0000-0000-000000000006','store','Pl.Barco');
+DO $$BEGIN IF NOT order_shared_login_ready() THEN RAISE EXCEPTION 'COMPLETE SHARED LOGIN NOT ADVERTISED';END IF;END$$;
 SELECT order_register_comandas_device('10000000-0000-0000-0000-000000000001',(SELECT id FROM order_shops WHERE slug='montilivi'),'20000000-0000-0000-0000-000000000001');
 SELECT order_register_comandas_device('10000000-0000-0000-0000-000000000001',(SELECT id FROM order_shops WHERE slug='montilivi'),'20000000-0000-0000-0000-000000000001');
 DO $$BEGIN

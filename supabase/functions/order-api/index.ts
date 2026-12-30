@@ -39,8 +39,9 @@ Deno.serve(async req=>{
  try{
   const parsed=schema.safeParse(await req.json());if(!parsed.success)return reply({error:'Datos incompletos o no válidos.'},400);const body=parsed.data;
   const rpc=async(name:string,args:Record<string,unknown>)=>{const {data,error}=await db.rpc(name,args);if(error)throw error;return data;};
-  if(body.action==='shops'){const {data,error}=await db.from('order_shops').select(shopFields).eq('active',true).order('position');if(error)throw error;return reply({shops:data});}
+  if(body.action==='shops'){const {data,error}=await db.from('order_shops').select(shopFields).eq('active',true).order('position');if(error)throw error;const readiness=await db.rpc('order_shared_login_ready');const ready=!readiness.error&&readiness.data===true;return reply({shops:(data||[]).map(s=>({...s,shared_login:ready&&!!sharedAccount(s.slug)}))});}
   if(body.action==='login_comandas'){
+   const readiness=await db.rpc('order_shared_login_ready');if(readiness.error||readiness.data!==true)return reply({error:'El acceso compartido aún no está disponible. Usa el PIN anterior de Pedidos.'},503);
    const {data:shop,error:shopError}=await db.from('order_shops').select('id,slug,active').eq('id',body.shop_id).maybeSingle();
    const account=shop?.active?sharedAccount(shop.slug):null;
    if(shopError||!account)return reply({error:'No se pudo acceder. Comprueba la tienda y contraseña.'},401);
