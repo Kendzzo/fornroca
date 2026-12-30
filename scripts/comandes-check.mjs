@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
+import { createAccessStorage, SESSION_KEY } from '../comandes/session-storage.js';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { ACCOUNTS, accountForRoute, managedAccounts, validPassword } from '../supabase/functions/_shared/comandas-accounts.js';
 // Exercise actual business and role routing code without starting an external backend.
 let source=readFileSync(new URL('../comandes/main.js',import.meta.url),'utf8').replace(/^\s*import .*?;\n/gm,'');
-source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,STORES,withProfileChange, getProfile, setAccess:a=>access=a};`);
+source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,STORES,withProfileChange, getProfile, setAccess:a=>access=a,login};`);
 const window={addEventListener(){}};
-const sandbox={ACCOUNTS,accountForRoute,managedAccounts,validPassword,window,location:{hash:''},client:null,setInterval(){},clearTimeout(){},console};
+const loginElements={'fr-root':{},'fr-auth-status':{},'fr-login':{addEventListener(){}}};
+const sandbox={ACCOUNTS,accountForRoute,managedAccounts,validPassword,window,location:{hash:''},client:null,accessStorage:{canRemember:true},document:{getElementById:id=>loginElements[id]},setInterval(){},clearTimeout(){},console};
 vm.runInNewContext(source,sandbox);const t=sandbox.test;
 for(const name of t.STORES){t.setAccess({role:'store',store:name});sandbox.location.hash='#tienda/'+encodeURIComponent(name);assert.equal(t.hashRoute().name,name);assert(t.allowed(t.hashRoute()));assert(!t.allowed({type:'admin'}));assert(!t.allowed({type:'obrador'}));for(const other of t.STORES)if(other!==name)assert(!t.allowed({type:'store',name:other}));}
 t.setAccess({role:'obrador'});sandbox.location.hash='#obrador';assert(t.allowed(t.hashRoute()));assert(!t.allowed({type:'admin'}));assert(!t.allowed({type:'store',name:'Montilivi'}));
@@ -73,3 +75,63 @@ const hist31=t.historyDay('Montilivi','2027-01-02',{p28:{c:1,e:0},_t:55},null,[]
 assert.equal(JSON.stringify(hist31.lines.map(p=>p.id)),orderedIds);assert.equal(hist31.lines[28].total,1);
 assert(!source.includes('FR.removeProduct('));assert(!source.includes('FR.addProduct('));assert(!source.includes('catalog.filter(p=>mu.ordered'));
 console.log('PASS: locked 31-item catalogue, canonical ordering, all rows in all four shops and consolidated production including zero quantities, history and closed stores.');
+
+
+// Remember-access behavior: use synthetic session values, never credentials.
+function testStorage(){const values=new Map();return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};}
+const persistent=testStorage(), tab=testStorage();
+const fakeSession=JSON.stringify({access_token:'synthetic-access-token',refresh_token:'synthetic-refresh-token'});
+persistent.setItem('other-forn-roca-app','untouched');
+let storage=createAccessStorage(persistent,tab);
+assert.equal(storage.canRemember,true);
+assert.equal(storage.storage.getItem(SESSION_KEY),null);
+storage.choose(true);storage.storage.setItem(SESSION_KEY,fakeSession);
+assert.equal(persistent.getItem(SESSION_KEY),fakeSession);
+assert.equal(tab.getItem(SESSION_KEY),null);
+assert(storage.savedForNextVisit());
+// New tab/new app launch restores only the saved Supabase session.
+storage=createAccessStorage(persistent,testStorage());
+assert.equal(storage.storage.getItem(SESSION_KEY),fakeSession);
+assert(storage.savedForNextVisit());
+storage.clear();
+assert.equal(persistent.getItem(SESSION_KEY),null);
+assert.equal(persistent.getItem('other-forn-roca-app'),'untouched');
+// Unchecked sessions survive reload in the same tab, not a new tab.
+storage=createAccessStorage(persistent,tab);
+storage.choose(false);storage.storage.setItem(SESSION_KEY,fakeSession);
+assert.equal(persistent.getItem(SESSION_KEY),null);
+assert.equal(tab.getItem(SESSION_KEY),fakeSession);
+assert.equal(createAccessStorage(persistent,tab).storage.getItem(SESSION_KEY),fakeSession);
+assert.equal(createAccessStorage(persistent,testStorage()).storage.getItem(SESSION_KEY),null);
+storage.clear();
+assert.equal(tab.getItem(SESSION_KEY),null);
+// Existing remembered sessions are migrated without changing the saved token.
+persistent.setItem(SESSION_KEY,fakeSession);
+storage=createAccessStorage(persistent,tab);
+assert.equal(storage.storage.getItem(SESSION_KEY),fakeSession);
+storage.choose(false);
+assert.equal(persistent.getItem(SESSION_KEY),null);
+storage.storage.setItem(SESSION_KEY,fakeSession);
+storage.storage.removeItem(SESSION_KEY);
+assert.equal(storage.storage.getItem(SESSION_KEY),null);
+// Browser-storage failure is safe: fallback remains in memory.
+const blocked={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');},removeItem(){throw Error('blocked');}};
+storage=createAccessStorage(blocked,blocked);
+assert.equal(storage.canRemember,false);
+storage.choose(true);storage.storage.setItem(SESSION_KEY,fakeSession);
+assert.equal(storage.storage.getItem(SESSION_KEY),fakeSession);
+assert.equal(storage.savedForNextVisit(),false);
+storage.clear();assert.equal(storage.storage.getItem(SESSION_KEY),null);
+for(const a of ACCOUNTS){
+  sandbox.location.hash=a.role==='store'?'#tienda/'+encodeURIComponent(a.store):'#'+a.role;
+  t.login();
+  assert(loginElements['fr-root'].innerHTML.includes('value="'+a.id+'" selected'));
+  assert(loginElements['fr-root'].innerHTML.includes('id="fr-remember" type="checkbox"'));
+  assert(loginElements['fr-root'].innerHTML.includes('Recordar mi acceso en este dispositivo'));
+  assert(!/<input id="fr-remember"[^>]* checked/.test(loginElements['fr-root'].innerHTML));
+}
+sandbox.accessStorage.canRemember=false;t.login();
+assert(/<input id="fr-remember"[^>]* disabled/.test(loginElements['fr-root'].innerHTML));
+assert(source.includes('accessStorage.choose(remember);const {error}=await client.auth.signInWithPassword'));
+assert(source.includes('finally{accessStorage.clear();login();}'));
+console.log('PASS: optional session persistence, new-tab restore, temporary session, logout isolation, blocked storage and checkbox on all 6 login routes. No production calls.');
