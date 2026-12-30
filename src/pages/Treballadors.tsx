@@ -197,7 +197,7 @@ export default function Treballadors() {
           <div className="grid gap-4 sm:grid-cols-2">
             <WorkspaceLink icon={FileText} label="Mi contrato" description="Consulta y lee el PDF que ha subido la empresa." status={worker.contract_path ? 'Contrato disponible' : 'Aún no disponible'} onClick={()=>setView('contract')}/>
             <WorkspaceLink icon={FolderOpen} label="Mis documentos" description="Firma, descarga copias y aporta certificados." status={docStatus} onClick={()=>setView('documents')}/>
-            <WorkspaceLink icon={ReceiptText} label="Mis nóminas" description="Consulta y descarga tus recibos mensuales de salario." status="Archivo privado" onClick={()=>setView('payroll')}/>
+            <WorkspaceLink icon={ReceiptText} label="Mis nóminas" description="Consulta y descarga tus recibos mensuales de salario." status="Acceso protegido" onClick={()=>setView('payroll')}/>
             <WorkspaceLink icon={Palmtree} label="Mis vacaciones" description="Consulta el calendario de vacaciones." status="Abre el calendario en otra pestaña" href={VACATIONS_URL}/>
             {isAdmin && <WorkspaceLink icon={ShieldCheck} label="Administración" description="Gestiona trabajadores, contratos y documentación." onClick={()=>setView('admin')}/>}
           </div>

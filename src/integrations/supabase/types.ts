@@ -1120,6 +1120,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_manage_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
       publish_payroll_batch: { Args: { p_source_sha256: string; p_period: string; p_page_count: number; p_items: Json }; Returns: number }
       can_manage_medical: { Args: Record<PropertyKey, never>; Returns: boolean }

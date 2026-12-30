@@ -6,6 +6,8 @@ CREATE ROLE service_role NOLOGIN;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT jsonb_build_object('aal',nullif(current_setting('request.jwt.claim.aal',true),'')) $$;
+CREATE TABLE auth.mfa_factors(id uuid PRIMARY KEY,user_id uuid NOT NULL,status text NOT NULL);
 CREATE SCHEMA storage;
 CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid() PRIMARY KEY,bucket_id text NOT NULL,name text NOT NULL,UNIQUE(bucket_id,name));
@@ -27,6 +29,20 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+SELECT set_config('request.jwt.claim.aal','aal2',false);
+DO $$ BEGIN IF public.can_access_payrolls() OR public.can_manage_payrolls() THEN RAISE EXCEPTION 'UNVERIFIED_ADMIN'; END IF; END $$;
+RESET ROLE;
+INSERT INTO auth.mfa_factors VALUES
+ ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','verified'),
+ ('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','verified'),
+ ('30000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000003','verified'),
+ ('30000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000004','verified');
+INSERT INTO public.payroll_verified_access(user_id,worker_id,factor_id,manage_payrolls) SELECT f.user_id,w.id,f.id,EXISTS(SELECT 1 FROM public.user_roles r WHERE r.user_id=f.user_id AND r.role='admin') FROM auth.mfa_factors f JOIN public.workers w ON w.user_id=f.user_id;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.aal','aal1',false);
+DO $$ BEGIN IF public.can_access_payrolls() OR public.can_manage_payrolls() THEN RAISE EXCEPTION 'WEAK_SESSION'; END IF; END $$;
+SELECT set_config('request.jwt.claim.aal','aal2',false);
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN
  IF public.can_manage_payrolls() THEN RAISE EXCEPTION 'WORKER_ADMIN'; END IF;
@@ -63,5 +79,15 @@ UPDATE public.workers SET active=false WHERE id='20000000-0000-0000-0000-0000000
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN IF (SELECT count(*) FROM public.worker_payrolls)<>0 OR (SELECT count(*) FROM storage.objects)<>0 THEN RAISE EXCEPTION 'INACTIVE_WORKER_ACCESS'; END IF; END $$;
+RESET ROLE;
+UPDATE public.payroll_verified_access SET manage_payrolls=false WHERE user_id='10000000-0000-0000-0000-000000000003';
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+DO $$ BEGIN IF public.can_manage_payrolls() THEN RAISE EXCEPTION 'UNVERIFIED_MANAGEMENT'; END IF; END $$;
+RESET ROLE;
+INSERT INTO auth.mfa_factors VALUES ('30000000-0000-0000-0000-000000000009','10000000-0000-0000-0000-000000000002','verified');
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
+DO $$ BEGIN IF public.can_access_payrolls() OR (SELECT count(*) FROM public.worker_payrolls)<>0 OR (SELECT count(*) FROM storage.objects)<>0 THEN RAISE EXCEPTION 'UNVERIFIED_ADDITIONAL_FACTOR'; END IF; END $$;
 RESET ROLE;
 SELECT 'PASS: private payroll scope, atomic publication, duplicate rejection and inactive user denial' AS result;

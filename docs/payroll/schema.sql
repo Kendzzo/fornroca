@@ -1,10 +1,34 @@
--- Review only. Apply once to an explicitly authorized isolated environment first.
+-- Deploy only after isolated tests. Starts locked: no verified payroll enrolments.
 -- No changes to existing worker documents, login, purchases or Comandas.
 BEGIN;
+-- A weak portal login must never suffice for payroll. Only independently verified
+-- enrolments for a particular verified authenticator can be activated by a trusted administrator.
+-- No browser role may insert, read, or modify enrolments.
+CREATE TABLE public.payroll_verified_access (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  worker_id uuid NOT NULL UNIQUE REFERENCES public.workers(id),
+  factor_id uuid NOT NULL UNIQUE,
+  manage_payrolls boolean NOT NULL DEFAULT false,
+  verified_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.payroll_verified_access ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.payroll_verified_access FROM PUBLIC,anon,authenticated;
+GRANT ALL ON public.payroll_verified_access TO service_role;
+CREATE FUNCTION public.can_access_payrolls() RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
+AS $$ SELECT COALESCE(auth.jwt()->>'aal'='aal2',false)
+ AND EXISTS (SELECT 1 FROM public.workers WHERE user_id=auth.uid() AND active)
+ AND EXISTS (SELECT 1 FROM public.payroll_verified_access v JOIN auth.mfa_factors f ON f.id=v.factor_id
+   WHERE v.user_id=auth.uid() AND v.worker_id=(SELECT id FROM public.workers WHERE user_id=auth.uid() AND active)
+   AND f.user_id=v.user_id AND f.status::text='verified'
+   AND (SELECT count(*) FROM auth.mfa_factors m WHERE m.user_id=v.user_id AND m.status::text='verified')=1) $$;
+REVOKE ALL ON FUNCTION public.can_access_payrolls() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.can_access_payrolls() TO authenticated,service_role;
+
 CREATE FUNCTION public.can_manage_payrolls() RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
-AS $$ SELECT public.has_role(auth.uid(),'admin') AND EXISTS
-(SELECT 1 FROM public.workers WHERE user_id=auth.uid() AND active) $$;
+AS $$ SELECT public.can_access_payrolls() AND COALESCE(public.has_role(auth.uid(),'admin'),false)
+ AND EXISTS(SELECT 1 FROM public.payroll_verified_access WHERE user_id=auth.uid() AND manage_payrolls) $$;
 REVOKE ALL ON FUNCTION public.can_manage_payrolls() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.can_manage_payrolls() TO authenticated, service_role;
 
@@ -34,15 +58,18 @@ GRANT SELECT ON public.payroll_import_batches,public.worker_payrolls TO authenti
 GRANT ALL ON public.payroll_import_batches,public.worker_payrolls TO service_role;
 CREATE POLICY "Payroll batch admin only" ON public.payroll_import_batches FOR SELECT TO authenticated USING ((select public.can_manage_payrolls()));
 CREATE POLICY "Payroll metadata private by worker" ON public.worker_payrolls FOR SELECT TO authenticated
-USING (worker_id=(select public.current_worker_id()) OR (select public.can_manage_payrolls()));
+USING ((select public.can_access_payrolls()) AND (worker_id=(select public.current_worker_id()) OR (select public.can_manage_payrolls())));
 
 -- Fail if the bucket already exists; investigate its configuration before changing it.
 INSERT INTO storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 VALUES ('worker-payrolls','worker-payrolls',false,52428800,ARRAY['application/pdf']);
+CREATE POLICY "Payroll assurance gate" ON storage.objects AS RESTRICTIVE FOR ALL TO authenticated
+USING (bucket_id<>'worker-payrolls' OR (select public.can_access_payrolls()))
+WITH CHECK (bucket_id<>'worker-payrolls' OR (select public.can_access_payrolls()));
 CREATE POLICY "Payroll files admin read" ON storage.objects FOR SELECT TO authenticated
 USING (bucket_id='worker-payrolls' AND (select public.can_manage_payrolls()));
 CREATE POLICY "Payroll files visible only after publication to owner" ON storage.objects FOR SELECT TO authenticated
-USING (bucket_id='worker-payrolls' AND EXISTS (
+USING (bucket_id='worker-payrolls' AND (select public.can_access_payrolls()) AND EXISTS (
   SELECT 1 FROM public.worker_payrolls p WHERE p.storage_path=storage.objects.name AND p.worker_id=(select public.current_worker_id())
 ));
 CREATE POLICY "Payroll files admin insert only" ON storage.objects FOR INSERT TO authenticated

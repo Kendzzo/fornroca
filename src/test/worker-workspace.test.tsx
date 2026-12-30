@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Treballadors from '@/pages/Treballadors';
 
-const api=vi.hoisted(()=>({getUser:vi.fn(),signOut:vi.fn(),setSession:vi.fn(),from:vi.fn(),invoke:vi.fn()}));
-vi.mock('@/integrations/supabase/client',()=>({supabase:{auth:{getUser:api.getUser,signOut:api.signOut,setSession:api.setSession},from:api.from,functions:{invoke:api.invoke}}}));
+const api=vi.hoisted(()=>({getUser:vi.fn(),signOut:vi.fn(),setSession:vi.fn(),from:vi.fn(),invoke:vi.fn(),rpc:vi.fn()}));
+vi.mock('@/integrations/supabase/client',()=>({supabase:{auth:{getUser:api.getUser,signOut:api.signOut,setSession:api.setSession},from:api.from,rpc:api.rpc,functions:{invoke:api.invoke}}}));
 vi.mock('@/components/portal/AdminPanel',()=>({AdminPanel:()=> <div>Administración de prueba</div>}));
 vi.mock('@/components/portal/ContractView',()=>({ContractView:()=> <div>Contrato de prueba</div>}));
 vi.mock('@/components/portal/DocumentsView',()=>({DocumentsView:()=> <div>Documentos de prueba</div>}));
@@ -18,6 +18,7 @@ const reqs=[
 function fixture({w=worker,admin=false,requests=reqs,readError=false}={}) {
  api.getUser.mockResolvedValue({data:{user:{id:'fixture-session'}},error:null});
  api.invoke.mockResolvedValue({data:{ok:true},error:null});
+ api.rpc.mockResolvedValue({data:false,error:null});
  api.from.mockImplementation((table:string)=>{
    const response=table==='workers'?{data:w,error:null}:table==='user_roles'?{data:admin?[{role:'admin'}]:[],error:null}:{data:requests,error:readError?new Error('offline'):null};
    const chain={select:()=>chain,eq:()=>chain,maybeSingle:async()=>response,then:(resolve:(v:unknown)=>void)=>Promise.resolve(response).then(resolve)};
@@ -46,6 +47,12 @@ describe('worker portal workspace (synthetic mock, no network)',()=>{
  it('only displays admin access for an authenticated admin role',async()=>{
    fixture({admin:true});render(<Treballadors/>);await screen.findByText('Persona ficticia');
    fireEvent.click(screen.getByRole('button',{name:/Administración/}));expect(screen.getByText('Administración de prueba')).toBeInTheDocument();
+ });
+ it('shows payroll but never reads files or metadata before verified access',async()=>{
+   render(<Treballadors/>);await screen.findByText('Persona ficticia');
+   fireEvent.click(screen.getByRole('button',{name:/Mis nóminas/}));await screen.findByText(/pendiente de habilitar el acceso de seguridad adicional/);
+   expect(api.rpc).toHaveBeenCalledWith('can_access_payrolls');
+   expect(api.from).not.toHaveBeenCalledWith('worker_payrolls');
  });
  it('rejects inactive worker session',async()=>{
    fixture({w:{...worker,active:false}});render(<Treballadors/>);await screen.findByRole('alert');
