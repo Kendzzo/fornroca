@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFName } from 'pdf-lib';
 
 /** Only plain paginated documents, not portfolios, interactive forms or annotated pages.
  * A digitally signed source must be handled individually by the gestor; splitting would invalidate its signature.
@@ -7,7 +7,7 @@ export async function loadPlainPayrollPdf(bytes:Uint8Array){
  const src=await PDFDocument.load(bytes);
  if(src.catalog.has(PDFName.of('Names'))||src.catalog.has(PDFName.of('OpenAction'))||
     src.catalog.has(PDFName.of('AA'))||src.catalog.has(PDFName.of('AcroForm'))||
-    src.getPages().some(p=>p.node.has(PDFName.of('Annots'))||p.node.has(PDFName.of('AA')))){
+    src.getPages().some(p=>{const key=PDFName.of('Annots');const a=p.node.lookup(key);return p.node.has(PDFName.of('AA'))||(p.node.has(key)&&(!(a instanceof PDFArray)||a.size()>0));})){
   throw new Error('El PDF contiene formularios, firmas, anotaciones o contenido interactivo. Pide al gestor un PDF plano o nóminas individuales.');
  }
  return src;
