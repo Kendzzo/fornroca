@@ -40,7 +40,7 @@ export function DocumentSignForm({ request, worker, change = false, onSigned }:{
    <p className="text-sm text-muted-foreground">Versión {preview.template_version} · La fecha y hora se añadirán al confirmar la firma.</p>
    <SignaturePad onChange={setSignature}/>
    <Label className="flex cursor-pointer items-start gap-3 border-y border-border py-5 text-base leading-relaxed"><Checkbox aria-label="Confirmo la lectura y declaración" checked={confirmed} onCheckedChange={v=>setConfirmed(v===true)} disabled={busy||!read} className="mt-1 shrink-0"/><span>{preview.declaration}</span></Label>
-   {!read&&<p role="status" className="text-muted-foreground">Revisa también la segunda página del documento.</p>}
+   {!read&&<p role="status" className="text-muted-foreground">Muestra y revisa todas las páginas del documento antes de confirmar.</p>}
    <div className="flex items-center gap-3"><Button disabled={busy||!signature||!confirmed||!read} onClick={sign} className="h-auto min-h-16 flex-1 whitespace-normal text-lg">{busy?<Loader2 className="animate-spin"/>:<ShieldCheck/>} {busy?'Guardando…':'Confirmar definitivamente la firma'}</Button><InfoHint text="Se guarda una copia con tu firma en ambas páginas, la fecha y hora del servidor y la declaración que has confirmado."/></div>
   </>}
  </div>;

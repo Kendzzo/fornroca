@@ -4,12 +4,16 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Loader2, ExternalLink } from 'lucide-react';
 GlobalWorkerOptions.workerSrc = workerUrl;
-export function PdfReader({url,onRead}:{url:string;onRead?:()=>void}) {
+export function PdfReader(props:{url:string;onRead?:()=>void}) {
+ return <PdfReaderContent key={props.url} {...props}/>;
+}
+function PdfReaderContent({url,onRead}:{url:string;onRead?:()=>void}) {
  const canvas=useRef<HTMLCanvasElement>(null),container=useRef<HTMLDivElement>(null);
  const [pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[page,setPage]=useState(1),[width,setWidth]=useState(600),[error,setError]=useState(false),[loading,setLoading]=useState(true);
  const read=useRef(onRead);read.current=onRead;
+ const renderedPages=useRef(new Set<number>());
  useEffect(()=>{
-  setPage(1);setLoading(true);setError(false);
+  setPage(1);setPdf(null);setLoading(true);setError(false);renderedPages.current.clear();
   const task=getDocument({url,isEvalSupported:false});let live=true;
   task.promise.then(p=>{if(live)setPdf(p)}).catch(()=>{if(live)setError(true)});
   return()=>{live=false;void task.destroy()};
@@ -27,9 +31,9 @@ export function PdfReader({url,onRead}:{url:string;onRead?:()=>void}) {
    const viewport=p.getViewport({scale:Math.max(1,width)/p.getViewport({scale:1}).width});
    const ratio=Math.min(window.devicePixelRatio||1,2);
    target.width=Math.floor(viewport.width*ratio);target.height=Math.floor(viewport.height*ratio);
-   const context=target.getContext('2d');if(!context)return;
+   const context=target.getContext('2d');if(!context)throw new Error('Canvas no disponible');
    renderTask=p.render({canvasContext:context,viewport,transform:[ratio,0,0,ratio,0,0]});await renderTask.promise;
-   if(!cancelled){setLoading(false);if(page===pdf.numPages)read.current?.();}
+   if(!cancelled){setLoading(false);renderedPages.current.add(page);if(renderedPages.current.size===pdf.numPages)read.current?.();}
   }).catch(e=>{if(!cancelled&&e.name!=='RenderingCancelledException')setError(true)});
   return()=>{cancelled=true;renderTask?.cancel();};
  },[pdf,page,width]);

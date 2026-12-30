@@ -8,16 +8,19 @@ import {Checkbox} from '@/components/ui/checkbox';
 import {toast} from 'sonner';
 import {Download,Check,X,FileUp,Save} from 'lucide-react';
 import type {Tables} from '@/integrations/supabase/types';
-import {documentAction,documentDownload,multipart,DOCUMENT_TITLES,STATUS_LABELS,isDocumentComplete,currentRequests,formatDocumentDate} from '@/portal/management';
+import {documentAction,documentDownload,multipart,DOCUMENT_TITLES,STATUS_LABELS,formatDocumentDate} from '@/portal/management';
 import {InfoHint} from './InfoHint';
+import {summarizeWorkspace} from '@/portal/workspace-summary';
 
 type Worker=Tables<'workers'>;
 export function DocumentAdmin() {
  const [requests,setRequests]=useState<Tables<'document_requests'>[]>([]),[workers,setWorkers]=useState<Worker[]>([]),[files,setFiles]=useState<Tables<'worker_files'>[]>([]),[sigs,setSigs]=useState<Tables<'signatures'>[]>([]),[settings,setSettings]=useState<Tables<'corporate_settings'>|null>(null),[templates,setTemplates]=useState<Tables<'document_templates'>[]>([]);
+ const [loadState,setLoadState]=useState<'loading'|'ready'|'error'>('loading');
  const [q,setQ]=useState(''),[type,setType]=useState('all'),[status,setStatus]=useState('all'),[year,setYear]=useState('all'),[centre,setCentre]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[busy,setBusy]=useState(false),[reasons,setReasons]=useState<Record<string,string>>({});
  const load=useCallback(async()=>{
   const [r,w,f,s,c,t]=await Promise.all([supabase.from('document_requests').select('*').order('assigned_at',{ascending:false}),supabase.from('workers').select('*').order('full_name'),supabase.from('worker_files').select('*').eq('kind','carnet').order('created_at',{ascending:false}),supabase.from('signatures').select('*').order('signed_at',{ascending:false}),supabase.from('corporate_settings').select('*').eq('id','fornroca').single(),supabase.from('document_templates').select('*').order('version',{ascending:false})]);
-  if([r,w,f,s,c,t].some(x=>x.error)){toast.error('No se pudo cargar toda la gestión documental.');return;}
+  if([r,w,f,s,c,t].some(x=>x.error)){setLoadState('error');toast.error('No se pudo cargar toda la gestión documental.');return;}
+  setLoadState('ready');
   setRequests(r.data??[]);setWorkers(w.data??[]);setFiles(f.data??[]);setSigs(s.data??[]);setSettings(c.data);setTemplates(t.data??[]);
  },[]);
  useEffect(()=>{void load()},[load]);
@@ -27,9 +30,11 @@ export function DocumentAdmin() {
   const w=workers.find(w=>w.id===r.worker_id);
   return (!q||`${w?.full_name} ${w?.dni}`.toLowerCase().includes(q.toLowerCase()))&&(type==='all'||r.doc_type===type)&&(status==='all'||r.status===status)&&(year==='all'||String(r.exercise_year)===year)&&(centre==='all'||w?.establishment===centre)&&(!from||r.assigned_at.slice(0,10)>=from)&&(!to||r.assigned_at.slice(0,10)<=to);
  });
- const completeWorkers=workers.filter(w=>w.active&&currentRequests(requests.filter(r=>r.worker_id===w.id),w.requires_food_certificate).length>0&&currentRequests(requests.filter(r=>r.worker_id===w.id),w.requires_food_certificate).every(isDocumentComplete)).length;
+ const completeWorkers=workers.filter(w=>w.active&&summarizeWorkspace(requests.filter(r=>r.worker_id===w.id),w.requires_food_certificate).ready).length;
+ if(loadState==='loading')return <p role="status">Cargando gestión documental…</p>;
+ if(loadState==='error')return <div role="alert" className="space-y-3"><p>No se pudo verificar la gestión documental. No se muestran recuentos incompletos.</p><Button onClick={()=>{setLoadState('loading');void load()}}>Reintentar</Button></div>;
  return <section className="space-y-8 border-y border-border py-6">
-  <div className="space-y-3"><h3 className="heading-section">Control documental laboral</h3><p className="text-lg">{completeWorkers} trabajadores activos con documentación completa</p></div>
+  <div className="space-y-3"><h3 className="heading-section">Control documental laboral</h3><p className="text-lg">{completeWorkers} trabajadores activos con todas las obligaciones comprobadas</p><p className="text-sm text-muted-foreground">Las obligaciones no visibles por permisos de acceso o sin solicitud no cuentan como completadas.</p></div>
   <details className="border-y border-border py-4"><summary className="cursor-pointer text-lg font-medium">Configuración corporativa y renovación</summary>{settings&&<form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();void run(async()=>{const {error}=await supabase.from('corporate_settings').update({company_name:settings.company_name,tax_id:settings.tax_id,representative_name:settings.representative_name,address:settings.address,territory:settings.territory,medical_cycle_day:settings.medical_cycle_day,medical_cycle_month:settings.medical_cycle_month,reminder_interval_days:settings.reminder_interval_days,certificate_max_mb:settings.certificate_max_mb,document_retention_years:settings.document_retention_years}).eq('id','fornroca');if(error)throw new Error('No se pudo guardar la configuración.');toast.success('Configuración guardada. Los PDF firmados no cambian.');});}}>
    {(['company_name','tax_id','representative_name','address','territory'] as const).map((key,i)=><div key={key} className="space-y-2"><Label htmlFor={key}>{['Nombre comercial','NIF','Representante','Domicilio','Ámbito territorial'][i]}</Label><Input id={key} required maxLength={key==='address'?180:100} value={settings[key]} onChange={e=>setSettings({...settings,[key]:e.target.value})}/></div>)}
    {(['medical_cycle_month','medical_cycle_day','reminder_interval_days','certificate_max_mb'] as const).map((key,i)=><div key={key} className="space-y-2"><Label htmlFor={key}>{['Mes de renovación anual','Día de renovación anual','Intervalo de recordatorios (días)','Tamaño máximo del certificado (MB)'][i]}</Label><Input id={key} type="number" min={1} max={[12,31,90,20][i]} value={settings[key]} onChange={e=>setSettings({...settings,[key]:Number(e.target.value)})}/></div>)}

@@ -10,6 +10,7 @@ import {openPrivateFile} from '@/portal/files';
 import {DocumentSignForm} from './DocumentSignForm';
 import {CertificateUpload} from './CertificateUpload';
 import {InfoHint} from './InfoHint';
+import {summarizeWorkspace} from '@/portal/workspace-summary';
 export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChange:()=>void}) {
  const [sharedDocs,setSharedDocs]=useState<Tables<'portal_documents'>[]>([]);
  const [requests,setRequests]=useState<DocumentRequest[]>([]),[sigs,setSigs]=useState<Tables<'signatures'>[]>([]),[files,setFiles]=useState<Tables<'worker_files'>[]>([]),[notifications,setNotifications]=useState<Tables<'portal_notifications'>[]>([]),[open,setOpen]=useState<string|null>(null),[change,setChange]=useState(false),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[maxMb,setMaxMb]=useState(20);
@@ -29,7 +30,7 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
   }catch(e){setFailed(true);toast.error(e instanceof Error?e.message:'No se pudieron cargar los documentos.');}finally{setLoading(false);}
  },[worker.id]);
  useEffect(()=>{void load()},[load]);
- const selected=requests.find(r=>r.id===open),current=currentRequests(requests,worker.requires_food_certificate),completed=current.filter(isDocumentComplete).length;
+ const selected=requests.find(r=>r.id===open),current=currentRequests(requests,worker.requires_food_certificate),summary=summarizeWorkspace(requests,worker.requires_food_certificate);
  const close=()=>{setOpen(null);setChange(false)};
  const download=async(id:string)=>{try{const url=await documentDownload({signature_id:id});window.open(url,'_blank','noopener,noreferrer');}catch(e){toast.error(e instanceof Error?e.message:'No se pudo descargar.')}};
  if(loading)return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin"/></div>;
@@ -40,7 +41,7 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
   return <section className="space-y-6">
    <Button variant="outline" onClick={close}><ArrowLeft/> Volver a la lista de documentos</Button>
    <div className="space-y-3"><h2 className="heading-section">{DOCUMENT_TITLES[selected.doc_type]}{selected.exercise_year&&` · ${selected.exercise_year}`}</h2><Badge variant="outline">{STATUS_LABELS[selected.status]}</Badge><p className="text-sm text-muted-foreground">Asignado: {formatDocumentDate(selected.assigned_at)}{selected.signed_at&&` · ${selected.doc_type==='carnet'?'Aportado':'Firmado'}: ${formatDocumentDate(selected.signed_at)}`}</p></div>
-   {selected.doc_type==='carnet'?<CertificateUpload request={selected} files={files.filter(f=>f.kind==='carnet')} maxMb={maxMb} onUploaded={()=>{void load();onChange()}}/>:signed&&!change?<div className="space-y-4">
+   {selected.status==='superseded'?<p className="rounded-md border border-border p-4">Esta solicitud fue sustituida. Consulta la versión actual en tu lista de documentos.</p>:selected.doc_type==='carnet'?<CertificateUpload request={selected} files={files.filter(f=>f.kind==='carnet')} maxMb={maxMb} onUploaded={()=>{void load();onChange()}}/>:signed&&!change?<div className="space-y-4">
     <p className="flex gap-2 text-lg"><CheckCircle2 className="shrink-0 text-material"/> {selected.doc_type==='medical'?'Declaración respondida y firmada.':'Documento firmado.'}</p>
     {selected.choice&&<p>Opción registrada: {selected.choice==='accept'?'Sí, acepto.':'No, no deseo realizarlo.'}</p>}
     {history.length===0&&<p className="text-muted-foreground">Firma anterior conservada en el histórico.</p>}
@@ -52,7 +53,7 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
  }
  return <section className="space-y-6">
   <div className="flex items-center gap-3"><h2 className="heading-editorial">Tus Documentos</h2><InfoHint text="Cada apartado muestra lo que falta. Una negativa al reconocimiento médico, firmada, también cuenta como respuesta completada."/></div>
-  <div className="space-y-3 border-y border-border py-5"><p className="text-xl font-medium">{completed} de {current.length} obligaciones documentales completadas</p><progress aria-label="Documentación completada" value={completed} max={Math.max(current.length,1)} className="h-3 w-full accent-primary"/></div>
+  <div className="space-y-3 border-y border-border py-5"><p className="text-xl font-medium">{summary.completed} de {summary.expected} obligaciones documentales completadas</p><progress aria-label="Documentación completada" value={summary.completed} max={summary.expected} className="h-3 w-full accent-primary"/>{summary.unavailable>0&&<p role="status" className="text-sm text-muted-foreground">Hay {summary.unavailable} obligaciones sin estado confirmado. Contacta con Administración si siguen sin aparecer.</p>}</div>
   {notifications.length>0&&<div className="space-y-3 border-l-4 border-gold bg-secondary p-4"><p className="flex items-center gap-2 font-medium"><Bell className="h-5 w-5"/> Avisos de tu documentación</p>{notifications.slice(0,3).map(n=><div key={n.id}><p className="font-medium">{n.title}</p><p className="text-sm text-muted-foreground">{n.body}</p></div>)}<Button variant="ghost" onClick={async()=>{const {error}=await supabase.from('portal_notifications').update({read_at:new Date().toISOString()}).in('id',notifications.map(n=>n.id));if(!error)void load();}}>Marcar avisos como leídos</Button></div>}
   <ul className="space-y-3">{current.map(r=><li key={r.id}><Button variant="outline" onClick={()=>setOpen(r.id)} className="h-auto min-h-32 w-full justify-start gap-4 whitespace-normal p-5 text-left">
    {isDocumentComplete(r)?<CheckCircle2 className="h-7 w-7 text-material"/>:<FileText className="h-7 w-7 text-material"/>}
