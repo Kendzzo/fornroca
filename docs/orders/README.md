@@ -9,3 +9,6 @@ La operativa de compra, proveedores, tiendas, catálogos, histórico y permisos 
 
 ## Pruebas
 No se han usado pedidos reales. La demo simula las respuestas, y no demuestra que la función nueva esté desplegada. La integración con la base oficial, los cuatro accesos y la baja PIN necesitan verificación de Cloud.
+
+## Catálogo ilustrado
+90 de 90 referencias del catálogo inicial tienen pictogramas SVG originales y coherentes, incluidos tamaños, variedades y tipo de envase; texto y cantidades no cambian. Activos vectoriales locales, sin fotos de terceros, sin solicitudes de imágenes remotas y sin dependencias añadidas. Para evitar atribuir marcas o formatos no verificados a referencias genéricas, las ilustraciones son orientativas. Los productos nuevos sin arte específico muestran una caja neutra; el nombre es siempre la referencia. Pruebas automáticas verifican las 90 asociaciones, render y diferenciación; en el navegador de demo se contaron 50 y 40 elementos ilustrados, conservando los controles de cantidad.

@@ -61,3 +61,12 @@
 .orders-app .orders-shop-login {background:#fff;border:1px solid #e4dccb;min-height:74px;padding:20px;}
 .orders-app .orders-shop-login:hover {background:#fff8e4;}
 .orders-app .orders-login form {background:white;border:1px solid #e4dccb;padding:20px;border-radius:16px;}
+/* Consistent illustrated catalog tiles: decorative, no layout shifts or remote images. */
+.orders-app .orders-art-title{display:flex;align-items:center;gap:12px;min-width:0;}
+.orders-app .orders-art{position:relative;display:inline-flex;flex:0 0 64px;width:64px;height:64px;align-items:center;justify-content:center;border:1px solid #e8dfd1;background:#f5f1e8;border-radius:12px;overflow:hidden;}
+.orders-app .orders-art-svg{display:block;width:60px;height:60px;flex-shrink:0;}
+.orders-app .orders-art-badge{position:absolute;bottom:2px;right:2px;background:#fffdf6;color:#423931;font-size:9px;font-weight:800;border:1px solid #ded5c6;border-radius:4px;padding:1px 3px;line-height:1.15;max-width:60px;white-space:nowrap;}
+.orders-app .orders-art-compact{width:44px;height:44px;flex-basis:44px;border-radius:8px;}.orders-app .orders-art-compact .orders-art-svg{width:42px;height:42px;}.orders-app .orders-art-compact .orders-art-badge{font-size:7px;max-width:40px;}
+.orders-app .orders-table .orders-art-title{font-size:14px;gap:7px;}
+@media(max-width:540px){.orders-app .orders-product{grid-template-columns:minmax(0,1fr);}.orders-app .orders-art{flex-basis:58px;width:58px;height:58px;}.orders-app .orders-art-svg{width:55px;height:55px;}.orders-app .orders-art-compact{flex-basis:36px;width:36px;height:36px;}.orders-app .orders-art-compact .orders-art-svg{width:34px;height:34px;}.orders-app .orders-table .orders-art-title{display:block;}.orders-app .orders-table .orders-art-title .orders-art{margin-bottom:3px;}}
+@media print{.orders-app .orders-art{display:none!important;}}
