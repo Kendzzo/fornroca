@@ -50,7 +50,7 @@ describe('worker portal workspace (synthetic mock, no network)',()=>{
  });
  it('shows payroll but never reads files or metadata before verified access',async()=>{
    render(<Treballadors/>);await screen.findByText('Persona ficticia');
-   fireEvent.click(screen.getByRole('button',{name:/Mis nóminas/}));await screen.findByText(/pendiente de habilitar el acceso de seguridad adicional/);
+   fireEvent.click(screen.getByRole('button',{name:/Mis nóminas/}));await screen.findByText(/todavía no está habilitado para tu ficha/);
    expect(api.rpc).toHaveBeenCalledWith('can_access_payrolls');
    expect(api.from).not.toHaveBeenCalledWith('worker_payrolls');
  });

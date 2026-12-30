@@ -91,3 +91,19 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002'
 DO $$ BEGIN IF public.can_access_payrolls() OR (SELECT count(*) FROM public.worker_payrolls)<>0 OR (SELECT count(*) FROM storage.objects)<>0 THEN RAISE EXCEPTION 'UNVERIFIED_ADDITIONAL_FACTOR'; END IF; END $$;
 RESET ROLE;
 SELECT 'PASS: private payroll scope, atomic publication, duplicate rejection and inactive user denial' AS result;
+
+-- Owner-authorized existing-login mode, still isolated.
+\ir ../docs/payroll/activate-existing-login.sql
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.aal','aal1',false);
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
+DO $$ BEGIN
+ IF NOT public.can_access_payrolls() OR public.can_manage_payrolls() THEN RAISE EXCEPTION 'SAME_LOGIN_WORKER'; END IF;
+ IF (SELECT count(*) FROM public.worker_payrolls)<>1 OR (SELECT count(*) FROM storage.objects)<>1 THEN RAISE EXCEPTION 'SAME_LOGIN_ISOLATION'; END IF;
+END $$;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+DO $$ BEGIN IF public.can_access_payrolls() OR (SELECT count(*) FROM public.worker_payrolls)<>0 THEN RAISE EXCEPTION 'SAME_LOGIN_INACTIVE'; END IF; END $$;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+DO $$ BEGIN IF NOT public.can_manage_payrolls() OR (SELECT count(*) FROM public.worker_payrolls)<>2 THEN RAISE EXCEPTION 'SAME_LOGIN_ADMIN'; END IF; END $$;
+RESET ROLE;
+SELECT 'PASS: existing login retains worker isolation and active admin restriction' AS result;
