@@ -1,8 +1,10 @@
+import {useState} from 'react';
+import photos from './catalog-photos.json';
 import { productArt,type Art } from './catalog-art';
 
 // A single accessible vector system: same scale, silhouette, background and line weight.
 // Colors and text differentiate varieties; the product's actual catalog name remains authoritative.
-export function ProductArt({provider,name,compact=false}:{provider:string;name:string;compact?:boolean}){
+function ProductIllustration({provider,name,compact=false}:{provider:string;name:string;compact?:boolean}){
  const art=productArt(provider,name);const {shape,color,label,badge}=art;
  const common={stroke:'#484038',strokeWidth:1.55,strokeLinejoin:'round' as const,strokeLinecap:'round' as const};
  const rect=(x:number,y:number,width:number,height:number,fill:string,rx=2)=><rect {...common} x={x} y={y} width={width} height={height} rx={rx} fill={fill}/>;
@@ -36,4 +38,13 @@ export function ProductArt({provider,name,compact=false}:{provider:string;name:s
  case 'rolls':visual=<>{[14,35].map(x=><g key={x}>{rect(x,20,19,32,'#eee9df',3)}<ellipse {...common} cx={x+9.5} cy="20" rx="9.5" ry="5" fill="#f9f7f1"/><ellipse cx={x+9.5} cy="20" rx="3.4" ry="2" fill="#a99b83"/></g>)}<path d="M17 34v13M38 34v13" stroke="#fff" strokeWidth="2.5"/></>;break;
  }
  return <span className={`orders-art${compact?' orders-art-compact':''}`} aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false" className="orders-art-svg"><rect x="0" y="0" width="64" height="64" rx="11" fill="#f5f1e8"/><ellipse cx="32" cy="57" rx="19" ry="3" fill="#75654d" opacity=".12"/>{visual}</svg>{badge&&<span className="orders-art-badge">{badge}</span>}</span>;
+}
+
+// Vendor photographs are visual references, not proof of the current contracted SKU.
+export const productPhoto=(provider:string,name:string)=>{const key=provider+':'+name;return Object.prototype.hasOwnProperty.call(photos,key)?photos[key as keyof typeof photos]:null;};
+export function ProductArt({provider,name,compact=false}:{provider:string;name:string;compact?:boolean}){
+ const photo=productPhoto(provider,name);const [failed,setFailed]=useState<string|null>(null);
+ const src=photo?(import.meta.env.VITE_ORDERS_LOCAL_PHOTOS==='1'?`./photos/${photo.file}`:photo.url):null;
+ if(!photo||!src||failed===src)return <ProductIllustration provider={provider} name={name} compact={compact}/>;
+ return <span className={`orders-art orders-photo${compact?' orders-art-compact':''}`} aria-hidden="true" title={`Foto de referencia · ${photo.sourceTitle}`}><img alt="" src={src} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(src)} width="192" height="192"/></span>;
 }

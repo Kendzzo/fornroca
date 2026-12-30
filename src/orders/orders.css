@@ -70,3 +70,9 @@
 .orders-app .orders-table .orders-art-title{font-size:14px;gap:7px;}
 @media(max-width:540px){.orders-app .orders-product{grid-template-columns:minmax(0,1fr);}.orders-app .orders-art{flex-basis:58px;width:58px;height:58px;}.orders-app .orders-art-svg{width:55px;height:55px;}.orders-app .orders-art-compact{flex-basis:36px;width:36px;height:36px;}.orders-app .orders-art-compact .orders-art-svg{width:34px;height:34px;}.orders-app .orders-table .orders-art-title{display:block;}.orders-app .orders-table .orders-art-title .orders-art{margin-bottom:3px;}}
 @media print{.orders-app .orders-art{display:none!important;}}
+/* Real product photograph reference, with unified neutral tile and no crop. */
+.orders-app .orders-photo{background:#fff;flex-basis:76px;width:76px;height:76px;border-color:#e6e1d7;}
+.orders-app .orders-photo img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
+.orders-app .orders-photo.orders-art-compact{width:46px;height:46px;flex-basis:46px;}
+.orders-app .orders-photo-note{font-size:13px;color:#68635b;padding-top:3px;}
+@media(max-width:540px){.orders-app .orders-photo{width:68px;height:68px;flex-basis:68px;}.orders-app .orders-photo.orders-art-compact{width:38px;height:38px;flex-basis:38px;}}
