@@ -1,5 +1,5 @@
 
-import { client } from "./auth.js";
+import { client, accessStorage } from "./auth.js";
 import { ACCOUNTS, accountForRoute, managedAccounts, validPassword } from "../supabase/functions/_shared/comandas-accounts.js";
 (function(){
 
@@ -185,11 +185,11 @@ function defaultRoute(){return access.role==='store'?{type:'store',name:access.s
 function login(message=''){
   state.role=null; access=null;state.catalog=null;state.config=null;ordCtx=null;retCtx=null;window._arch=null;window._closing=null;seen.clear();
   const selected=accountForRoute(hashRoute());
-  root().innerHTML='<div class="fr-shell">'+topbar('Acceso interno')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas · acceso privado</h1><p class="fr-muted">Solo para personal autorizado de Forn Roca.</p><form id="fr-login"><div class="fr-field"><label for="fr-account">Acceso</label><select id="fr-account" required><option value="">Selecciona tu tienda o función</option>'+ACCOUNTS.map(a=>'<option value="'+a.id+'"'+(selected?.id===a.id?' selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select></div><div class="fr-field"><label for="fr-password">Contraseña</label><input id="fr-password" type="password" autocomplete="current-password" required></div><button class="fr-btn fr-btn-primary fr-btn-block">Entrar</button></form><p id="fr-auth-status" role="alert"></p></div></div></div>';
+  root().innerHTML='<div class="fr-shell">'+topbar('Acceso interno')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas · acceso privado</h1><p class="fr-muted">Solo para personal autorizado de Forn Roca.</p><form id="fr-login"><div class="fr-field"><label for="fr-account">Acceso</label><select id="fr-account" required><option value="">Selecciona tu tienda o función</option>'+ACCOUNTS.map(a=>'<option value="'+a.id+'"'+(selected?.id===a.id?' selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select></div><div class="fr-field"><label for="fr-password">Contraseña</label><input id="fr-password" type="password" autocomplete="current-password" required></div><label class="fr-remember" for="fr-remember"><input id="fr-remember" type="checkbox" aria-describedby="fr-remember-help"'+(accessStorage.canRemember?'':' disabled')+'><span>Recordar mi acceso en este dispositivo</span></label><p class="fr-muted fr-remember-help" id="fr-remember-help">'+(accessStorage.canRemember?'Márcalo solo en un dispositivo de confianza. Pulsa Salir para cerrar la sesión.':'Este navegador no permite recordar el acceso de forma permanente.')+'</p><button class="fr-btn fr-btn-primary fr-btn-block">Entrar</button></form><p id="fr-auth-status" role="alert"></p></div></div></div>';
   $('fr-auth-status').textContent=message;
-  $('fr-login').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');const account=ACCOUNTS.find(a=>a.id===$('fr-account').value);if(!account)return;button.disabled=true;$('fr-auth-status').textContent='Comprobando…';try{const password=$('fr-password').value;$('fr-password').value='';const {error}=await client.auth.signInWithPassword({email:account.email,password});if(error)throw error;await init();}catch{const status=$('fr-auth-status');if(status)status.textContent='No se ha podido iniciar sesión. Comprueba tus datos.';button.disabled=false;}});
+  $('fr-login').addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');const account=ACCOUNTS.find(a=>a.id===$('fr-account').value);if(!account)return;button.disabled=true;$('fr-auth-status').textContent='Comprobando…';try{const password=$('fr-password').value, remember=$('fr-remember').checked;$('fr-password').value='';accessStorage.choose(remember);const {error}=await client.auth.signInWithPassword({email:account.email,password});if(error)throw error;await init();if(remember&&access&&!accessStorage.savedForNextVisit())toast('El navegador no ha podido conservar el acceso.');}catch{const status=$('fr-auth-status');if(status)status.textContent='No se ha podido iniciar sesión. Comprueba tus datos.';button.disabled=false;}});
 }
-async function logout(){if(dirty())return toast("Hay cambios pendientes. Espera al guardado o recarga si falló.");clearTimeout(ordTimer);clearTimeout(retTimer);await client.auth.signOut({scope:'local'});login();}
+async function logout(){if(dirty())return toast("Hay cambios pendientes. Espera al guardado o recarga si falló.");clearTimeout(ordTimer);clearTimeout(retTimer);try{await client.auth.signOut({scope:'local'});}finally{accessStorage.clear();login();}}
 async function initializeSeed(){
   if(access?.role!=='admin')return;
   try{
@@ -207,7 +207,7 @@ async function init(){
   try{
     const {data,error}=await client.auth.getUser();if(error||!data.user)return login();
     const result=await client.from('comandas_access').select('role,store').eq('user_id',data.user.id).maybeSingle();
-    if(result.error||!result.data||!['store','obrador','admin'].includes(result.data.role)){await client.auth.signOut({scope:'local'});return login('Tu cuenta no tiene acceso a Comandas. Contacta con Administración.');}
+    if(result.error||!result.data||!['store','obrador','admin'].includes(result.data.role)){try{await client.auth.signOut({scope:'local'});}finally{accessStorage.clear();}return login('Tu cuenta no tiene acceso a Comandas. Contacta con Administración.');}
     access=result.data;
     const cat=await sGet('catalog'), cfg=await sGet('config');
     if(!cat||!cfg){
