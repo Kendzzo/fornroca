@@ -30,3 +30,8 @@ Entrada adicional de Vite: `/comandes/`. No añade enlaces a la web pública, no
 - Los 31 identificadores originales `p0` a `p30` son obligatorios; el catálogo se ordena siempre por ese orden numérico al cargarlo. Los nombres se guardan en Cloud, no en el código público.
 - Las pantallas de tienda, histórico del día, Obrador (tabla consolidada y cuatro tablas), comandas fijas, abonos, cierre e histórico mensual muestran los 31 artículos incluso con cero unidades. Los CSV de cierre e histórico conservan el orden. En días cerrados se muestran las filas a cero sin permitir editar la comanda.
 - Administración no puede renombrar, añadir, quitar ni mover filas desde la interfaz; puede actualizar precios e IVA. La carga inicial conserva los nombres, precios, IVA y cantidades de las comandas fijas del archivo privado original. No se insertan pedidos históricos inventados.
+
+## Recordar el acceso
+- La casilla de inicio de sesión permite recordar una sesión real de Supabase en el navegador (no guarda la contraseña). Desmarcada, la sesión solo se conserva en la pestaña; si el navegador bloquea el almacenamiento se mantiene en memoria mientras se usa la aplicación. La casilla se deja desmarcada por defecto.
+- Los accesos ya recordados por la versión anterior se conservan. Los permisos se vuelven a verificar al entrar. Pulsar Salir elimina los datos locales de sesión de Comandas, sin tocar las otras aplicaciones del dominio. Las contraseñas y las políticas de base de datos no cambian.
+- Marcar únicamente en dispositivos de confianza. No garantiza persistencia si el navegador borra datos, si el servidor revoca la sesión o si el token deja de ser válido.
