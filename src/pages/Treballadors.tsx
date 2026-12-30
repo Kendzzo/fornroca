@@ -3,12 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Palmtree, FileText, FolderOpen, ShieldCheck, LogOut, ArrowLeft, AlertTriangle, CheckCircle2, Loader2, ChevronRight, RefreshCw, Clock3 } from 'lucide-react';
+import { Palmtree, FileText, FolderOpen, ShieldCheck, LogOut, ArrowLeft, AlertTriangle, CheckCircle2, Loader2, ChevronRight, RefreshCw, Clock3, ReceiptText } from 'lucide-react';
 import logo from '@/assets/logo-fornroca.png';
 import { birthCode, normalizeDni } from '@/portal/documents';
 import { documentAction } from '@/portal/management';
 import { summarizeWorkspace, type WorkspaceSummary } from '@/portal/workspace-summary';
 import { DocumentsView } from '@/components/portal/DocumentsView';
+import { PayrollView } from '@/components/portal/PayrollView';
 import { ContractView } from '@/components/portal/ContractView';
 import { AdminPanel } from '@/components/portal/AdminPanel';
 import { InfoHint } from '@/components/portal/InfoHint';
@@ -17,11 +18,12 @@ import type { Tables } from '@/integrations/supabase/types';
 export const VACATIONS_URL = 'https://calendariofornroca.lovable.app';
 
 type Worker = Tables<'workers'>;
-type View = 'menu' | 'contract' | 'documents' | 'admin';
+type View = 'menu' | 'contract' | 'documents' | 'payroll' | 'admin';
 
 const viewNames: Record<Exclude<View, 'menu'>, string> = {
   contract: 'Tu contrato',
   documents: 'Tus documentos',
+  payroll: 'Mis nóminas',
   admin: 'Gestión de trabajadores',
 };
 
@@ -195,12 +197,14 @@ export default function Treballadors() {
           <div className="grid gap-4 sm:grid-cols-2">
             <WorkspaceLink icon={FileText} label="Mi contrato" description="Consulta y lee el PDF que ha subido la empresa." status={worker.contract_path ? 'Contrato disponible' : 'Aún no disponible'} onClick={()=>setView('contract')}/>
             <WorkspaceLink icon={FolderOpen} label="Mis documentos" description="Firma, descarga copias y aporta certificados." status={docStatus} onClick={()=>setView('documents')}/>
+            <WorkspaceLink icon={ReceiptText} label="Mis nóminas" description="Consulta y descarga tus recibos mensuales de salario." status="Archivo privado" onClick={()=>setView('payroll')}/>
             <WorkspaceLink icon={Palmtree} label="Mis vacaciones" description="Consulta el calendario de vacaciones." status="Abre el calendario en otra pestaña" href={VACATIONS_URL}/>
             {isAdmin && <WorkspaceLink icon={ShieldCheck} label="Administración" description="Gestiona trabajadores, contratos y documentación." onClick={()=>setView('admin')}/>}
           </div>
           <p className="text-center text-sm text-muted-foreground">Si utilizas un dispositivo compartido, cierra sesión al terminar.</p>
         </div>
         : <div className="mx-auto max-w-5xl space-y-8">
+          {view === 'payroll' && <PayrollView key={worker.id} worker={worker} />}
           {view === 'contract' && <ContractView worker={worker} />}
           {view === 'documents' && <DocumentsView worker={worker} onChange={()=>void load()} />}
           {view === 'admin' && isAdmin && <AdminPanel />}
