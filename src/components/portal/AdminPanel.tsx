@@ -9,6 +9,7 @@ import { Eye, FileUp, UserPlus, Loader2, FileText, FolderUp, ScanSearch, X } fro
 import { birthCode, normalizeDni, PORTAL_DOCUMENTS, PortalDocument } from '@/portal/documents';
 import { openPrivateFile, safeFileName, validateFile } from '@/portal/files';
 import { InfoHint } from './InfoHint';
+import { PayrollAdmin } from './PayrollAdmin';
 import { DocumentAdmin } from './DocumentAdmin';
 import { OrdersInvitation } from './OrdersInvitation';
 import { ContractAdmin, ContractUploadButton } from './ContractAdmin';
@@ -184,6 +185,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
   };
 
   const toggle = async () => {
+    if (!window.confirm(worker.active ? '¿Dar de baja el acceso de esta persona? Sus archivos y firmas se conservarán.' : '¿Reactivar su acceso al portal?')) return;
     const { error } = await supabase.from('workers').update({ active: !worker.active }).eq('id', worker.id);
     if (error) return toast.error('No se pudo cambiar el estado.');
     toast.success(worker.active ? 'Trabajador dado de baja' : 'Trabajador reactivado'); onChange();
@@ -207,7 +209,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
       </section>
 
       <section>
-        <div className="mb-2 flex items-center gap-2"><h4 className="font-medium">Firmas</h4><InfoHint text="Aquí puedes comprobar qué documentos ha firmado y ver el dibujo de cada firma." /></div>
+        <div className="mb-2 flex items-center gap-2"><h4 className="font-medium">Firmas anteriores registradas</h4><InfoHint text="Este es un histórico. Para el estado actual por versión y ejercicio, consulta Gestión documental." /></div>
         <ul className="space-y-2">
           {PORTAL_DOCUMENTS.map((doc) => {
             const s = sigs.find((x) => x.doc_key === doc.key);
@@ -217,7 +219,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
                 {s ? <>
                   <span className="text-muted-foreground">{new Date(s.signed_at).toLocaleString('es-ES')}{s.choice && ` · ${doc.choices?.find((c) => c.value === s.choice)?.label}`}</span>
                   <Button type="button" size="sm" variant="ghost" onClick={() => openPrivateFile(s.signature_path)}><Eye className="mr-1 h-4 w-4" /> Firma</Button>
-                </> : <Badge variant="outline" className="border-gold">Pendiente</Badge>}
+                </> : <span className="text-muted-foreground">Sin firma visible en el histórico</span>}
               </li>
             );
           })}
@@ -249,6 +251,8 @@ export function AdminPanel() {
   const [files, setFiles] = useState<WFile[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [tab, setTab] = useState<'people'|'contracts'|'documents'|'payroll'|'common'|'purchases'>('people');
+  const [loadState, setLoadState] = useState<'loading'|'ready'|'error'>('loading');
 
   const load = useCallback(async () => {
     const [w, s, f] = await Promise.all([
@@ -256,7 +260,8 @@ export function AdminPanel() {
       supabase.from('signatures').select('*').order('signed_at', { ascending: false }),
       supabase.from('worker_files').select('*').order('created_at', { ascending: false }),
     ]);
-    if (w.error || s.error || f.error) toast.error('No se pudo actualizar toda la información. Inténtalo otra vez.');
+    if (w.error || s.error || f.error) { setLoadState('error'); toast.error('No se pudo actualizar toda la información. Inténtalo otra vez.'); return; }
+    setLoadState('ready');
     setWorkers(w.data ?? []); setSigs(s.data ?? []); setFiles(f.data ?? []);
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -266,13 +271,23 @@ export function AdminPanel() {
     <section className="space-y-6">
       <div className="space-y-2">
         <h2 className="heading-editorial text-foreground">Gestión de trabajadores</h2>
-        <p className="text-lg text-muted-foreground">Para una persona nueva: primero dala de alta y después sube su contrato. Si ya existe, ve directamente al apartado 2.</p>
+        <p className="text-muted-foreground">Controla altas, contratos y obligaciones documentales desde un único lugar.</p>
+        {loadState==='ready' && <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active).length}</p></div>
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos con contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&w.contract_path).length}</p></div>
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos sin contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&!w.contract_path).length}</p></div>
+        </div>}
+        <nav aria-label="Secciones de gestión" className="flex flex-wrap gap-2">{([['people','Trabajadores'],['contracts','Contratos'],['documents','Gestión documental'],['payroll','Nóminas'],['common','Manual común'],['purchases','Accesos a compras']] as const).map(([v,label])=><Button key={v} type="button" aria-pressed={tab===v} variant={tab===v?'default':'outline'} onClick={()=>{setTab(v);setOpenId(null);}}>{label}</Button>)}</nav>
       </div>
+      {loadState==='loading' && <p role="status">Cargando trabajadores…</p>}
+      {loadState==='error' && <div role="alert" className="space-y-3"><p>No se pudieron comprobar los datos. No se muestran datos incompletos.</p><Button onClick={()=>{setLoadState('loading');void load()}}>Reintentar</Button></div>}
+      {tab==='contracts' && loadState==='ready' && <ContractAdmin workers={workers} onChange={load} />}
+      {tab==='purchases' && <OrdersInvitation />}
+      {tab==='documents' && <DocumentAdmin />}
+      {tab==='payroll' && loadState==='ready' && <PayrollAdmin workers={workers} />}
+      {tab==='common' && <SharedDocuments />}
+      {tab==='people' && loadState==='ready' && <>
       <AddWorker onAdded={load} />
-      <ContractAdmin workers={workers} onChange={load} />
-      <OrdersInvitation />
-      <DocumentAdmin />
-      <SharedDocuments />
       <div className="space-y-2">
         <Label htmlFor="worker-search" className="text-lg">Buscar un trabajador</Label>
         <Input id="worker-search" placeholder="Escribe su nombre o DNI" value={q} onChange={(e) => setQ(e.target.value)} className="h-12" />
@@ -281,21 +296,21 @@ export function AdminPanel() {
         {shown.length === 0 && <li className="p-6 text-center text-muted-foreground">No hay trabajadores que coincidan con la búsqueda.</li>}
         {shown.map((w) => {
           const wsigs = sigs.filter((s) => s.worker_id === w.id);
-          const signed = new Set(wsigs.map((s) => s.doc_key)).size;
           const isOpen = openId === w.id;
           return (
             <li key={w.id} className="border-b border-border last:border-0">
               <button type="button" onClick={() => setOpenId(isOpen ? null : w.id)} aria-expanded={isOpen} className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-secondary">
-                <span className="flex-1 font-medium">{w.full_name} <span className="text-muted-foreground">· {w.dni}</span></span>
+                <span className="flex-1 font-medium">{w.full_name}{w.establishment && <span className="text-muted-foreground"> · {w.establishment}</span>}</span>
                 {w.is_master && <Badge>Master</Badge>}
                 {!w.active && <Badge variant="destructive">Baja</Badge>}
-                <Badge variant="outline" className={signed < PORTAL_DOCUMENTS.length ? 'border-gold' : ''}>{signed}/{PORTAL_DOCUMENTS.length} firmados</Badge>
+                <Badge variant="outline" className={!w.contract_path ? 'border-gold' : ''}>{w.contract_path ? 'Contrato disponible' : 'Sin contrato'}</Badge>
               </button>
               {isOpen && <WorkerDetail worker={w} sigs={wsigs} files={files.filter((f) => f.worker_id === w.id)} onChange={load} onClose={() => setOpenId(null)} />}
             </li>
           );
         })}
       </ul>
+      </>}
     </section>
   );
 }

@@ -14,6 +14,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      payroll_import_batches: {
+        Row: { source_sha256: string; period: string; page_count: number; created_by: string; created_at: string };
+        Insert: { source_sha256: string; period: string; page_count: number; created_by: string; created_at?: string };
+        Update: never;
+        Relationships: [];
+      }
+      worker_payrolls: {
+        Row: { id: string; worker_id: string; period: string; source_sha256: string; file_sha256: string; storage_path: string; pages: number[]; published_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      }
       comandas_access: {
         Row: {
           role: string
@@ -1108,6 +1120,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_manage_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
+      publish_payroll_batch: { Args: { p_source_sha256: string; p_period: string; p_page_count: number; p_items: Json }; Returns: number }
       can_manage_medical: { Args: Record<PropertyKey, never>; Returns: boolean }
       claim_document_operation: {
         Args: { p_id: string; p_signature_hash: string; p_worker_id: string }

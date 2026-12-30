@@ -1,0 +1,41 @@
+name: Verify private payroll (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/payroll/**'
+      - 'scripts/payroll-rls-test.sql'
+      - 'src/portal/payroll-*.ts'
+      - 'src/components/portal/Payroll*.tsx'
+      - 'src/test/payroll-*.test.ts'
+      - '.github/workflows/payroll-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: payroll_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify isolated payroll access and atomic publication
+        env:
+          PGPASSWORD: local-test-only
+        run: psql -h 127.0.0.1 -U postgres -d payroll_test -f scripts/payroll-rls-test.sql
+      - run: npm install
+      - run: npm test
+      - run: npm run build
