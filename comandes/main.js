@@ -97,7 +97,16 @@ const seen = new Map();
 const validId = id=>typeof id==='string' && /^p[0-9]+$/.test(id);
 const qty = v=>Number.isFinite(Number(v)) ? Math.max(0,Math.min(99999,Math.floor(Number(v)))) : 0;
 function profile(raw){return Object.fromEntries(Object.entries(raw||{}).filter(([id])=>validId(id)).map(([id,v])=>[id,qty(v)]));}
-function cleanCatalog(v){if(!Array.isArray(v)||v.length>1000)throw new Error('Catálogo no válido'); return v.map(p=>{if(!validId(p.id)||typeof p.name!=='string'||p.name.length>200||!Number.isFinite(Number(p.price))||Number(p.price)<0||!Number.isFinite(Number(p.iva)))throw new Error('Producto no válido');return {id:p.id,name:p.name,price:Number(p.price),iva:Number(p.iva)};});}
+const PRODUCT_IDS=Object.freeze(Array.from({length:31},(_,i)=>'p'+i));
+function cleanCatalog(v){
+  if(!Array.isArray(v)||v.length!==PRODUCT_IDS.length)throw new Error('El catálogo debe tener los 31 artículos originales');
+  const byId=new Map();
+  for(const p of v){
+    if(!p||!PRODUCT_IDS.includes(p.id)||byId.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>200||!Number.isFinite(Number(p.price))||Number(p.price)<0||!Number.isFinite(Number(p.iva)))throw new Error('Producto no válido');
+    byId.set(p.id,{id:p.id,name:p.name,price:Number(p.price),iva:Number(p.iva)});
+  }
+  return PRODUCT_IDS.map(id=>byId.get(id));
+}
 function cleanConfig(v){return {cutoffHour:Math.min(23,qty(v.cutoffHour)),cutoffMinute:Math.min(59,qty(v.cutoffMinute)),discountPct:Math.min(100,Math.max(0,Number(v.discountPct)||0)),pricesIncludeVat:!!v.pricesIncludeVat,vatMigrated:true,excludedProducts:[...new Set((Array.isArray(v.excludedProducts)?v.excludedProducts:[]).filter(validId))].slice(0,1000),holidays:(Array.isArray(v.holidays)?v.holidays:[]).filter(h=>h&&/^\d{4}-\d{2}-\d{2}$/.test(h.date)&&typeof h.name==='string').map(h=>({date:h.date,name:h.name.slice(0,200)}))};}
 function cleanValue(k,v){
   if(k==='catalog')return cleanCatalog(v);
@@ -251,7 +260,7 @@ async function renderStoreOrder(store){
   const closesStr=info.closesAt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   ordCtx=null;
   if(isClosed(store,target,holidays())){
-    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div></div></div>'+historyPanel();
+    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div><div class="fr-scroll"><table class="fr-table" id="fr-order-closed"><thead><tr><th>Artículo</th><th class="fr-mono">Comanda fija</th><th class="fr-mono">Extra</th></tr></thead><tbody>'+state.catalog.map(p=>'<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">0</td><td class="fr-mono">0</td></tr>').join("")+'</tbody></table></div></div></div>'+historyPanel();
     void renderStoreHistory(store);
     return;
   }
@@ -319,10 +328,10 @@ async function renderStoreHistory(store){
     el.innerHTML=rows.map(r=>{
       const status=r.closed?"Tienda cerrada":r.submitted?"Comanda guardada":r.total?"Comanda fija automática":"Sin comanda";
       const hasAbonos=r.lines.some(l=>l.n||l.r);
-      const lines=r.lines.map(l=>'<tr data-pid="'+l.id+'"><td class="fr-pname">'+esc(l.name)+'</td><td class="fr-mono">'+l.c+'</td><td class="fr-mono">'+l.e+'</td><td class="fr-mono fr-bold">'+l.total+'</td>'+(hasAbonos?'<td class="fr-mono">'+l.n+'</td><td class="fr-mono">'+l.r+'</td>':'')+'</tr>').join("");
+      const lines=r.lines.map(l=>'<tr data-pid="'+l.id+'"><td class="fr-pname">'+esc(l.name)+'</td><td class="fr-mono">'+l.c+'</td><td class="fr-mono">'+l.e+'</td><td class="fr-mono fr-bold">'+l.total+'</td>'+'<td class="fr-mono">'+l.n+'</td><td class="fr-mono">'+l.r+'</td>'+'</tr>').join("");
       return '<details class="fr-history-day"><summary><span><b>'+esc(dateHuman(r.ds))+'</b><small>'+status+'</small></span><span class="fr-mono">'+r.total+' ud</span></summary>'+
         '<div class="fr-history-body">'+(r.last?'<div class="fr-muted">Último guardado: '+stampTime(r.last)+'</div>':'')+
-        (r.closed&&!hasAbonos?'<p>Sin entrega programada.</p>':'<div class="fr-scroll"><table class="fr-table"><thead><tr><th>Artículo</th><th class="fr-mono">Fija</th><th class="fr-mono">Extra</th><th class="fr-mono">Pedido</th>'+(hasAbonos?'<th class="fr-mono">No servido</th><th class="fr-mono">Devuelto</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>')+
+        '<div class="fr-scroll"><table class="fr-table"><thead><tr><th>Artículo</th><th class="fr-mono">Fija</th><th class="fr-mono">Extra</th><th class="fr-mono">Pedido</th><th class="fr-mono">No servido</th><th class="fr-mono">Devuelto</th></tr></thead><tbody>'+lines+'</tbody></table></div>'+
         '<div class="fr-muted">'+(hasAbonos?'Abonos registrados por la tienda.':'No constan abonos registrados.')+'</div></div></details>';
     }).join("");
   }catch(e){if($("fr-history")===el)el.textContent="No se pudo cargar el historial.";}
@@ -375,10 +384,10 @@ function dailyProduction(date,orders,versions,daysOff,catalog){
   const shops=STORES.map(store=>{
     const rec=orders[store]||null, closed=isClosed(store,date,daysOff);
     const units=dayUnits(store,date,rec,versions[store]||[],daysOff,catalog);
-    const lines=catalog.map(p=>({id:p.id,name:p.name,units:units[p.id]||0})).filter(p=>p.units>0);
+    const lines=catalog.map(p=>({id:p.id,name:p.name,units:units[p.id]||0}));
     return {store,closed,submitted:!!rec?._t,last:rec?._t||null,units,lines,total:lines.reduce((n,p)=>n+p.units,0)};
   });
-  return {shops,grand:shops.reduce((n,shop)=>n+shop.total,0),products:catalog.map(p=>({id:p.id,name:p.name,total:shops.reduce((n,shop)=>n+(shop.units[p.id]||0),0)})).filter(p=>p.total>0)};
+  return {shops,grand:shops.reduce((n,shop)=>n+shop.total,0),products:catalog.map(p=>({id:p.id,name:p.name,total:shops.reduce((n,shop)=>n+(shop.units[p.id]||0),0)}))};
 }
 let obradorRenderId=0;
 async function renderObrador(selDate){
@@ -389,7 +398,7 @@ async function renderObrador(selDate){
   await Promise.all(STORES.map(async s=>{const [month,standing]=await Promise.all([loadOrderMonth(s,mkey),loadStanding(s)]);orders[s]=month[day]||null;versions[s]=standing;}));
   if(requestId!==obradorRenderId||state.role?.type!=='obrador'||!allowed(state.role))return;
   const {shops,grand,products}=dailyProduction(date,orders,versions,holidays(),state.catalog);
-  const rows=products.map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td>'+shops.map(s=>'<td class="fr-mono">'+(s.units[p.id]||'–')+'</td>').join('')+'<td class="fr-mono fr-bold">'+p.total+'</td></tr>').join('');
+  const rows=products.map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td>'+shops.map(s=>'<td class="fr-mono">'+(s.units[p.id]||0)+'</td>').join('')+'<td class="fr-mono fr-bold">'+p.total+'</td></tr>').join('');
   const cards=shops.map(s=>{
     const status=s.closed?'Cerrada':s.submitted?'Comanda guardada':s.total?'Solo comanda fija':'Sin comanda';
     const detail=s.lines.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="fr-mono">'+p.units+'</td></tr>').join('');
@@ -449,14 +458,25 @@ async function renderAccessAccounts(target){
 }
 
 function renderAdminCatalog(){
-  $("fr-admin-panel").innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Catálogo de productos</div><div class="fr-muted">Precio base sin descuento. El IVA se usa en el cierre mensual (confírmalo con tu gestor).</div><div class="fr-scroll"><table class="fr-table" id="fr-catalog-table"><thead><tr><th>Nombre</th><th>Precio €</th><th>IVA %</th><th></th></tr></thead><tbody>'+
-   state.catalog.map(p=>'<tr data-pid="'+p.id+'"><td><input class="fr-num-input" style="width:100%;min-width:150px;text-align:left;" value="'+esc(p.name)+'" data-role="name"/></td><td><input class="fr-num-input" type="number" step="0.01" value="'+p.price+'" data-role="price"/></td><td><input class="fr-num-input" type="number" step="1" value="'+p.iva+'" data-role="iva"/></td><td><button class="fr-link" onclick="FR.removeProduct(\''+p.id+'\')">eliminar</button></td></tr>').join("")+
-   '</tbody></table></div><button class="fr-btn fr-btn-secondary" style="margin-top:10px;" onclick="FR.addProduct()">+ Añadir producto</button><button class="fr-btn fr-btn-primary fr-btn-block" style="margin-top:10px;" onclick="FR.saveCatalog()">Guardar catálogo</button></div></div>';
+  $("fr-admin-panel").innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Catálogo de productos</div><div class="fr-muted">Los 31 productos y su orden son fijos en todas las tiendas. Solo puedes actualizar el precio base y el IVA.</div><div class="fr-scroll"><table class="fr-table" id="fr-catalog-table"><thead><tr><th>Nombre</th><th>Precio €</th><th>IVA %</th></tr></thead><tbody>'+
+   state.catalog.map(p=>'<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td><input aria-label="Precio '+esc(p.name)+'" class="fr-num-input" type="number" min="0" step="0.01" value="'+p.price+'" data-role="price"/></td><td><input aria-label="IVA '+esc(p.name)+'" class="fr-num-input" type="number" min="0" step="1" value="'+p.iva+'" data-role="iva"/></td></tr>').join("")+
+   '</tbody></table></div><button class="fr-btn fr-btn-primary fr-btn-block" style="margin-top:10px;" onclick="FR.saveCatalog()">Guardar precios</button></div></div>';
 }
-function readCatalogDom(){ return qsa("#fr-catalog-table tbody tr").map(tr=>({id:tr.dataset.pid,name:tr.querySelector('[data-role="name"]').value,price:parseFloat(tr.querySelector('[data-role="price"]').value)||0,iva:parseFloat(tr.querySelector('[data-role="iva"]').value)||0})); }
-function addProduct(){ state.catalog=readCatalogDom(); state.catalog.push({id:"p"+Date.now(),name:"Nuevo artículo",price:0,iva:4}); renderAdminCatalog(); }
-function removeProduct(pid){ state.catalog=readCatalogDom().filter(p=>p.id!==pid); renderAdminCatalog(); }
-async function saveCatalog(){ state.catalog=readCatalogDom(); toast((await sSet("catalog",state.catalog))?"Catálogo guardado ✓":"Error al guardar"); }
+async function saveCatalog(){
+  if(access?.role!=="admin")return;
+  try{
+    const rows=new Map(qsa("#fr-catalog-table tbody tr").map(tr=>[tr.dataset.pid,tr]));
+    const edited=cleanCatalog(state.catalog.map(p=>{
+      const row=rows.get(p.id);
+      if(!row)throw new Error("Falta un artículo");
+      const price=row.querySelector('[data-role="price"]').value, iva=row.querySelector('[data-role="iva"]').value;
+      if(price===""||iva===""||!Number.isFinite(Number(price))||!Number.isFinite(Number(iva))||Number(price)<0||Number(iva)<0)throw new Error("Precio o IVA incorrecto");
+      return {...p,price:Number(price),iva:Number(iva)};
+    }));
+    if(await sSet("catalog",edited)){state.catalog=edited;toast("Precios guardados ✓");}
+    else toast("No se guardaron los precios. Recarga antes de reintentar.");
+  }catch(e){toast(e.message||"Precio o IVA incorrecto");}
+}
 
 let stSel=null;
 async function renderAdminStanding(){
@@ -573,7 +593,7 @@ async function computeClosing(){
     }
     if($("fr-closing-result")!==el||closeSel.store!==sel.store||closeSel.month!==sel.month)return;
     const {catalog,mu,net,bills,b,d,archived}=result;
-    const rows=catalog.filter(p=>mu.ordered[p.id]>0).map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+mu.ordered[p.id]+'</td><td class="fr-mono">'+(mu.abon[p.id]||"–")+'</td><td class="fr-mono" style="font-weight:700;">'+net[p.id]+'</td><td class="fr-total-cell">'+money(p.price)+'</td><td class="fr-total-cell">'+money(net[p.id]*p.price)+'</td></tr>').join("");
+    const rows=catalog.map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+mu.ordered[p.id]+'</td><td class="fr-mono">'+(mu.abon[p.id]||0)+'</td><td class="fr-mono" style="font-weight:700;">'+net[p.id]+'</td><td class="fr-total-cell">'+money(p.price)+'</td><td class="fr-total-cell">'+money(net[p.id]*p.price)+'</td></tr>').join("");
     let perStore="";
     if(sel.store==="ALL"){
       perStore='<div class="fr-eyebrow" style="margin:14px 0 6px;">Por tienda</div><table class="fr-table"><thead><tr><th>Tienda</th><th style="text-align:right;">Base</th><th style="text-align:right;">IVA</th><th style="text-align:right;">Total</th></tr></thead><tbody>'+
@@ -590,7 +610,7 @@ async function computeClosing(){
 function exportClosingCSV(){
   const c=window._closing; if(!c||access?.role!=="admin") return;
   let csv="Articulo;Pedido;Abonos;Neto;Precio;Importe\n";
-  c.catalog.forEach(p=>{ if(c.mu.ordered[p.id]>0) csv+=[p.name,c.mu.ordered[p.id],c.mu.abon[p.id],c.net[p.id],p.price,(c.net[p.id]*p.price).toFixed(2)].join(";")+"\n"; });
+  c.catalog.forEach(p=>{ csv+=[p.name,c.mu.ordered[p.id],c.mu.abon[p.id],c.net[p.id],p.price,(c.net[p.id]*p.price).toFixed(2)].join(";")+"\n"; });
   csv+=";;;;SUMA PARA LIQUIDACIÓN;"+c.b.suma.toFixed(2)+"\n;;;;DESCUENTO;-"+c.b.discount.toFixed(2)+"\n;;;;BASE;"+c.b.base.toFixed(2)+"\n";
   c.b.vatGroups.forEach(g=>{csv+=";;;;IVA "+g.rate+"%;"+g.vat.toFixed(2)+"\n";}); csv+=";;;;TOTAL A PAGAR;"+c.b.total.toFixed(2)+"\n";
   download("cierre_"+c.sel.store+"_"+c.sel.month+".csv",csv,"text/csv;charset=utf-8;");
@@ -693,7 +713,7 @@ async function renderArchiveDetail(mk){
     return '<tr><td class="fr-pname">'+s+'</td><td class="fr-mono">'+sumv(st.ordered)+'</td><td class="fr-mono">'+sumv(st.abon)+'</td><td class="fr-total-cell">'+money(b.base)+'</td><td class="fr-total-cell">'+money(b.vat)+'</td><td class="fr-total-cell" style="font-weight:700;">'+money(b.total)+'</td></tr>';}).join("");
   const days=[]; const dim=Object.keys(a.daily[STORES[0]]||{}).length;
   for(let d=1; d<=dim; d++){ const k=pad2(d); days.push('<tr><td class="fr-mono">'+k+'</td>'+STORES.map(s=>'<td class="fr-mono">'+((a.daily[s]||{})[k]||"–")+'</td>').join("")+'</tr>'); }
-  const prods=a.catalog.filter(p=>a.products[p.id]&&(a.products[p.id].ordered>0)).map(p=>{const q=a.products[p.id];return '<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+q.ordered+'</td><td class="fr-mono">'+q.abon+'</td><td class="fr-mono" style="font-weight:700;">'+q.net+'</td></tr>';}).join("");
+  const prods=a.catalog.map(p=>{const q=a.products[p.id]||{ordered:0,abon:0,net:0};return '<tr><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">'+q.ordered+'</td><td class="fr-mono">'+q.abon+'</td><td class="fr-mono" style="font-weight:700;">'+q.net+'</td></tr>';}).join("");
   const T=a.totals;
   el.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-eyebrow">'+monthHuman(mk)+' · cierre a '+(a.discountPct)+'% de descuento</div>'+
    '<div class="fr-scroll"><table class="fr-table"><thead><tr><th>Tienda</th><th style="text-align:center;">Pedido</th><th style="text-align:center;">Abonos</th><th style="text-align:right;">Base</th><th style="text-align:right;">IVA</th><th style="text-align:right;">Total</th></tr></thead><tbody>'+rows+'</tbody>'+
@@ -707,6 +727,7 @@ function exportArchiveCSV(){
   let csv="Tienda;Pedido;Abonos;Base;IVA;Total\n";
   STORES.forEach(s=>{const st=a.stores[s]; if(st) csv+=[s,sumv(st.ordered),sumv(st.abon),st.billing.base.toFixed(2),st.billing.vat.toFixed(2),st.billing.total.toFixed(2)].join(";")+"\n";});
   csv+=";;;"+"BASE;"+a.totals.base.toFixed(2)+"\n;;;IVA;"+a.totals.vat.toFixed(2)+"\n;;;TOTAL A PAGAR;"+a.totals.total.toFixed(2)+"\n";
+  csv+="\nArticulo;Pedido;Abonos;Neto\n"; for(const p of a.catalog){const q=a.products[p.id]||{ordered:0,abon:0,net:0};csv+=[p.name,q.ordered,q.abon,q.net].join(";")+"\n";}
   download("historico_"+a.month+".csv",csv,"text/csv;charset=utf-8;");
 }
 
@@ -721,7 +742,7 @@ async function render(){
 }
 window.addEventListener("hashchange",()=>{
   const r=hashRoute();
-  if(!access||!state.config)return; if(dirty())return toast("Hay cambios pendientes. No se ha cambiado de pantalla.");ordCtx=null;retCtx=null; if(allowed(r)){state.role=r;render();} else {state.role=defaultRoute();render();if(r)toast("Acceso no autorizado");}
+  if(!access||!state.config){const selector=$("fr-account");if(selector)selector.value=accountForRoute(r)?.id||"";return;} if(dirty())return toast("Hay cambios pendientes. No se ha cambiado de pantalla.");ordCtx=null;retCtx=null; if(allowed(r)){state.role=r;render();} else {state.role=defaultRoute();render();if(r)toast("Acceso no autorizado");}
 });
 setInterval(()=>{ if(allowed(state.role)&&state.role.type==="obrador"){ const sel=document.querySelector('#fr-root input[type="date"]'); renderObrador(sel?sel.value:undefined).catch(()=>{}); } },20000);
 setInterval(async()=>{ /* sincroniza lo que cambian las otras personas de la misma tienda */
@@ -744,7 +765,7 @@ window.FR={
   copyLink:copyLink,
   setStoreTab:(s,t)=>{if(!allowed({type:"store",name:s}))return;if(dirty())return toast("Espera a que se guarden los cambios.");ordCtx=null;retCtx=null;storeTab=t;renderStore(s).catch(renderError);},
   setAdminTab:t=>{adminTab=t;renderAdmin().catch(renderError);},
-  addProduct:addProduct, removeProduct:removeProduct, saveCatalog:saveCatalog, saveConfig:saveConfig,
+  saveCatalog:saveCatalog, saveConfig:saveConfig,
   loadStandingFor:loadStandingFor, saveStandingAdmin:saveStandingAdmin,
   addHoliday:addHoliday, addHolidays2027:addHolidays2027, removeHoliday:removeHoliday,
   loadReturnsFor:loadReturnsFor, saveReturnsAdmin:saveReturnsAdmin,

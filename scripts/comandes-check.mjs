@@ -55,3 +55,21 @@ const snap={catalog:products,discountPct:0,stores:Object.fromEntries(t.STORES.ma
 const old=t.archivedClosing(snap,t.STORES);assert.equal(old.net.p2,200);assert.equal(old.b.suma,416);assert.equal(t.archivedClosing(snap,['Montilivi']).b.suma,104);
 assert.equal(t.sumBilling([excluded,excluded]).suma,208);
 console.log('PASS: 7 days across months, order details, zero quantities, returns, frozen archives, selections, financial totals, unchanged unit and line values.');
+
+// The fixed catalogue is an ordered 31-item list. No zero-quantity row is omitted.
+const fixedCatalogue=Array.from({length:31},(_,i)=>({id:'p'+i,name:'Synthetic article '+i,price:1,iva:4}));
+const reversed=fixedCatalogue.slice().reverse();
+const canonical=t.cleanValue('catalog',reversed);
+assert.equal(JSON.stringify(canonical.map(p=>p.id)),JSON.stringify(fixedCatalogue.map(p=>p.id)));
+assert.throws(()=>t.cleanValue('catalog',fixedCatalogue.slice(1)));
+assert.throws(()=>t.cleanValue('catalog',[...fixedCatalogue.slice(0,30),fixedCatalogue[0]]));
+const prod31=t.dailyProduction('2027-01-03',{'Montilivi':{p10:{c:3,e:2},_t:123}},Object.fromEntries(t.STORES.map(s=>[s,[]])),[],canonical);
+const orderedIds=JSON.stringify(fixedCatalogue.map(p=>p.id));
+assert.equal(JSON.stringify(prod31.products.map(p=>p.id)),orderedIds);
+assert.equal(prod31.products[10].total,5);assert.equal(prod31.products[0].total,0);
+for(const shop of prod31.shops){assert.equal(JSON.stringify(shop.lines.map(p=>p.id)),orderedIds);}
+assert.equal(prod31.shops[3].closed,true);assert.equal(prod31.shops[3].lines.length,31);
+const hist31=t.historyDay('Montilivi','2027-01-02',{p28:{c:1,e:0},_t:55},null,[],[],canonical);
+assert.equal(JSON.stringify(hist31.lines.map(p=>p.id)),orderedIds);assert.equal(hist31.lines[28].total,1);
+assert(!source.includes('FR.removeProduct('));assert(!source.includes('FR.addProduct('));assert(!source.includes('catalog.filter(p=>mu.ordered'));
+console.log('PASS: locked 31-item catalogue, canonical ordering, all rows in all four shops and consolidated production including zero quantities, history and closed stores.');
