@@ -35,12 +35,12 @@ export function OrdersInvitation() {
 
   return <section className="space-y-4 border-b border-border pb-6">
     <div className="flex items-center gap-2">
-      <h3 className="heading-section text-foreground">Acceso de la encargada a Pedidos</h3>
-      <InfoHint text="Solo el propietario puede enviar esta invitación. La encargada recibirá un enlace para crear su propia contraseña. No se crea una ficha personal." />
+      <h3 className="heading-section text-foreground">Autorizar Administración de Pedidos</h3>
+      <InfoHint text="Solo el propietario puede enviar esta invitación. La persona autorizada recibirá un enlace seguro para activar su dispositivo sin contraseña. No se crea una ficha personal." />
     </div>
-    {sent ? <p role="status">Invitación enviada a {email.trim()}. La encargada debe abrir el enlace del correo para crear su contraseña.</p> : <form onSubmit={invite} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+    {sent ? <p role="status">Invitación enviada a {email.trim()}. Abre el enlace del correo en el dispositivo que quieras autorizar.</p> : <form onSubmit={invite} className="flex flex-col gap-4 sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1 space-y-2">
-        <Label htmlFor="orders-manager-email">Correo de la encargada</Label>
+        <Label htmlFor="orders-manager-email">Correo de la persona autorizada</Label>
         <Input id="orders-manager-email" type="email" autoComplete="email" required value={email} disabled={busy} onChange={event => setEmail(event.target.value)} className="h-14" />
       </div>
       <Button type="submit" disabled={busy} className="min-h-14 shrink-0">

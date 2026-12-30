@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
+import {ORDERS_SESSION_KEY,ordersDeviceStorage} from './device-storage';
 // Separate storage prevents the shop session from replacing the worker's session.
-export const ordersClient=createClient<Database>(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'fornroca-pedidos-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+export const ordersClient=createClient<Database>(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:ORDERS_SESSION_KEY,storage:ordersDeviceStorage.storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 export class OrderError extends Error{constructor(message:string,public code:string){super(message);}}
 export async function orderAction<T=Record<string,unknown>>(body:Record<string,unknown>):Promise<T>{
  const {data,error}=await ordersClient.functions.invoke('order-api',{body});
