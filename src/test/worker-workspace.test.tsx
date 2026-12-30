@@ -32,7 +32,7 @@ describe('worker portal workspace (synthetic mock, no network)',()=>{
    render(<Treballadors/>);await screen.findByText('Persona ficticia');await screen.findByText('2 de 4 completados');
    expect(screen.getByText('1 por hacer')).toBeInTheDocument();expect(screen.getByText('1 en revisión')).toBeInTheDocument();
    expect(screen.queryByRole('button',{name:/Administración/})).toBeNull();
-   expect(screen.getByRole('link',{name:/Mis vacaciones/})).toHaveAttribute('href','https://calendariofornroca.lovable.app');
+   expect(screen.getByRole('button',{name:/Mis vacaciones/})).toBeInTheDocument();
    fireEvent.click(screen.getByRole('button',{name:/Mi contrato/}));expect(screen.getByText('Contrato de prueba')).toBeInTheDocument();
  });
  it('never shows all complete if the document sync failed',async()=>{

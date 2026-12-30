@@ -1,0 +1,35 @@
+name: Verify vacation candidate (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/vacations/**'
+      - 'src/portal/vacation*.ts'
+      - 'src/components/portal/Vacations*.tsx'
+      - 'scripts/vacations-test.sql'
+      - 'src/test/vacation*.test.*'
+      - '.github/workflows/vacations-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: vacation_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: psql -h 127.0.0.1 -U postgres -d vacation_test -f scripts/vacations-test.sql
+        env:
+          PGPASSWORD: disposable-test-only
+      - run: npm install
+      - run: npm test
+      - run: npm run build
