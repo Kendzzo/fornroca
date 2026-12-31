@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { ACCOUNTS, accountForRoute, managedAccounts, validPassword } from '../supabase/functions/_shared/comandas-accounts.js';
 // Exercise actual business and role routing code without starting an external backend.
 let source=readFileSync(new URL('../comandes/main.js',import.meta.url),'utf8').replace(/^\s*import .*?;\n/gm,'');
-source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,STORES,withProfileChange, getProfile, setAccess:a=>access=a,login};`);
+source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,productionDate,productionPhase,STORES,withProfileChange, getProfile, setAccess:a=>access=a,login};`);
 const window={addEventListener(){}};
 const loginElements={'fr-root':{},'fr-auth-status':{},'fr-login':{addEventListener(){}}};
-const sandbox={ACCOUNTS,accountForRoute,managedAccounts,validPassword,window,location:{hash:''},client:null,accessStorage:{canRemember:true},document:{getElementById:id=>loginElements[id]},setInterval(){},clearTimeout(){},console};
+const sandbox={ACCOUNTS,accountForRoute,managedAccounts,validPassword,window,location:{hash:''},client:null,accessStorage:{canRemember:true},document:{getElementById:id=>loginElements[id],addEventListener(){}},setInterval(){},clearTimeout(){},console};
 vm.runInNewContext(source,sandbox);const t=sandbox.test;
 for(const name of t.STORES){t.setAccess({role:'store',store:name});sandbox.location.hash='#tienda/'+encodeURIComponent(name);assert.equal(t.hashRoute().name,name);assert(t.allowed(t.hashRoute()));assert(!t.allowed({type:'admin'}));assert(!t.allowed({type:'obrador'}));for(const other of t.STORES)if(other!==name)assert(!t.allowed({type:'store',name:other}));}
 t.setAccess({role:'obrador'});sandbox.location.hash='#obrador';assert(t.allowed(t.hashRoute()));assert(!t.allowed({type:'admin'}));assert(!t.allowed({type:'store',name:'Montilivi'}));
@@ -135,3 +135,13 @@ assert(/<input id="fr-remember"[^>]* disabled/.test(loginElements['fr-root'].inn
 assert(source.includes('accessStorage.choose(remember);const {error}=await client.auth.signInWithPassword'));
 assert(source.includes('finally{accessStorage.clear();login();}'));
 console.log('PASS: optional session persistence, new-tab restore, temporary session, logout isolation, blocked storage and checkbox on all 6 login routes. No production calls.');
+
+// The production shift follows the same delivery across the cutoff and midnight.
+const shiftConfig={cutoffHour:21,cutoffMinute:0,holidays:[]};
+for(const [time,expected] of [['2027-01-02T18:00','2027-01-03'],['2027-01-02T20:59:59','2027-01-03'],['2027-01-02T21:00','2027-01-03'],['2027-01-03T00:00','2027-01-03'],['2027-01-03T06:59:59','2027-01-03'],['2027-01-03T07:00','2027-01-04'],['2026-12-31T14:00','2027-01-02'],['2027-01-01T04:30','2027-01-02'],['2027-12-24T20:00','2027-12-26']])assert.equal(t.productionDate(new Date(time),[]),expected,time);
+assert.equal(t.productionPhase('2027-01-03',new Date('2027-01-02T20:59:59'),shiftConfig,'2027-01-03'),'live');
+assert.equal(t.productionPhase('2027-01-03',new Date('2027-01-02T21:00'),shiftConfig,'2027-01-04'),'final');
+assert.equal(t.productionPhase('2027-01-03',new Date('2027-01-03T06:59'),shiftConfig,'2027-01-04'),'final');
+assert.equal(t.productionPhase('2027-01-01',new Date('2026-12-31T14:00'),shiftConfig,'2027-01-01'),'closed_day');
+assert.equal(t.productionPhase('2027-01-02',new Date('2026-12-31T14:00'),shiftConfig,'2027-01-01'),'future');
+console.log('PASS production date: live, 21:00 cutoff, midnight, 07:00 handoff, holidays and future dates.');
