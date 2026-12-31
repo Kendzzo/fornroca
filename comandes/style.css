@@ -88,7 +88,7 @@ body{margin:0;background:var(--paper)} #fr-root table{max-width:100%} input,butt
 .fr-editor-counter{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px;align-items:center}
 .fr-editor-counter button{height:58px;min-width:58px;border:1px solid var(--line);border-radius:12px;background:#fff;font:700 29px/1 system-ui;color:var(--ink);touch-action:manipulation;cursor:pointer;user-select:none}
 .fr-editor-counter button:last-child{background:var(--ink);border-color:var(--ink);color:#fff}
-.fr-editor-field:last-child .fr-editor-counter button:last-child{background:var(--gold);color:var(--ink);border-color:var(--gold-deep)}
+.fr-extra-editor .fr-editor-counter button:last-child{background:var(--gold);color:var(--ink);border-color:var(--gold-deep)}
 .fr-editor-counter button:active{transform:scale(.94)}
 .fr-editor-counter input{width:100%;height:58px;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:800 25px/1 system-ui;text-align:center;appearance:textfield;color:var(--ink)}
 .fr-editor-counter input::-webkit-inner-spin-button,.fr-editor-counter input::-webkit-outer-spin-button{appearance:none;margin:0}
@@ -120,15 +120,15 @@ body{margin:0;background:var(--paper)} #fr-root table{max-width:100%} input,butt
   .fr-shop :is(#fr-order-table,#fr-returns-table-store) th{font-family:inherit;font-weight:800;letter-spacing:0;font-size:15px;text-transform:none;line-height:1.15;background:#f6f1e6;color:#625b4b;padding:11px 2px;border-bottom:1px solid var(--line)}
   .fr-shop :is(#fr-order-table,#fr-returns-table-store) th:first-child{width:auto;padding-left:4px}
   .fr-shop :is(#fr-order-table,#fr-returns-table-store) th:nth-child(2),.fr-shop :is(#fr-order-table,#fr-returns-table-store) th:nth-child(3){width:74px}
-  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tr[data-pid] td{height:64px;min-width:0;padding:3px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tr[data-pid] td{height:64px;min-width:0;padding:3px;border-bottom:1px solid var(--line)}
   .fr-shop :is(#fr-order-table,#fr-returns-table-store) tr[data-pid]:nth-child(even){background:#fcfaf5}
   .fr-shop .fr-desktop-name,.fr-shop .fr-shop-quantity{display:none}
   .fr-shop .fr-mobile-heading{display:inline}
   .fr-shop .fr-mobile-qty{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:4px 1px;border:1px solid #d5cbb7;border-radius:12px;background:#fff;color:var(--ink);font:800 clamp(18px,5.4vw,25px)/1 system-ui;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation}
   .fr-shop tr[data-pid] td:nth-child(3) .fr-mobile-qty{color:#754a06;background:#fff1ce;border-color:#dfc185}
-  .fr-shop .fr-mobile-name{display:block;width:100%;min-height:54px;text-align:left;background:none;border:none;padding:7px 3px;color:var(--ink);font:750 18px/1.28 system-ui;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
-  .fr-shop .fr-mobile-qty:active,.fr-shop .fr-mobile-name:active{background:#e8dbbd}
-  .fr-shop .fr-mobile-qty:focus-visible,.fr-shop .fr-mobile-name:focus-visible,.fr-shop .fr-tab:focus-visible{outline:2px solid var(--gold-deep);outline-offset:1px}
+  .fr-shop .fr-mobile-name{display:block;width:100%;min-height:54px;text-align:left;background:none;border:none;padding:7px 3px;color:var(--ink);font:750 18px/1.28 system-ui;overflow-wrap:anywhere;display:flex;align-items:center}
+  .fr-shop .fr-mobile-qty:active{background:#e8dbbd}
+  .fr-shop .fr-mobile-qty:focus-visible,.fr-shop .fr-tab:focus-visible{outline:2px solid var(--gold-deep);outline-offset:1px}
   .fr-shop .fr-history-day summary{min-height:44px;font-size:13px}
   .fr-shop .fr-field input{min-height:44px;font-size:16px}
   .fr-shop-editor{position:fixed;inset:auto 0 0;width:100%;max-width:540px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:calc(100dvh - 16px)}
@@ -139,3 +139,11 @@ body{margin:0;background:var(--paper)} #fr-root table{max-width:100%} input,butt
  .fr-shop :is(#fr-order-table,#fr-returns-table-store) th:nth-child(2),.fr-shop :is(#fr-order-table,#fr-returns-table-store) th:nth-child(3){width:66px}
  .fr-shop .fr-mobile-name{font-size:17px}
 }
+
+/* One quantity per sheet. Larger buttons improve comfort on mobile. */
+.fr-single-editor .fr-editor-counter{grid-template-columns:70px minmax(0,1fr) 70px;gap:12px}
+.fr-single-editor .fr-editor-counter button{height:70px;min-width:70px;font-size:36px}
+.fr-single-editor .fr-editor-counter input{height:70px;font-size:32px}
+.fr-single-editor .fr-editor-label{font-size:22px}
+.fr-single-editor .fr-editor-field p{font-size:15px}
+.fr-single-editor .fr-editor-actions button{height:54px;font-size:16px}

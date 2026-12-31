@@ -144,7 +144,7 @@ function shopQuantity(role,value,name,label){
     '<button type="button" class="fr-mobile-qty" data-edit-item aria-label="'+desc+': '+value+'. Modificar cantidades">'+value+'</button>';
 }
 function shopName(name){
-  return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><button type="button" class="fr-mobile-name" data-edit-item aria-label="Modificar '+esc(name)+'">'+esc(name)+'</button>';
+  return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><span class="fr-mobile-name">'+esc(name)+'</span>';
 }
 function syncShopQuantity(input){
   const summary=input.parentElement.querySelector(".fr-mobile-qty");
@@ -158,32 +158,28 @@ function bindShopEditor(table){
   });
   table.addEventListener("click",event=>{
     const button=event.target.closest("[data-edit-item]");
-    if(button&&table.contains(button)){openShopEditor(button.closest("tr"),button);return;}
-    if(window.matchMedia("(max-width:720px)").matches){
-      const row=event.target.closest("tr[data-pid]");
-      if(row&&table.contains(row)){const trigger=row.querySelector(".fr-mobile-name");if(trigger)openShopEditor(row,trigger);}
-    }
+    if(button&&table.contains(button))openShopEditor(button.closest("tr"),button);
   });
 }
 function openShopEditor(row,trigger){
   if(!row||$("fr-shop-editor"))return;
   const product=state.catalog.find(p=>p.id===row.dataset.pid);
   if(!product)return;
-  const inputs=Array.from(row.querySelectorAll("input[data-role]"));
-  if(inputs.length!==2)return;
-  const isOrder=inputs[0].dataset.role==="c";
-  const labels=isOrder?["Diario","Extra"]:["No servido","Devuelto"];
-  const hints=isOrder?["Se repite a partir de esta entrega","Solo para esta entrega"]:["Unidades que no han llegado","Unidades devueltas"];
-  const saved=inputs.map(i=>num(i.value));
+  const input=trigger.parentElement.querySelector("input[data-role]");
+  if(!input||!row.contains(input))return;
+  const role=input.dataset.role;
+  const config={c:["Diario","Se repite a partir de esta entrega"],e:["Extra","Solo para esta entrega"],n:["No servido","Unidades que no han llegado"],r:["Devuelto","Unidades devueltas"]};
+  if(!Object.hasOwn(config,role))return;
+  const [label,hint]=config[role], saved=num(input.value);
   const dialog=document.createElement("dialog");
   dialog.id="fr-shop-editor";
-  dialog.className="fr-shop-editor";
+  dialog.className="fr-shop-editor fr-single-editor "+(role==="e"||role==="r"?"fr-extra-editor":"fr-daily-editor");
   dialog.setAttribute("aria-labelledby","fr-editor-title");
-  dialog.innerHTML='<header class="fr-editor-head"><div><p class="fr-editor-kicker">Modificar cantidades</p><h2 id="fr-editor-title">'+esc(product.name)+'</h2></div><button type="button" class="fr-editor-close" aria-label="Cerrar sin guardar">×</button></header>'+
-    '<div class="fr-editor-sections">'+labels.map((label,i)=>'<section class="fr-editor-field"><div class="fr-editor-label">'+label+'</div><p>'+hints[i]+'</p><div class="fr-editor-counter"><button type="button" data-edit-step="-1" data-index="'+i+'" aria-label="Restar '+label+'">−</button><input type="number" inputmode="numeric" min="0" max="99999" data-edit-value="'+i+'" aria-label="Cantidad '+label+'" value="'+saved[i]+'"><button type="button" data-edit-step="1" data-index="'+i+'" aria-label="Añadir '+label+'">+</button></div></section>').join("")+'</div>'+
+  dialog.innerHTML='<header class="fr-editor-head"><div><p class="fr-editor-kicker">Modificar '+label+'</p><h2 id="fr-editor-title">'+esc(product.name)+'</h2></div><button type="button" class="fr-editor-close" aria-label="Cerrar sin guardar">×</button></header>'+
+    '<div class="fr-editor-sections"><section class="fr-editor-field"><div class="fr-editor-label">'+label+'</div><p>'+hint+'</p><div class="fr-editor-counter"><button type="button" data-edit-step="-1" aria-label="Restar '+label+'">−</button><input type="number" inputmode="numeric" min="0" max="99999" data-edit-value aria-label="Cantidad '+label+'" value="'+saved+'"><button type="button" data-edit-step="1" aria-label="Añadir '+label+'">+</button></div></section></div>'+
     '<p class="fr-editor-error" role="alert"></p><footer class="fr-editor-actions"><button type="button" class="fr-editor-cancel">Cancelar</button><button type="button" class="fr-editor-apply">Guardar cambios</button></footer>';
   root().appendChild(dialog);
-  const fields=Array.from(dialog.querySelectorAll("[data-edit-value]"));
+  const field=dialog.querySelector("[data-edit-value]");
   const finish=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
   const close=()=>{if(dialog.open)dialog.close();else finish();};
   dialog.addEventListener("close",finish,{once:true});
@@ -192,22 +188,19 @@ function openShopEditor(row,trigger){
   dialog.addEventListener("click",event=>{
     const button=event.target.closest("[data-edit-step]");
     if(!button)return;
-    const field=fields[Number(button.dataset.index)];
     field.value=num(num(field.value)+Number(button.dataset.editStep));
   });
   dialog.querySelector(".fr-editor-apply").addEventListener("click",()=>{
-    if(!row.isConnected){close();return;}
-    const newValues=fields.map(f=>num(f.value));
-    const conflicts=inputs.some((input,i)=>newValues[i]!==saved[i]&&num(input.value)!==saved[i]&&num(input.value)!==newValues[i]);
-    if(conflicts){
+    if(!row.isConnected||!input.isConnected){close();return;}
+    const newValue=num(field.value), current=num(input.value);
+    if(newValue!==saved&&current!==saved&&current!==newValue){
       dialog.querySelector(".fr-editor-error").textContent="La cantidad ha cambiado en otro dispositivo. Cierra y vuelve a abrir para revisar el valor actualizado.";
       return;
     }
-    inputs.forEach((input,i)=>{
-      if(newValues[i]===saved[i]||newValues[i]===num(input.value))return;
-      input.value=newValues[i];
+    if(newValue!==saved&&newValue!==current){
+      input.value=newValue;
       input.dispatchEvent(new Event("input",{bubbles:true}));
-    });
+    }
     close();
   });
   dialog.showModal();
@@ -419,7 +412,7 @@ async function renderStoreReturns(store){
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-row-between"><div class="fr-h2" style="margin-bottom:2px;">Abonos</div><span class="fr-stamp open" id="fr-ret-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
    '<div class="fr-muted">Anota lo que <b>no ha llegado</b> (No servido) o lo que <b>devuelves</b>. Se descuenta de la factura al precio base del producto. Se guarda solo.</div>'+
    '<div class="fr-field" style="margin-top:10px;max-width:240px;"><label>Día de la entrega</label><input type="date" id="fr-ret-date" value="'+retCtx.date+'" max="'+today+'"/></div>'+
-   '<p class="fr-mobile-tap-hint">Toca un artículo o una cantidad para cambiarla.</p><table class="fr-table" id="fr-returns-table-store"></table><div class="fr-muted" id="fr-ret-last" style="margin-top:8px;"></div></div></div>';
+   '<p class="fr-mobile-tap-hint">Toca la cantidad que quieras cambiar.</p><table class="fr-table" id="fr-returns-table-store"></table><div class="fr-muted" id="fr-ret-last" style="margin-top:8px;"></div></div></div>';
   $("fr-ret-date").addEventListener("change",async e=>{ if(dirty()){e.target.value=retCtx.date;return toast("Espera a que se guarden los cambios.");} retCtx.date=e.target.value||today; retCtx.dirty={}; await loadReturnsTable(); });
   await loadReturnsTable();
 }
