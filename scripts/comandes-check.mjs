@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { ACCOUNTS, accountForRoute, managedAccounts, validPassword } from '../supabase/functions/_shared/comandas-accounts.js';
 // Exercise actual business and role routing code without starting an external backend.
 let source=readFileSync(new URL('../comandes/main.js',import.meta.url),'utf8').replace(/^\s*import .*?;\n/gm,'');
-source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,productionDate,productionPhase,STORES,withProfileChange, getProfile, setAccess:a=>access=a,login};`);
+source=source.replace(/if\(client\)client\.auth\.onAuthStateChange[\s\S]*?\ninit\(\);/, `globalThis.test={allowed,hashRoute,defaultRoute,cleanValue,computeBilling,historyDates,historyDay,archivedClosing,sumBilling,dayUnits,dailyProduction,productionDate,productionPhase,isDoubleDelivery,resolveDayLine,STORES,withProfileChange, getProfile, setAccess:a=>access=a,login};`);
 const window={addEventListener(){}};
 const loginElements={'fr-root':{},'fr-auth-status':{},'fr-login':{addEventListener(){}}};
 const sandbox={ACCOUNTS,accountForRoute,managedAccounts,validPassword,window,location:{hash:''},client:null,accessStorage:{canRemember:true},document:{getElementById:id=>loginElements[id],addEventListener(){}},setInterval(){},clearTimeout(){},console};
@@ -145,3 +145,18 @@ assert.equal(t.productionPhase('2027-01-03',new Date('2027-01-03T06:59'),shiftCo
 assert.equal(t.productionPhase('2027-01-01',new Date('2026-12-31T14:00'),shiftConfig,'2027-01-01'),'closed_day');
 assert.equal(t.productionPhase('2027-01-02',new Date('2026-12-31T14:00'),shiftConfig,'2027-01-01'),'future');
 console.log('PASS production date: live, 21:00 cutoff, midnight, 07:00 handoff, holidays and future dates.');
+
+// December double orders: delivery dates only, from 2027, never retroactive.
+for(const [date,expected] of [['2026-12-24',false],['2026-12-31',false],['2027-12-23',false],['2027-12-24',true],['2027-12-25',false],['2027-12-30',false],['2027-12-31',true],['2028-01-01',false],['2028-12-24',true],['2028-12-31',true]])assert.equal(t.isDoubleDelivery(date),expected,date);
+const specialStanding=[{from:'2026-01-01',wd:{p1:20},we:{p1:30}}],specialRecord={p1:{c:22,e:5}};
+for(const date of ['2027-12-24','2027-12-31']){
+ assert.equal(t.dayUnits('Montilivi',date,null,specialStanding,[],catalog).p1,40);
+ assert.equal(t.dayUnits('Montilivi',date,specialRecord,specialStanding,[],catalog).p1,44);
+ assert.equal(t.resolveDayLine(null,{p1:0},'p1',date).e,0);
+ assert.equal(t.dayUnits('Montilivi',date,{p1:{c:0,e:5}},specialStanding,[],catalog).p1,0);
+ assert.equal(t.historyDay('Montilivi',date,specialRecord,null,specialStanding,[],catalog).lines[0].e,22);
+}
+assert.equal(t.dayUnits('Montilivi','2026-12-31',specialRecord,specialStanding,[],catalog).p1,27);
+assert.equal(t.dayUnits('Montilivi','2027-12-30',specialRecord,specialStanding,[],catalog).p1,27);
+assert.equal(t.dayUnits('Font Pólvora','2028-12-24',specialRecord,specialStanding,[],catalog).p1,0);
+console.log('PASS annual double delivery, ordinary orders, historical preservation, closed stores, zero and history.');

@@ -147,3 +147,7 @@ body{margin:0;background:var(--paper)} #fr-root table{max-width:100%} input,butt
 .fr-single-editor .fr-editor-label{font-size:22px}
 .fr-single-editor .fr-editor-field p{font-size:15px}
 .fr-single-editor .fr-editor-actions button{height:54px;font-size:16px}
+
+.fr-double-notice{margin:12px 0;padding:12px;border:1px solid #dfc185;border-radius:10px;background:#fff1ce;color:#654107;font:600 15px/1.4 system-ui}
+.fr-auto-qty,.fr-shop tr[data-pid] td:nth-child(3) .fr-auto-qty{cursor:default;border-style:dashed}
+.fr-shop-quantity[readonly]{background:#fff1ce;color:#654107;cursor:default}

@@ -64,15 +64,20 @@ function withProfileChange(versions, fromDate, type, newProfile){
   vs.sort((a,b)=>a.from<b.from?-1:1);
   return vs;
 }
-function resolveDayLine(rec, profile, pid){
-  if(rec && rec[pid]) return {c:Number(rec[pid].c)||0, e:Number(rec[pid].e)||0};
-  return {c:Number(profile&&profile[pid])||0, e:0};
+// Effective from 2027 so previously delivered/settled orders never change.
+function isDoubleDelivery(ds){
+  return typeof ds==="string"&&ds>="2027-01-01"&&(ds.slice(5)==="12-24"||ds.slice(5)==="12-31");
+}
+function resolveDayLine(rec, profile, pid, ds){
+  const c=rec&&rec[pid]?Number(rec[pid].c)||0:Number(profile&&profile[pid])||0;
+  const e=isDoubleDelivery(ds)?c:rec&&rec[pid]?Number(rec[pid].e)||0:0;
+  return {c,e};
 }
 function dayUnits(store, ds, rec, versions, holidays, catalog){
   const out={};
   if(isClosed(store,ds,holidays)){ catalog.forEach(p=>out[p.id]=0); return out; }
   const profile=getProfile(versions,ds);
-  catalog.forEach(p=>{ const l=resolveDayLine(rec,profile,p.id); out[p.id]=l.c+l.e; });
+  catalog.forEach(p=>{ const l=resolveDayLine(rec,profile,p.id,ds); out[p.id]=l.c+l.e; });
   return out;
 }
 function getAb(rec, pid){
@@ -159,17 +164,17 @@ const $=id=>document.getElementById(id);
 const qsa=sel=>Array.prototype.slice.call(document.querySelectorAll(sel));
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function num(v){return qty(v);}
-function shopQuantity(role,value,name,label){
+function shopQuantity(role,value,name,label,automatic=false){
   const desc=esc(name+" · "+label);
-  return '<input class="fr-num-input fr-shop-quantity" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"/>'+
-    '<button type="button" class="fr-mobile-qty" data-edit-item aria-label="'+desc+': '+value+'. Modificar cantidades">'+value+'</button>';
+  return '<input class="fr-num-input fr-shop-quantity" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"'+(automatic?' readonly aria-readonly="true" title="Extra automático igual a Diario"':'')+'/>'+
+    (automatic?'<span class="fr-mobile-qty fr-auto-qty" aria-label="'+desc+': '+value+'. Automático" title="Extra automático igual a Diario">'+value+'</span>':'<button type="button" class="fr-mobile-qty" data-edit-item aria-label="'+desc+': '+value+'. Modificar cantidades">'+value+'</button>');
 }
 function shopName(name){
   return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><span class="fr-mobile-name">'+esc(name)+'</span>';
 }
 function syncShopQuantity(input){
   const summary=input.parentElement.querySelector(".fr-mobile-qty");
-  if(summary){summary.textContent=num(input.value);summary.setAttribute("aria-label",input.getAttribute("aria-label")+": "+num(input.value)+". Modificar cantidades");}
+  if(summary){summary.textContent=num(input.value);summary.setAttribute("aria-label",input.getAttribute("aria-label")+": "+num(input.value)+(input.readOnly?". Automático":". Modificar cantidades"));}
 }
 function bindShopEditor(table){
   if(table.dataset.editorBound)return;
@@ -187,7 +192,7 @@ function openShopEditor(row,trigger){
   const product=state.catalog.find(p=>p.id===row.dataset.pid);
   if(!product)return;
   const input=trigger.parentElement.querySelector("input[data-role]");
-  if(!input||!row.contains(input))return;
+  if(!input||input.readOnly||!row.contains(input))return;
   const role=input.dataset.role;
   if((role==="c"||role==="e")&&!shopOrderOpen()){void advanceShopOrder();return;}
   const config={c:["Diario","Se repite a partir de esta entrega"],e:["Extra","Solo para esta entrega"],n:["No servido","Unidades que no han llegado"],r:["Devuelto","Unidades devueltas"]};
@@ -350,7 +355,7 @@ function historyDay(store,ds,rec,returned,versions,daysOff,catalog){
   const products=new Map(catalog.map(p=>[p.id,p.name]));
   // Preserve evidence of recorded product IDs even if later removed from catalog.
   for(const id of [...Object.keys(rec||{}),...Object.keys(fixed),...Object.keys(returned||{})])if(validId(id)&&!products.has(id))products.set(id,"Artículo "+id+" (fuera de catálogo)");
-  const lines=Array.from(products,([id,name])=>{const l=closed?{c:0,e:0}:resolveDayLine(rec,fixed,id), ab=getAb(returned,id);return {id,name,...l,total:l.c+l.e,n:ab.n,r:ab.r};});
+  const lines=Array.from(products,([id,name])=>{const l=closed?{c:0,e:0}:resolveDayLine(rec,fixed,id,ds), ab=getAb(returned,id);return {id,name,...l,total:l.c+l.e,n:ab.n,r:ab.r};});
   const total=lines.reduce((sum,l)=>sum+l.total,0);
   return {ds,closed,submitted:!!rec?._t,last:rec?._t||null,total,lines};
 }
@@ -374,8 +379,9 @@ async function renderStoreOrder(store){
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body">'+
    '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
    '<div class="fr-muted fr-order-context" style="margin-top:8px;"><b>Diario:</b> se repite ('+(type==='we'?'fin de semana':'lunes a viernes')+'). Cambia desde esta entrega. <b>Extra:</b> solo para esta entrega.</div>'+
+   (isDoubleDelivery(target)?'<div class="fr-double-notice" role="note"><strong>Comanda doble especial</strong> · Extra copia automáticamente Diario por la festividad de mañana.</div>':'')+
    '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;"><span class="fr-desktop-name">Comanda fija</span><span class="fr-mobile-heading">Diario</span></th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('c',r.c,p.name,'Diario')+'</td><td style="text-align:center;">'+shopQuantity('e',r.e,p.name,'Extra')+'</td></tr>';}).join("")+
+   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id,target);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('c',r.c,p.name,'Diario')+'</td><td style="text-align:center;">'+shopQuantity('e',r.e,p.name,'Extra',isDoubleDelivery(target))+'</td></tr>';}).join("")+
    '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units" aria-live="polite">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
    historyPanel();
   bindShopEditor($("fr-order-table"));
@@ -386,8 +392,13 @@ async function renderStoreOrder(store){
         inp.value=inp.dataset.lastAccepted??"0";syncShopQuantity(inp);
         toast("El plazo de esta entrega ha terminado.");void advanceShopOrder();return;
       }
+      const row=inp.closest("tr"), pid=row.dataset.pid, role=inp.dataset.role;
+      if(isDoubleDelivery(ordCtx.target)){
+        const daily=row.querySelector('[data-role="c"]'), extra=row.querySelector('[data-role="e"]');
+        extra.value=num(daily.value);extra.dataset.lastAccepted=extra.value;syncShopQuantity(extra);
+        if(role==="e")return;
+      }
       inp.dataset.lastAccepted=inp.value;
-      const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
       ordCtx.dirty[pid]=ordCtx.dirty[pid]||{}; ordCtx.dirty[pid][role]=true;
       recalcOrderTotals(); setStatus("fr-save-status","Guardando…","closed");
       clearTimeout(ordTimer); ordTimer=setTimeout(autoSaveOrder,700);
@@ -412,8 +423,8 @@ async function autoSaveOrder(){
     const profile=getProfile(versions,ctx.target), existing=month[day]||null;
     const rec={}, newProfile=Object.assign({},profile); let changed=false;
     state.catalog.forEach(p=>{
-      const base=resolveDayLine(existing,profile,p.id), dv=d[p.id]||{}, cur=vals[p.id]||base;
-      const c=dv.c?cur.c:base.c, e=dv.e?cur.e:base.e; rec[p.id]={c:c,e:e};
+      const base=resolveDayLine(existing,profile,p.id,ctx.target), dv=d[p.id]||{}, cur=vals[p.id]||base;
+      const c=dv.c?cur.c:base.c, e=isDoubleDelivery(ctx.target)?c:dv.e?cur.e:base.e; rec[p.id]={c:c,e:e};
       if(dv.c && (Number(profile[p.id])||0)!==c){ newProfile[p.id]=c; changed=true; }
     });
     rec._t=Date.now(); month[day]=rec;
@@ -540,6 +551,7 @@ async function renderObrador(selDate=obradorDate){
   root().innerHTML='<div class="fr-shell fr-production" id="fr-obrador-live">'+topbar("Obrador · Producción")+'<section class="fr-ticket"><div class="fr-ticket-body">'+
    '<div class="fr-row-between"><div><h1 class="fr-h2">Comanda del día</h1><div class="fr-muted">Fecha de entrega: '+dateHuman(date)+'</div></div><span class="fr-stamp '+(phase==='live'?'open':'closed')+'">'+phaseText+'</span></div>'+
    '<div class="fr-date-controls"><label for="fr-production-date">Fecha de entrega</label><input id="fr-production-date" type="date" value="'+date+'" class="fr-num-input" onchange="FR.enterObrador(this.value)"><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+today+'\')">Hoy</button><button class="fr-btn fr-btn-secondary" onclick="FR.followObrador()">Reparto automático (hasta 07:00)</button><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+info.target+'\')">En edición por tiendas</button></div>'+
+   (isDoubleDelivery(date)?'<div class="fr-double-notice" role="note"><strong>Comanda doble especial</strong> · El total incluye Diario + Extra automático.</div>':'')+
    '<p class="fr-muted">'+phaseHint+'</p><div class="fr-row-between"><div class="fr-muted" id="fr-production-updated" role="status">Actualizado: '+stampTime(Date.now())+' · cada 5 segundos</div><strong>'+grand+' unidades</strong></div><hr class="fr-divider">'+
    '<div class="fr-scroll"><table class="fr-table fr-consolidated"><thead><tr><th>Artículo</th>'+shops.map(s=>'<th class="fr-mono">'+esc(s.store)+'</th>').join('')+'<th class="fr-mono">Total</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="fr-muted">Sin artículos para esta fecha.</td></tr>')+'</tbody><tfoot><tr><td>Total unidades</td>'+shops.map(s=>'<td class="fr-mono">'+s.total+'</td>').join('')+'<td class="fr-mono">'+grand+'</td></tr></tfoot></table></div></div></section>'+
    '<h2 class="fr-h2">Desglose por tienda</h2><div class="fr-store-summaries">'+cards+'</div></div>';
@@ -889,7 +901,7 @@ setInterval(async()=>{ /* sincroniza lo que cambian las otras personas de la mis
   if(saving||!allowed(state.role)||state.role.type!=="store"||storeTab!=="order"||!ordCtx||Object.keys(ordCtx.dirty).length||document.activeElement&&document.activeElement.tagName==="INPUT") return;
   try{ const ctx=ordCtx, month=await loadOrderMonth(ctx.store,monthKeyOf(ctx.target)), versions=await loadStanding(ctx.store), rec=month[dayOf(ctx.target)]||null, prof=getProfile(versions,ctx.target);
     if(ordCtx!==ctx||Object.keys(ctx.dirty).length||!shopOrderOpen()) return;
-    qsa("#fr-order-table tbody tr").forEach(tr=>{ const l=resolveDayLine(rec,prof,tr.dataset.pid); tr.querySelector('[data-role="c"]').value=l.c; tr.querySelector('[data-role="e"]').value=l.e; });
+    qsa("#fr-order-table tbody tr").forEach(tr=>{ const l=resolveDayLine(rec,prof,tr.dataset.pid,ctx.target); tr.querySelector('[data-role="c"]').value=l.c; tr.querySelector('[data-role="e"]').value=l.e; });
     qsa("#fr-order-table input[data-role]").forEach(i=>{i.dataset.lastAccepted=i.value;syncShopQuantity(i);}); recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
   }catch(e){}
 },30000);
