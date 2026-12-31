@@ -138,25 +138,78 @@ const $=id=>document.getElementById(id);
 const qsa=sel=>Array.prototype.slice.call(document.querySelectorAll(sel));
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function num(v){return qty(v);}
-function shopStepper(role,value,name,label){
+function shopQuantity(role,value,name,label){
   const desc=esc(name+" · "+label);
-  return '<div class="fr-stepper"><span class="fr-step-label" aria-hidden="true">'+label+'</span>'+
-    '<button type="button" class="fr-step-btn fr-step-minus" data-step="-1" aria-label="Restar '+desc+'">−</button>'+
-    '<input class="fr-num-input" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"/>'+
-    '<button type="button" class="fr-step-btn fr-step-plus" data-step="1" aria-label="Añadir '+desc+'">+</button></div>';
+  return '<input class="fr-num-input fr-shop-quantity" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"/>'+
+    '<span class="fr-mobile-qty" aria-label="'+desc+'">'+value+'</span>';
 }
-function bindShopSteppers(table){
-  if(table.dataset.steppersBound)return;
-  table.dataset.steppersBound="true";
-  table.addEventListener("click",event=>{
-    const button=event.target.closest("button[data-step]");
-    if(!button||!table.contains(button))return;
-    const input=button.parentElement.querySelector("input[data-role]");
-    const next=num(num(input.value)+Number(button.dataset.step));
-    if(next===num(input.value))return;
-    input.value=next;
-    input.dispatchEvent(new Event("input",{bubbles:true}));
+function shopName(name){
+  return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><button type="button" class="fr-mobile-name" data-edit-item aria-label="Modificar '+esc(name)+'">'+esc(name)+'</button>';
+}
+function shopEditCell(name){
+  return '<td class="fr-mobile-edit"><button type="button" class="fr-edit-item" data-edit-item aria-label="Modificar cantidades de '+esc(name)+'">Editar</button></td>';
+}
+function syncShopQuantity(input){
+  const summary=input.parentElement.querySelector(".fr-mobile-qty");
+  if(summary) summary.textContent=num(input.value);
+}
+function bindShopEditor(table){
+  if(table.dataset.editorBound)return;
+  table.dataset.editorBound="true";
+  table.addEventListener("input",event=>{
+    if(event.target.matches("input[data-role]"))syncShopQuantity(event.target);
   });
+  table.addEventListener("click",event=>{
+    const button=event.target.closest("[data-edit-item]");
+    if(button&&table.contains(button))openShopEditor(button.closest("tr"),button);
+  });
+}
+function openShopEditor(row,trigger){
+  if(!row||$("fr-shop-editor"))return;
+  const product=state.catalog.find(p=>p.id===row.dataset.pid);
+  if(!product)return;
+  const inputs=Array.from(row.querySelectorAll("input[data-role]"));
+  if(inputs.length!==2)return;
+  const isOrder=inputs[0].dataset.role==="c";
+  const labels=isOrder?["Diario","Extra"]:["No servido","Devuelto"];
+  const hints=isOrder?["Se repite a partir de esta entrega","Solo para esta entrega"]:["Unidades que no han llegado","Unidades devueltas"];
+  const saved=inputs.map(i=>num(i.value));
+  const dialog=document.createElement("dialog");
+  dialog.id="fr-shop-editor";
+  dialog.className="fr-shop-editor";
+  dialog.setAttribute("aria-labelledby","fr-editor-title");
+  dialog.innerHTML='<header class="fr-editor-head"><div><p class="fr-editor-kicker">Modificar cantidades</p><h2 id="fr-editor-title">'+esc(product.name)+'</h2></div><button type="button" class="fr-editor-close" aria-label="Cerrar sin guardar">×</button></header>'+
+    '<div class="fr-editor-sections">'+labels.map((label,i)=>'<section class="fr-editor-field"><div class="fr-editor-label">'+label+'</div><p>'+hints[i]+'</p><div class="fr-editor-counter"><button type="button" data-edit-step="-1" data-index="'+i+'" aria-label="Restar '+label+'">−</button><input type="number" inputmode="numeric" min="0" max="99999" data-edit-value="'+i+'" aria-label="Cantidad '+label+'" value="'+saved[i]+'"><button type="button" data-edit-step="1" data-index="'+i+'" aria-label="Añadir '+label+'">+</button></div></section>').join("")+'</div>'+
+    '<p class="fr-editor-error" role="alert"></p><footer class="fr-editor-actions"><button type="button" class="fr-editor-cancel">Cancelar</button><button type="button" class="fr-editor-apply">Guardar cambios</button></footer>';
+  root().appendChild(dialog);
+  const fields=Array.from(dialog.querySelectorAll("[data-edit-value]"));
+  const finish=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+  const close=()=>{if(dialog.open)dialog.close();else finish();};
+  dialog.addEventListener("close",finish,{once:true});
+  dialog.querySelector(".fr-editor-close").addEventListener("click",close);
+  dialog.querySelector(".fr-editor-cancel").addEventListener("click",close);
+  dialog.addEventListener("click",event=>{
+    const button=event.target.closest("[data-edit-step]");
+    if(!button)return;
+    const field=fields[Number(button.dataset.index)];
+    field.value=num(num(field.value)+Number(button.dataset.editStep));
+  });
+  dialog.querySelector(".fr-editor-apply").addEventListener("click",()=>{
+    if(!row.isConnected){close();return;}
+    const newValues=fields.map(f=>num(f.value));
+    const conflicts=inputs.some((input,i)=>newValues[i]!==saved[i]&&num(input.value)!==saved[i]&&num(input.value)!==newValues[i]);
+    if(conflicts){
+      dialog.querySelector(".fr-editor-error").textContent="La cantidad ha cambiado en otro dispositivo. Cierra y vuelve a abrir para revisar el valor actualizado.";
+      return;
+    }
+    inputs.forEach((input,i)=>{
+      if(newValues[i]===saved[i]||newValues[i]===num(input.value))return;
+      input.value=newValues[i];
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+    close();
+  });
+  dialog.showModal();
 }
 function money(n){return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
 function dateHuman(ds){return new Date(ds+"T00:00:00").toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});}
@@ -290,12 +343,12 @@ async function renderStoreOrder(store){
   ordCtx={store,target,dirty:{}};
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body">'+
    '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
-   '<div class="fr-muted" style="margin-top:8px;"><b>Fija:</b> se repite. Ahora editas la de <b>'+(type==='we'?'fin de semana':'lunes a viernes')+'</b>; si la cambias, vale desde '+dateHuman(target)+' en adelante. El <b>Extra</b> es solo para este día y mañana vuelve a 0.</div><hr class="fr-divider"/>'+
-   '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Comanda fija</th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td><div class="fr-pname">'+esc(p.name)+'</div></td><td style="text-align:center;">'+shopStepper('c',r.c,p.name,'Fija')+'</td><td style="text-align:center;">'+shopStepper('e',r.e,p.name,'Extra')+'</td></tr>';}).join("")+
+   '<div class="fr-muted fr-order-context" style="margin-top:8px;"><b>Diario:</b> se repite ('+(type==='we'?'fin de semana':'lunes a viernes')+'). Cambia desde esta entrega. <b>Extra:</b> solo para esta entrega.</div>'+
+   '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;"><span class="fr-desktop-name">Comanda fija</span><span class="fr-mobile-heading">Diario</span></th><th style="text-align:center;">Extra</th><th class="fr-mobile-edit"><span class="fr-sr-only">Modificar</span></th></tr></thead><tbody>'+
+   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('c',r.c,p.name,'Diario')+'</td><td style="text-align:center;">'+shopQuantity('e',r.e,p.name,'Extra')+'</td>'+shopEditCell(p.name)+'</tr>';}).join("")+
    '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units" aria-live="polite">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
    historyPanel();
-  bindShopSteppers($("fr-order-table"));
+  bindShopEditor($("fr-order-table"));
   qsa("#fr-order-table input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -373,10 +426,10 @@ async function loadReturnsTable(){
   const t=$("fr-returns-table-store"); if(!t||!retCtx) return;
   if(isClosed(retCtx.store,retCtx.date,holidays())){ t.innerHTML='<tbody><tr><td><div class="fr-closedbox">Tienda cerrada ese día.</div></td></tr></tbody>'; return; }
   const month=await loadReturnsMonth(retCtx.store,monthKeyOf(retCtx.date)), rec=month[dayOf(retCtx.date)]||null;
-  t.innerHTML='<thead><tr><th>Artículo</th><th style="text-align:center;">No servido</th><th style="text-align:center;">Devuelto</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td style="text-align:center;">'+shopStepper('n',a.n,p.name,'No servido')+'</td><td style="text-align:center;">'+shopStepper('r',a.r,p.name,'Devuelto')+'</td></tr>';}).join("")+'</tbody>';
+  t.innerHTML='<thead><tr><th>Artículo</th><th style="text-align:center;">No servido</th><th style="text-align:center;">Devuelto</th><th class="fr-mobile-edit"><span class="fr-sr-only">Modificar</span></th></tr></thead><tbody>'+
+   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('n',a.n,p.name,'No servido')+'</td><td style="text-align:center;">'+shopQuantity('r',a.r,p.name,'Devuelto')+'</td>'+shopEditCell(p.name)+'</tr>';}).join("")+'</tbody>';
   const l=$("fr-ret-last"); if(l) l.textContent=(rec&&rec._t)?"Última modificación: "+stampTime(rec._t):"";
-  bindShopSteppers(t);
+  bindShopEditor(t);
   qsa("#fr-returns-table-store input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -772,7 +825,7 @@ setInterval(async()=>{ /* sincroniza lo que cambian las otras personas de la mis
   try{ const month=await loadOrderMonth(ordCtx.store,monthKeyOf(ordCtx.target)), versions=await loadStanding(ordCtx.store), rec=month[dayOf(ordCtx.target)]||null, prof=getProfile(versions,ordCtx.target);
     if(Object.keys(ordCtx.dirty).length) return;
     qsa("#fr-order-table tbody tr").forEach(tr=>{ const l=resolveDayLine(rec,prof,tr.dataset.pid); tr.querySelector('[data-role="c"]').value=l.c; tr.querySelector('[data-role="e"]').value=l.e; });
-    recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
+    qsa("#fr-order-table input[data-role]").forEach(syncShopQuantity); recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
   }catch(e){}
 },30000);
 
