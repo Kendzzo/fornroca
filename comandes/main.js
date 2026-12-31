@@ -26,6 +26,22 @@ function isClosed(store, ds, holidays){
   }
   return false;
 }
+// Production follows the delivery being prepared, not the next order-editing window.
+function productionDate(now,daysOff){
+  let day=addDays(now,now.getHours()<7?0:1);
+  while(STORES.every(store=>isClosed(store,fmtDate(day),daysOff)))day=addDays(day,1);
+  return fmtDate(day);
+}
+function deliveryCutoff(date,config){
+  const cutoff=addDays(new Date(date+"T00:00:00"),-1);
+  cutoff.setHours(config.cutoffHour,config.cutoffMinute,0,0);
+  return cutoff;
+}
+function productionPhase(date,now,config,target){
+  if(STORES.every(store=>isClosed(store,date,config.holidays)))return "closed_day";
+  if(now>=deliveryCutoff(date,config))return "final";
+  return date===target?"live":"future";
+}
 function normalizeStanding(raw){
   if(!raw) return [{from:"2000-01-01",wd:{},we:{}}];
   if(Array.isArray(raw)) return raw;
@@ -116,6 +132,11 @@ function cleanValue(k,v){
   return v;
 }
 const backend={
+ async productionSnapshot(keys){
+   const {data,error}=await client.from('comandas_kv').select('key,value').in('key',keys);
+   if(error)throw error;
+   return new Map((data||[]).map(row=>[row.key,cleanValue(row.key,row.value)]));
+ },
  async get(k){const {data,error}=await client.from('comandas_kv').select('value,updated_at').eq('key',k).maybeSingle();if(error)throw error;seen.set(k,data?.updated_at??null);return data?cleanValue(k,data.value):null;},
  async set(k,v){
    if(!seen.has(k))await this.get(k);
@@ -168,6 +189,7 @@ function openShopEditor(row,trigger){
   const input=trigger.parentElement.querySelector("input[data-role]");
   if(!input||!row.contains(input))return;
   const role=input.dataset.role;
+  if((role==="c"||role==="e")&&!shopOrderOpen()){void advanceShopOrder();return;}
   const config={c:["Diario","Se repite a partir de esta entrega"],e:["Extra","Solo para esta entrega"],n:["No servido","Unidades que no han llegado"],r:["Devuelto","Unidades devueltas"]};
   if(!Object.hasOwn(config,role))return;
   const [label,hint]=config[role], saved=num(input.value);
@@ -192,6 +214,9 @@ function openShopEditor(row,trigger){
   });
   dialog.querySelector(".fr-editor-apply").addEventListener("click",()=>{
     if(!row.isConnected||!input.isConnected){close();return;}
+    if((role==="c"||role==="e")&&!shopOrderOpen()){
+      close();toast("El plazo de esta entrega ha terminado.");void advanceShopOrder();return;
+    }
     const newValue=num(field.value), current=num(input.value);
     if(newValue!==saved&&current!==saved&&current!==newValue){
       dialog.querySelector(".fr-editor-error").textContent="La cantidad ha cambiado en otro dispositivo. Cierra y vuelve a abrir para revisar el valor actualizado.";
@@ -213,8 +238,9 @@ function toast(msg){const t=document.createElement("div");t.className="fr-toast"
 function setStatus(id,msg,cls){const el=$(id);if(!el)return;el.textContent=msg;el.className="fr-stamp "+(cls||"open");}
 function wave(){return '<svg class="fr-wave" viewBox="0 0 600 16" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,8 C100,16 200,0 300,8 C400,16 500,0 600,8" stroke="#dda73b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';}
 function root(){return $("fr-root");}
+function madridNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Madrid"}));}
 function getTargetOrderDate(){
-  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Madrid"})); const cutoff=new Date(now);
+  const now=madridNow(); const cutoff=new Date(now);
   cutoff.setHours(state.config.cutoffHour,state.config.cutoffMinute,0,0);
   const before=now<cutoff;
   return {target:fmtDate(before?addDays(now,1):addDays(now,2)), closesAt:cutoff, cutoffToday:before};
@@ -250,7 +276,7 @@ async function copyLink(hash){
 function allowed(r){return !!access&&!!r&&(access.role==='admin'||(access.role==='obrador'&&r.type==='obrador')||(access.role==='store'&&r.type==='store'&&r.name===access.store));}
 function defaultRoute(){return access.role==='store'?{type:'store',name:access.store}:{type:access.role};}
 function login(message=''){
-  state.role=null; access=null;state.catalog=null;state.config=null;ordCtx=null;retCtx=null;window._arch=null;window._closing=null;seen.clear();
+  state.role=null; obradorDate=null;obradorRenderId++; access=null;state.catalog=null;state.config=null;ordCtx=null;retCtx=null;window._arch=null;window._closing=null;seen.clear();
   const selected=accountForRoute(hashRoute());
   root().innerHTML='<div class="fr-shell">'+topbar('Acceso interno')+'<div class="fr-ticket"><div class="fr-ticket-body"><h1 class="fr-h2">Comandas · acceso privado</h1><p class="fr-muted">Solo para personal autorizado de Forn Roca.</p><form id="fr-login"><div class="fr-field"><label for="fr-account">Acceso</label><select id="fr-account" required><option value="">Selecciona tu tienda o función</option>'+ACCOUNTS.map(a=>'<option value="'+a.id+'"'+(selected?.id===a.id?' selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select></div><div class="fr-field"><label for="fr-password">Contraseña</label><input id="fr-password" type="password" autocomplete="current-password" required></div><label class="fr-remember" for="fr-remember"><input id="fr-remember" type="checkbox" aria-describedby="fr-remember-help"'+(accessStorage.canRemember?'':' disabled')+'><span>Recordar mi acceso en este dispositivo</span></label><p class="fr-muted fr-remember-help" id="fr-remember-help">'+(accessStorage.canRemember?'Márcalo solo en un dispositivo de confianza. Pulsa Salir para cerrar la sesión.':'Este navegador no permite recordar el acceso de forma permanente.')+'</p><button class="fr-btn fr-btn-primary fr-btn-block">Entrar</button></form><p id="fr-auth-status" role="alert"></p></div></div></div>';
   $('fr-auth-status').textContent=message;
@@ -300,6 +326,14 @@ function topbar(sub){
 /* ---------- inicio ---------- */
 /* ---------- tienda ---------- */
 let ordCtx=null, retCtx=null, ordTimer=null, retTimer=null, saving=false;
+let advancingShop=false, displayedOrderTarget=null;
+function shopOrderOpen(){return !!ordCtx&&ordCtx.target===getTargetOrderDate().target;}
+async function advanceShopOrder(){
+  if(advancingShop||dirty()||!allowed(state.role)||state.role.type!=="store"||storeTab!=="order"||!displayedOrderTarget||displayedOrderTarget===getTargetOrderDate().target)return;
+  advancingShop=true;
+  const dialog=$("fr-shop-editor");if(dialog?.open)dialog.close();
+  try{await renderStoreOrder(state.role.name);}catch(e){renderError(e);}finally{advancingShop=false;}
+}
 function dirty(){return saving||!!(ordCtx&&Object.keys(ordCtx.dirty).length)||!!(retCtx&&Object.keys(retCtx.dirty).length);}
 window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue="";}});
 
@@ -323,6 +357,7 @@ function historyDay(store,ds,rec,returned,versions,daysOff,catalog){
 const historyPanel=()=>'<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-h2">Historial · últimos 7 días</div><div id="fr-history" class="fr-muted">Cargando…</div></div></div>';
 async function renderStoreOrder(store){
   const info=getTargetOrderDate(), target=info.target;
+  displayedOrderTarget=target;
   const panel=$("fr-store-panel"); if(!panel) return;
   const closesStr=info.closesAt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   ordCtx=null;
@@ -333,6 +368,7 @@ async function renderStoreOrder(store){
   }
   const mkey=monthKeyOf(target);
   const month=await loadOrderMonth(store,mkey), versions=await loadStanding(store);
+  if($("fr-store-panel")!==panel||state.role?.type!=="store"||state.role.name!==store||storeTab!=="order")return;
   const rec=month[dayOf(target)]||null, profile=getProfile(versions,target), type=dayType(target);
   ordCtx={store,target,dirty:{}};
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body">'+
@@ -344,7 +380,13 @@ async function renderStoreOrder(store){
    historyPanel();
   bindShopEditor($("fr-order-table"));
   qsa("#fr-order-table input").forEach(inp=>{
+    inp.dataset.lastAccepted=inp.value;
     inp.addEventListener("input",()=>{
+      if(!shopOrderOpen()){
+        inp.value=inp.dataset.lastAccepted??"0";syncShopQuantity(inp);
+        toast("El plazo de esta entrega ha terminado.");void advanceShopOrder();return;
+      }
+      inp.dataset.lastAccepted=inp.value;
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
       ordCtx.dirty[pid]=ordCtx.dirty[pid]||{}; ordCtx.dirty[pid][role]=true;
       recalcOrderTotals(); setStatus("fr-save-status","Guardando…","closed");
@@ -458,28 +500,50 @@ function dailyProduction(date,orders,versions,daysOff,catalog){
   });
   return {shops,grand:shops.reduce((n,shop)=>n+shop.total,0),products:catalog.map(p=>({id:p.id,name:p.name,total:shops.reduce((n,shop)=>n+(shop.units[p.id]||0),0)}))};
 }
-let obradorRenderId=0;
-async function renderObrador(selDate){
+let obradorRenderId=0, obradorDate=null, obradorPollBusy=false;
+async function renderObrador(selDate=obradorDate){
   const requestId=++obradorRenderId;
-  const info=getTargetOrderDate(), date=selDate||info.target, mkey=monthKeyOf(date), day=dayOf(date);
-  const today=fmtDate(new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Madrid"})));
-  const orders={},versions={};
-  await Promise.all(STORES.map(async s=>{const [month,standing]=await Promise.all([loadOrderMonth(s,mkey),loadStanding(s)]);orders[s]=month[day]||null;versions[s]=standing;}));
+  const now=madridNow(), today=fmtDate(now);
+  let date=selDate||productionDate(now,holidays());
+  const keysFor=ds=>["catalog","config",...STORES.flatMap(store=>[K.order(store,monthKeyOf(ds)),K.standing(store)])];
+  let values=await backend.productionSnapshot(keysFor(date));
+  if(!values.get("config")||!values.get("catalog"))throw new Error("No se pudo leer la configuración de producción");
+  const config=values.get("config"), catalog=values.get("catalog");
+  if(!selDate){
+    const refreshed=productionDate(now,config.holidays);
+    if(refreshed!==date){if(monthKeyOf(refreshed)!==monthKeyOf(date))values=await backend.productionSnapshot(keysFor(refreshed));date=refreshed;}
+  }
   if(requestId!==obradorRenderId||state.role?.type!=='obrador'||!allowed(state.role))return;
-  const {shops,grand,products}=dailyProduction(date,orders,versions,holidays(),state.catalog);
+  state.config=config;state.catalog=catalog;
+  const info=getTargetOrderDate(), day=dayOf(date), mkey=monthKeyOf(date), orders={},versions={};
+  for(const store of STORES){orders[store]=values.get(K.order(store,mkey))?.[day]||null;versions[store]=normalizeStanding(values.get(K.standing(store)));}
+  const {shops,grand,products}=dailyProduction(date,orders,versions,config.holidays,catalog);
   const rows=products.map(p=>'<tr><td class="fr-pname">'+esc(p.name)+'</td>'+shops.map(s=>'<td class="fr-mono">'+(s.units[p.id]||0)+'</td>').join('')+'<td class="fr-mono fr-bold">'+p.total+'</td></tr>').join('');
   const cards=shops.map(s=>{
     const status=s.closed?'Cerrada':s.submitted?'Comanda guardada':s.total?'Solo comanda fija':'Sin comanda';
     const detail=s.lines.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="fr-mono">'+p.units+'</td></tr>').join('');
     return '<section class="fr-ticket fr-store-summary"><div class="fr-ticket-body"><div class="fr-row-between"><h2 class="fr-h2">'+esc(s.store)+'</h2><span class="fr-stamp '+(s.closed||!s.submitted?'closed':'open')+'">'+status+'</span></div><div class="fr-muted">'+(s.last&&!s.closed?'Actualizada: '+stampTime(s.last):s.closed?'No hay producción para esta tienda':'Sin envío manual registrado')+'</div><table class="fr-table"><thead><tr><th>Artículo</th><th>Unidades</th></tr></thead><tbody>'+(detail||'<tr><td colspan="2" class="fr-muted">Sin artículos</td></tr>')+'</tbody><tfoot><tr><td>Total tienda</td><td class="fr-mono">'+s.total+'</td></tr></tfoot></table></div></section>';
   }).join('');
-  const provisional=(date===info.target&&info.cutoffToday);
-  root().innerHTML='<div class="fr-shell fr-production">'+topbar("Obrador · Producción")+'<section class="fr-ticket"><div class="fr-ticket-body">'+
-   '<div class="fr-row-between"><div><h1 class="fr-h2">Comanda del día</h1><div class="fr-muted">Fecha de entrega: '+dateHuman(date)+'</div></div><span class="fr-stamp '+(provisional?'closed':'open')+'">'+(provisional?'En plazo':'Consulta')+'</span></div>'+
-   '<div class="fr-date-controls"><label for="fr-production-date">Fecha de entrega</label><input id="fr-production-date" type="date" value="'+date+'" class="fr-num-input" onchange="FR.enterObrador(this.value)"><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+today+'\')">Hoy</button><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+info.target+'\')">Próxima entrega</button></div>'+
-   '<div class="fr-row-between"><div class="fr-muted">Actualización automática cada 20 segundos · '+stampTime(Date.now())+'</div><strong>'+grand+' unidades</strong></div><hr class="fr-divider">'+
+  const phase=productionPhase(date,now,config,info.target);
+  const cutoff=deliveryCutoff(date,config).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  const phaseText={live:"En directo · hasta las "+cutoff,final:"Comanda cerrada · "+cutoff,closed_day:"Sin producción · festivo",future:"Próxima entrega · pendiente de apertura"}[phase];
+  const phaseHint={live:"Las cantidades se actualizan con los cambios de las tiendas.",final:"Reparto de esta entrega. La vista automática lo mantiene hasta las 07:00.",closed_day:"Todas las tiendas están cerradas ese día.",future:"Se muestran las comandas fijas y los pedidos guardados disponibles."}[phase];
+  const fingerprint=JSON.stringify([date,selDate,phase,phaseText,info.target,today,shops,catalog]);
+  const current=$("fr-obrador-live");
+  if(current&&current.dataset.fingerprint===fingerprint){
+    const last=$("fr-production-updated");if(last)last.textContent="Actualizado: "+stampTime(Date.now())+" · cada 5 segundos";
+    return;
+  }
+  // Do not disrupt a date picker the worker is editing.
+  if(current&&document.activeElement?.id==="fr-production-date"&&current.dataset.date===date&&current.dataset.fingerprint!==fingerprint&&$("fr-production-date").value!==date)return;
+
+  root().innerHTML='<div class="fr-shell fr-production" id="fr-obrador-live">'+topbar("Obrador · Producción")+'<section class="fr-ticket"><div class="fr-ticket-body">'+
+   '<div class="fr-row-between"><div><h1 class="fr-h2">Comanda del día</h1><div class="fr-muted">Fecha de entrega: '+dateHuman(date)+'</div></div><span class="fr-stamp '+(phase==='live'?'open':'closed')+'">'+phaseText+'</span></div>'+
+   '<div class="fr-date-controls"><label for="fr-production-date">Fecha de entrega</label><input id="fr-production-date" type="date" value="'+date+'" class="fr-num-input" onchange="FR.enterObrador(this.value)"><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+today+'\')">Hoy</button><button class="fr-btn fr-btn-secondary" onclick="FR.followObrador()">Reparto automático (hasta 07:00)</button><button class="fr-btn fr-btn-secondary" onclick="FR.enterObrador(\''+info.target+'\')">En edición por tiendas</button></div>'+
+   '<p class="fr-muted">'+phaseHint+'</p><div class="fr-row-between"><div class="fr-muted" id="fr-production-updated" role="status">Actualizado: '+stampTime(Date.now())+' · cada 5 segundos</div><strong>'+grand+' unidades</strong></div><hr class="fr-divider">'+
    '<div class="fr-scroll"><table class="fr-table fr-consolidated"><thead><tr><th>Artículo</th>'+shops.map(s=>'<th class="fr-mono">'+esc(s.store)+'</th>').join('')+'<th class="fr-mono">Total</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="fr-muted">Sin artículos para esta fecha.</td></tr>')+'</tbody><tfoot><tr><td>Total unidades</td>'+shops.map(s=>'<td class="fr-mono">'+s.total+'</td>').join('')+'<td class="fr-mono">'+grand+'</td></tr></tfoot></table></div></div></section>'+
    '<h2 class="fr-h2">Desglose por tienda</h2><div class="fr-store-summaries">'+cards+'</div></div>';
+  const panel=$("fr-obrador-live");panel.dataset.fingerprint=fingerprint;panel.dataset.date=date;
 }
 
 /* ---------- administración ---------- */
@@ -813,19 +877,27 @@ window.addEventListener("hashchange",()=>{
   const r=hashRoute();
   if(!access||!state.config){const selector=$("fr-account");if(selector)selector.value=accountForRoute(r)?.id||"";return;} if(dirty())return toast("Hay cambios pendientes. No se ha cambiado de pantalla.");ordCtx=null;retCtx=null; if(allowed(r)){state.role=r;render();} else {state.role=defaultRoute();render();if(r)toast("Acceso no autorizado");}
 });
-setInterval(()=>{ if(allowed(state.role)&&state.role.type==="obrador"){ const sel=document.querySelector('#fr-root input[type="date"]'); renderObrador(sel?sel.value:undefined).catch(()=>{}); } },20000);
+async function refreshObrador(){
+  if(obradorPollBusy||!allowed(state.role)||state.role.type!=="obrador")return;
+  obradorPollBusy=true;
+  try{await renderObrador();}catch(e){const last=$("fr-production-updated");if(last)last.textContent="Sin conexión · se mantienen las últimas cantidades verificadas";console.error(e);}
+  finally{obradorPollBusy=false;}
+}
+setInterval(()=>{void refreshObrador();void advanceShopOrder();},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){void refreshObrador();void advanceShopOrder();}});
 setInterval(async()=>{ /* sincroniza lo que cambian las otras personas de la misma tienda */
   if(saving||!allowed(state.role)||state.role.type!=="store"||storeTab!=="order"||!ordCtx||Object.keys(ordCtx.dirty).length||document.activeElement&&document.activeElement.tagName==="INPUT") return;
-  try{ const month=await loadOrderMonth(ordCtx.store,monthKeyOf(ordCtx.target)), versions=await loadStanding(ordCtx.store), rec=month[dayOf(ordCtx.target)]||null, prof=getProfile(versions,ordCtx.target);
-    if(Object.keys(ordCtx.dirty).length) return;
+  try{ const ctx=ordCtx, month=await loadOrderMonth(ctx.store,monthKeyOf(ctx.target)), versions=await loadStanding(ctx.store), rec=month[dayOf(ctx.target)]||null, prof=getProfile(versions,ctx.target);
+    if(ordCtx!==ctx||Object.keys(ctx.dirty).length||!shopOrderOpen()) return;
     qsa("#fr-order-table tbody tr").forEach(tr=>{ const l=resolveDayLine(rec,prof,tr.dataset.pid); tr.querySelector('[data-role="c"]').value=l.c; tr.querySelector('[data-role="e"]').value=l.e; });
-    qsa("#fr-order-table input[data-role]").forEach(syncShopQuantity); recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
+    qsa("#fr-order-table input[data-role]").forEach(i=>{i.dataset.lastAccepted=i.value;syncShopQuantity(i);}); recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
   }catch(e){}
 },30000);
 
 window.FR={
   enterStore:n=>{storeTab="order";setRoute({type:"store",name:n});},
-  enterObrador:d=>{ if(!allowed({type:"obrador"}))return; if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){state.role={type:"obrador"};renderObrador(d);} else setRoute({type:"obrador"}); },
+  enterObrador:d=>{ if(!allowed({type:"obrador"}))return; if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){obradorDate=d;state.role={type:"obrador"};renderObrador().catch(renderError);} else {obradorDate=null;setRoute({type:"obrador"});} },
+  followObrador:()=>{if(!allowed({type:"obrador"}))return;obradorDate=null;renderObrador().catch(renderError);},
   enterAdmin:()=>setRoute({type:"admin"}),
   goHome:logout, initializeSeed,
   reload:()=>location.reload(),
