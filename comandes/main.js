@@ -169,6 +169,11 @@ function shopQuantity(role,value,name,label,automatic=false){
   return '<input class="fr-num-input fr-shop-quantity" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"'+(automatic?' readonly aria-readonly="true" title="Extra automático igual a Diario"':'')+'/>'+
     (automatic?'<span class="fr-mobile-qty fr-auto-qty" aria-label="'+desc+': '+value+'. Automático" title="Extra automático igual a Diario">'+value+'</span>':'<button type="button" class="fr-mobile-qty" data-edit-item aria-label="'+desc+': '+value+'. Modificar cantidades">'+value+'</button>');
 }
+function closedShopQuantity(name,label){
+  const desc=esc(name+" · "+label+": 0. Tienda cerrada");
+  return '<span class="fr-desktop-name fr-mono">0</span><span class="fr-mobile-qty fr-closed-qty" aria-label="'+desc+'">0</span>';
+}
+const shopOrderHeader=()=>'<thead><tr><th>Artículo</th><th style="text-align:center;"><span class="fr-desktop-name">Comanda fija</span><span class="fr-mobile-heading">Diario</span></th><th style="text-align:center;">Extra</th></tr></thead>';
 function shopName(name){
   return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><span class="fr-mobile-name">'+esc(name)+'</span>';
 }
@@ -367,7 +372,7 @@ async function renderStoreOrder(store){
   const closesStr=info.closesAt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   ordCtx=null;
   if(isClosed(store,target,holidays())){
-    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div><div class="fr-scroll"><table class="fr-table" id="fr-order-closed"><thead><tr><th>Artículo</th><th class="fr-mono">Comanda fija</th><th class="fr-mono">Extra</th></tr></thead><tbody>'+state.catalog.map(p=>'<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td class="fr-mono">0</td><td class="fr-mono">0</td></tr>').join("")+'</tbody></table></div></div></div>'+historyPanel();
+    panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-closedbox">Tienda cerrada el '+dateHuman(target)+'.<div class="fr-muted" style="margin-top:6px;font-family:inherit;">No hace falta hacer comanda ese día.</div></div><div class="fr-scroll"><table class="fr-table" id="fr-order-closed">'+shopOrderHeader()+'<tbody>'+state.catalog.map(p=>'<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+closedShopQuantity(p.name,'Diario')+'</td><td style="text-align:center;">'+closedShopQuantity(p.name,'Extra')+'</td></tr>').join("")+'</tbody></table></div></div></div>'+historyPanel();
     void renderStoreHistory(store);
     return;
   }
@@ -380,7 +385,7 @@ async function renderStoreOrder(store){
    '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
    '<div class="fr-muted fr-order-context" style="margin-top:8px;"><b>Diario:</b> se repite ('+(type==='we'?'fin de semana':'lunes a viernes')+'). Cambia desde esta entrega. <b>Extra:</b> solo para esta entrega.</div>'+
    (isDoubleDelivery(target)?'<div class="fr-double-notice" role="note"><strong>Comanda doble especial</strong> · Extra copia automáticamente Diario por la festividad de mañana.</div>':'')+
-   '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;"><span class="fr-desktop-name">Comanda fija</span><span class="fr-mobile-heading">Diario</span></th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
+   '<table class="fr-table" id="fr-order-table">'+shopOrderHeader()+'<tbody>'+
    state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id,target);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('c',r.c,p.name,'Diario')+'</td><td style="text-align:center;">'+shopQuantity('e',r.e,p.name,'Extra',isDoubleDelivery(target))+'</td></tr>';}).join("")+
    '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units" aria-live="polite">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
    historyPanel();
