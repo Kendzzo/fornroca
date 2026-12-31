@@ -70,3 +70,48 @@
 body{margin:0;background:var(--paper)} #fr-root table{max-width:100%} input,button{max-width:100%} .fr-field input{min-width:0} @media(max-width:480px){.fr-shell{padding:0 10px 40px}.fr-ticket-body{padding:12px}.fr-table td,.fr-table th{padding:6px 3px}.fr-num-input{width:53px}.fr-inline{flex-wrap:wrap}}
 .fr-production{max-width:1180px}.fr-date-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.fr-date-controls label{font-size:12px;font-weight:600}.fr-date-controls input{width:auto}.fr-date-controls .fr-btn{padding:9px 10px;font-size:11px}.fr-consolidated{min-width:610px}.fr-consolidated th:first-child,.fr-consolidated td:first-child{position:sticky;left:0;background:#fff;z-index:1}.fr-consolidated th:last-child,.fr-consolidated td:last-child{background:var(--paper-2);font-weight:700}.fr-store-summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fr-store-summary{margin:0}.fr-store-summary h2{margin-bottom:0}.fr-store-summary table{margin-top:10px}.fr-bold{font-weight:700}@media(max-width:700px){.fr-store-summaries{grid-template-columns:1fr}}
 .fr-history-day{border-bottom:1px solid var(--line);color:var(--ink)}.fr-history-day summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:11px 0}.fr-history-day summary::-webkit-details-marker{display:none}.fr-history-day summary::before{content:"▸";color:var(--gold-deep);font-size:16px}.fr-history-day[open] summary::before{content:"▾"}.fr-history-day summary>span:first-of-type{flex:1}.fr-history-day summary small{display:block;color:#73664e;margin-top:3px}.fr-history-day summary:focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px}.fr-history-body{padding:0 0 12px 0}.fr-history-body .fr-table{font-size:12px}.fr-history-body .fr-table th{white-space:nowrap}.fr-history-body .fr-muted{margin:8px 0}.fr-exclusion-list{border:1px solid var(--line);border-radius:5px;max-height:300px;overflow:auto;margin-top:6px}.fr-exclusion-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.fr-exclusion-row:last-child{border-bottom:0}.fr-exclusion-row[hidden]{display:none}.fr-exclusion-row input{width:18px;height:18px;accent-color:var(--ink);flex:none}
+
+/* Shop touch layout: all inputs keep their original role and save handler. */
+.fr-shop .fr-stepper{display:flex;justify-content:center;align-items:center;gap:0}
+.fr-shop .fr-step-btn,.fr-shop .fr-step-label{display:none}
+.fr-shop .fr-tab{font-family:inherit}
+@media(max-width:720px){
+  .fr-shop{padding:0 12px max(24px,env(safe-area-inset-bottom));max-width:540px}
+  .fr-shop .fr-header{padding-top:14px}
+  .fr-shop .fr-brand .meta p{font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:0;text-transform:none;color:var(--ink)}
+  .fr-shop .fr-exit{min-height:44px;border-radius:12px;padding:8px 13px}
+  .fr-shop .fr-wave{margin:8px 0;height:10px}
+  .fr-shop>.fr-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 0;background:var(--paper);margin:0 0 8px}
+  .fr-shop>.fr-tabs .fr-tab{min-height:48px;font-size:15px;letter-spacing:0;text-transform:none;border-radius:12px;text-align:center;border-color:var(--line);font-weight:750}
+  .fr-shop>.fr-tabs .fr-tab.active{border-color:var(--ink);color:var(--gold)}
+  .fr-shop .fr-ticket{border:1px solid var(--line);box-shadow:none;border-radius:16px;overflow:clip}
+  .fr-shop .fr-ticket-body{padding:14px}
+  .fr-shop .fr-h2{font-size:20px;line-height:1.2;font-family:inherit;font-weight:800}
+  .fr-shop .fr-muted{font-size:13px;color:#625b4b}
+  .fr-shop .fr-stamp{font-family:inherit;font-size:12px;letter-spacing:0;text-transform:none;padding:6px 9px}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store){display:block;font-size:16px}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tbody{display:grid;gap:8px}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tbody tr[data-pid]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 8px;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:11px 9px}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tbody tr[data-pid] td{display:block;border:0;padding:0;min-width:0}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tbody tr[data-pid] td:first-child{grid-column:1/-1}
+  .fr-shop .fr-pname{font-size:16px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+  .fr-shop .fr-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"label label label" "minus input plus";gap:4px;align-items:center}
+  .fr-shop .fr-step-label{display:block;grid-area:label;text-align:left;font-size:12px;font-weight:750;color:#5e5543;margin-bottom:1px}
+  .fr-shop .fr-step-btn{display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;width:44px;height:46px;font:700 25px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;transition:background .08s,transform .08s}
+  .fr-shop .fr-step-minus{grid-area:minus;background:white;color:var(--ink)}
+  .fr-shop .fr-step-plus{grid-area:plus;background:var(--ink);color:#fff;border-color:var(--ink)}
+  .fr-shop td:nth-child(3) .fr-step-plus{background:var(--gold);color:var(--ink);border-color:#b8842a}
+  .fr-shop .fr-step-btn:active{transform:scale(.94);background:var(--paper-2);color:var(--ink)}
+  .fr-shop .fr-step-btn:focus-visible,.fr-shop .fr-tab:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  .fr-shop .fr-stepper input{grid-area:input;min-width:0;width:100%;height:46px;font:800 16px/1 system-ui,sans-serif;padding:0 1px;border-radius:8px;background:white;appearance:textfield}
+  .fr-shop .fr-stepper input::-webkit-inner-spin-button,.fr-shop .fr-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+  .fr-shop .fr-history-day summary{min-height:48px;font-size:14px}
+  .fr-shop .fr-field input{min-height:46px;font-size:16px}
+}
+@media(max-width:360px){
+  .fr-shop{padding-inline:7px}
+  .fr-shop .fr-ticket-body{padding:10px}
+  .fr-shop :is(#fr-order-table,#fr-returns-table-store) tbody tr[data-pid]{padding:9px 7px;gap:8px 6px}
+  .fr-shop .fr-stepper{gap:2px}
+}

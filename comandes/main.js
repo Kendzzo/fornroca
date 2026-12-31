@@ -138,6 +138,26 @@ const $=id=>document.getElementById(id);
 const qsa=sel=>Array.prototype.slice.call(document.querySelectorAll(sel));
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function num(v){return qty(v);}
+function shopStepper(role,value,name,label){
+  const desc=esc(name+" · "+label);
+  return '<div class="fr-stepper"><span class="fr-step-label" aria-hidden="true">'+label+'</span>'+
+    '<button type="button" class="fr-step-btn fr-step-minus" data-step="-1" aria-label="Restar '+desc+'">−</button>'+
+    '<input class="fr-num-input" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"/>'+
+    '<button type="button" class="fr-step-btn fr-step-plus" data-step="1" aria-label="Añadir '+desc+'">+</button></div>';
+}
+function bindShopSteppers(table){
+  if(table.dataset.steppersBound)return;
+  table.dataset.steppersBound="true";
+  table.addEventListener("click",event=>{
+    const button=event.target.closest("button[data-step]");
+    if(!button||!table.contains(button))return;
+    const input=button.parentElement.querySelector("input[data-role]");
+    const next=num(num(input.value)+Number(button.dataset.step));
+    if(next===num(input.value))return;
+    input.value=next;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+}
 function money(n){return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
 function dateHuman(ds){return new Date(ds+"T00:00:00").toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});}
 function monthHuman(mk){const [y,m]=mk.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});}
@@ -237,9 +257,9 @@ function dirty(){return saving||!!(ordCtx&&Object.keys(ordCtx.dirty).length)||!!
 window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue="";}});
 
 async function renderStore(store){
-  root().innerHTML='<div class="fr-shell">'+topbar(store)+'<div class="fr-tabs">'+
-   '<div class="fr-tab '+(storeTab==='order'?'active':'')+'" onclick="FR.setStoreTab(\''+store+'\',\'order\')">🥖 Comanda</div>'+
-   '<div class="fr-tab '+(storeTab==='returns'?'active':'')+'" onclick="FR.setStoreTab(\''+store+'\',\'returns\')">↩︎ Abonos</div></div><div id="fr-store-panel"></div></div>';
+  root().innerHTML='<div class="fr-shell fr-shop">'+topbar(store)+'<div class="fr-tabs">'+
+   '<button type="button" class="fr-tab '+(storeTab==='order'?'active':'')+'" aria-pressed="'+(storeTab==='order')+'" onclick="FR.setStoreTab(\''+store+'\',\'order\')">Comanda</button>'+
+   '<button type="button" class="fr-tab '+(storeTab==='returns'?'active':'')+'" aria-pressed="'+(storeTab==='returns')+'" onclick="FR.setStoreTab(\''+store+'\',\'returns\')">Abonos</button></div><div id="fr-store-panel"></div></div>';
   if(storeTab==='returns') await renderStoreReturns(store); else await renderStoreOrder(store);
 }
 
@@ -269,12 +289,13 @@ async function renderStoreOrder(store){
   const rec=month[dayOf(target)]||null, profile=getProfile(versions,target), type=dayType(target);
   ordCtx={store,target,dirty:{}};
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body">'+
-   '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status"><span class="dot"></span>Al día</span></div>'+
-   '<div class="fr-muted" style="margin-top:8px;">La <b>Comanda fija</b> se repite cada día. Ahora editas la de <b>'+(type==='we'?'fin de semana':'lunes a viernes')+'</b>; si la cambias, vale desde '+dateHuman(target)+' en adelante. El <b>Extra</b> es solo para este día y mañana vuelve a 0.</div><hr class="fr-divider"/>'+
+   '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
+   '<div class="fr-muted" style="margin-top:8px;"><b>Fija:</b> se repite. Ahora editas la de <b>'+(type==='we'?'fin de semana':'lunes a viernes')+'</b>; si la cambias, vale desde '+dateHuman(target)+' en adelante. El <b>Extra</b> es solo para este día y mañana vuelve a 0.</div><hr class="fr-divider"/>'+
    '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Comanda fija</th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td><div class="fr-pname">'+esc(p.name)+'</div></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.c+'" data-role="c"/></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.e+'" data-role="e"/></td></tr>';}).join("")+
-   '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
+   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td><div class="fr-pname">'+esc(p.name)+'</div></td><td style="text-align:center;">'+shopStepper('c',r.c,p.name,'Fija')+'</td><td style="text-align:center;">'+shopStepper('e',r.e,p.name,'Extra')+'</td></tr>';}).join("")+
+   '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units" aria-live="polite">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
    historyPanel();
+  bindShopSteppers($("fr-order-table"));
   qsa("#fr-order-table input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -341,7 +362,7 @@ async function renderStoreReturns(store){
   const panel=$("fr-store-panel"); if(!panel) return;
   const today=fmtDate(new Date());
   retCtx={store:store,date:(retCtx&&retCtx.store===store&&retCtx.date)||today,dirty:{}};
-  panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-row-between"><div class="fr-h2" style="margin-bottom:2px;">Abonos</div><span class="fr-stamp open" id="fr-ret-status"><span class="dot"></span>Al día</span></div>'+
+  panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-row-between"><div class="fr-h2" style="margin-bottom:2px;">Abonos</div><span class="fr-stamp open" id="fr-ret-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
    '<div class="fr-muted">Anota lo que <b>no ha llegado</b> (No servido) o lo que <b>devuelves</b>. Se descuenta de la factura al precio base del producto. Se guarda solo.</div>'+
    '<div class="fr-field" style="margin-top:10px;max-width:240px;"><label>Día de la entrega</label><input type="date" id="fr-ret-date" value="'+retCtx.date+'" max="'+today+'"/></div>'+
    '<table class="fr-table" id="fr-returns-table-store"></table><div class="fr-muted" id="fr-ret-last" style="margin-top:8px;"></div></div></div>';
@@ -353,8 +374,9 @@ async function loadReturnsTable(){
   if(isClosed(retCtx.store,retCtx.date,holidays())){ t.innerHTML='<tbody><tr><td><div class="fr-closedbox">Tienda cerrada ese día.</div></td></tr></tbody>'; return; }
   const month=await loadReturnsMonth(retCtx.store,monthKeyOf(retCtx.date)), rec=month[dayOf(retCtx.date)]||null;
   t.innerHTML='<thead><tr><th>Artículo</th><th style="text-align:center;">No servido</th><th style="text-align:center;">Devuelto</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+a.n+'" data-role="n"/></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+a.r+'" data-role="r"/></td></tr>';}).join("")+'</tbody>';
+   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td style="text-align:center;">'+shopStepper('n',a.n,p.name,'No servido')+'</td><td style="text-align:center;">'+shopStepper('r',a.r,p.name,'Devuelto')+'</td></tr>';}).join("")+'</tbody>';
   const l=$("fr-ret-last"); if(l) l.textContent=(rec&&rec._t)?"Última modificación: "+stampTime(rec._t):"";
+  bindShopSteppers(t);
   qsa("#fr-returns-table-store input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
