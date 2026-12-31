@@ -138,6 +138,73 @@ const $=id=>document.getElementById(id);
 const qsa=sel=>Array.prototype.slice.call(document.querySelectorAll(sel));
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 function num(v){return qty(v);}
+function shopQuantity(role,value,name,label){
+  const desc=esc(name+" · "+label);
+  return '<input class="fr-num-input fr-shop-quantity" type="number" min="0" max="99999" inputmode="numeric" value="'+value+'" data-role="'+role+'" aria-label="'+desc+'"/>'+
+    '<button type="button" class="fr-mobile-qty" data-edit-item aria-label="'+desc+': '+value+'. Modificar cantidades">'+value+'</button>';
+}
+function shopName(name){
+  return '<span class="fr-desktop-name fr-pname">'+esc(name)+'</span><span class="fr-mobile-name">'+esc(name)+'</span>';
+}
+function syncShopQuantity(input){
+  const summary=input.parentElement.querySelector(".fr-mobile-qty");
+  if(summary){summary.textContent=num(input.value);summary.setAttribute("aria-label",input.getAttribute("aria-label")+": "+num(input.value)+". Modificar cantidades");}
+}
+function bindShopEditor(table){
+  if(table.dataset.editorBound)return;
+  table.dataset.editorBound="true";
+  table.addEventListener("input",event=>{
+    if(event.target.matches("input[data-role]"))syncShopQuantity(event.target);
+  });
+  table.addEventListener("click",event=>{
+    const button=event.target.closest("[data-edit-item]");
+    if(button&&table.contains(button))openShopEditor(button.closest("tr"),button);
+  });
+}
+function openShopEditor(row,trigger){
+  if(!row||$("fr-shop-editor"))return;
+  const product=state.catalog.find(p=>p.id===row.dataset.pid);
+  if(!product)return;
+  const input=trigger.parentElement.querySelector("input[data-role]");
+  if(!input||!row.contains(input))return;
+  const role=input.dataset.role;
+  const config={c:["Diario","Se repite a partir de esta entrega"],e:["Extra","Solo para esta entrega"],n:["No servido","Unidades que no han llegado"],r:["Devuelto","Unidades devueltas"]};
+  if(!Object.hasOwn(config,role))return;
+  const [label,hint]=config[role], saved=num(input.value);
+  const dialog=document.createElement("dialog");
+  dialog.id="fr-shop-editor";
+  dialog.className="fr-shop-editor fr-single-editor "+(role==="e"||role==="r"?"fr-extra-editor":"fr-daily-editor");
+  dialog.setAttribute("aria-labelledby","fr-editor-title");
+  dialog.innerHTML='<header class="fr-editor-head"><div><p class="fr-editor-kicker">Modificar '+label+'</p><h2 id="fr-editor-title">'+esc(product.name)+'</h2></div><button type="button" class="fr-editor-close" aria-label="Cerrar sin guardar">×</button></header>'+
+    '<div class="fr-editor-sections"><section class="fr-editor-field"><div class="fr-editor-label">'+label+'</div><p>'+hint+'</p><div class="fr-editor-counter"><button type="button" data-edit-step="-1" aria-label="Restar '+label+'">−</button><input type="number" inputmode="numeric" min="0" max="99999" data-edit-value aria-label="Cantidad '+label+'" value="'+saved+'"><button type="button" data-edit-step="1" aria-label="Añadir '+label+'">+</button></div></section></div>'+
+    '<p class="fr-editor-error" role="alert"></p><footer class="fr-editor-actions"><button type="button" class="fr-editor-cancel">Cancelar</button><button type="button" class="fr-editor-apply">Guardar cambios</button></footer>';
+  root().appendChild(dialog);
+  const field=dialog.querySelector("[data-edit-value]");
+  const finish=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+  const close=()=>{if(dialog.open)dialog.close();else finish();};
+  dialog.addEventListener("close",finish,{once:true});
+  dialog.querySelector(".fr-editor-close").addEventListener("click",close);
+  dialog.querySelector(".fr-editor-cancel").addEventListener("click",close);
+  dialog.addEventListener("click",event=>{
+    const button=event.target.closest("[data-edit-step]");
+    if(!button)return;
+    field.value=num(num(field.value)+Number(button.dataset.editStep));
+  });
+  dialog.querySelector(".fr-editor-apply").addEventListener("click",()=>{
+    if(!row.isConnected||!input.isConnected){close();return;}
+    const newValue=num(field.value), current=num(input.value);
+    if(newValue!==saved&&current!==saved&&current!==newValue){
+      dialog.querySelector(".fr-editor-error").textContent="La cantidad ha cambiado en otro dispositivo. Cierra y vuelve a abrir para revisar el valor actualizado.";
+      return;
+    }
+    if(newValue!==saved&&newValue!==current){
+      input.value=newValue;
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    close();
+  });
+  dialog.showModal();
+}
 function money(n){return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";}
 function dateHuman(ds){return new Date(ds+"T00:00:00").toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});}
 function monthHuman(mk){const [y,m]=mk.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});}
@@ -237,9 +304,9 @@ function dirty(){return saving||!!(ordCtx&&Object.keys(ordCtx.dirty).length)||!!
 window.addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue="";}});
 
 async function renderStore(store){
-  root().innerHTML='<div class="fr-shell">'+topbar(store)+'<div class="fr-tabs">'+
-   '<div class="fr-tab '+(storeTab==='order'?'active':'')+'" onclick="FR.setStoreTab(\''+store+'\',\'order\')">🥖 Comanda</div>'+
-   '<div class="fr-tab '+(storeTab==='returns'?'active':'')+'" onclick="FR.setStoreTab(\''+store+'\',\'returns\')">↩︎ Abonos</div></div><div id="fr-store-panel"></div></div>';
+  root().innerHTML='<div class="fr-shell fr-shop">'+topbar(store)+'<div class="fr-tabs">'+
+   '<button type="button" class="fr-tab '+(storeTab==='order'?'active':'')+'" aria-pressed="'+(storeTab==='order')+'" onclick="FR.setStoreTab(\''+store+'\',\'order\')">Comanda</button>'+
+   '<button type="button" class="fr-tab '+(storeTab==='returns'?'active':'')+'" aria-pressed="'+(storeTab==='returns')+'" onclick="FR.setStoreTab(\''+store+'\',\'returns\')">Abonos</button></div><div id="fr-store-panel"></div></div>';
   if(storeTab==='returns') await renderStoreReturns(store); else await renderStoreOrder(store);
 }
 
@@ -269,12 +336,13 @@ async function renderStoreOrder(store){
   const rec=month[dayOf(target)]||null, profile=getProfile(versions,target), type=dayType(target);
   ordCtx={store,target,dirty:{}};
   panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body">'+
-   '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status"><span class="dot"></span>Al día</span></div>'+
-   '<div class="fr-muted" style="margin-top:8px;">La <b>Comanda fija</b> se repite cada día. Ahora editas la de <b>'+(type==='we'?'fin de semana':'lunes a viernes')+'</b>; si la cambias, vale desde '+dateHuman(target)+' en adelante. El <b>Extra</b> es solo para este día y mañana vuelve a 0.</div><hr class="fr-divider"/>'+
-   '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;">Comanda fija</th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td><div class="fr-pname">'+esc(p.name)+'</div></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.c+'" data-role="c"/></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+r.e+'" data-role="e"/></td></tr>';}).join("")+
-   '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
+   '<div class="fr-row-between"><div><div class="fr-h2" style="margin-bottom:2px;">Comanda para '+dateHuman(target)+'</div><div class="fr-muted">Se cierra cada día a las '+closesStr+'h · se guarda sola</div></div><span class="fr-stamp open" id="fr-save-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
+   '<div class="fr-muted fr-order-context" style="margin-top:8px;"><b>Diario:</b> se repite ('+(type==='we'?'fin de semana':'lunes a viernes')+'). Cambia desde esta entrega. <b>Extra:</b> solo para esta entrega.</div>'+
+   '<table class="fr-table" id="fr-order-table"><thead><tr><th>Artículo</th><th style="text-align:center;"><span class="fr-desktop-name">Comanda fija</span><span class="fr-mobile-heading">Diario</span></th><th style="text-align:center;">Extra</th></tr></thead><tbody>'+
+   state.catalog.map(p=>{const r=resolveDayLine(rec,profile,p.id);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('c',r.c,p.name,'Diario')+'</td><td style="text-align:center;">'+shopQuantity('e',r.e,p.name,'Extra')+'</td></tr>';}).join("")+
+   '</tbody></table><hr class="fr-divider"/><div class="fr-row-between"><div class="fr-muted">Total unidades: <b id="fr-total-units" aria-live="polite">0</b></div><div class="fr-muted" id="fr-last-mod">'+(rec&&rec._t?'Última modificación: '+stampTime(rec._t):'')+'</div></div></div></div>'+
    historyPanel();
+  bindShopEditor($("fr-order-table"));
   qsa("#fr-order-table input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -341,10 +409,10 @@ async function renderStoreReturns(store){
   const panel=$("fr-store-panel"); if(!panel) return;
   const today=fmtDate(new Date());
   retCtx={store:store,date:(retCtx&&retCtx.store===store&&retCtx.date)||today,dirty:{}};
-  panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-row-between"><div class="fr-h2" style="margin-bottom:2px;">Abonos</div><span class="fr-stamp open" id="fr-ret-status"><span class="dot"></span>Al día</span></div>'+
+  panel.innerHTML='<div class="fr-ticket"><div class="fr-ticket-body"><div class="fr-row-between"><div class="fr-h2" style="margin-bottom:2px;">Abonos</div><span class="fr-stamp open" id="fr-ret-status" role="status" aria-live="polite"><span class="dot"></span>Al día</span></div>'+
    '<div class="fr-muted">Anota lo que <b>no ha llegado</b> (No servido) o lo que <b>devuelves</b>. Se descuenta de la factura al precio base del producto. Se guarda solo.</div>'+
    '<div class="fr-field" style="margin-top:10px;max-width:240px;"><label>Día de la entrega</label><input type="date" id="fr-ret-date" value="'+retCtx.date+'" max="'+today+'"/></div>'+
-   '<table class="fr-table" id="fr-returns-table-store"></table><div class="fr-muted" id="fr-ret-last" style="margin-top:8px;"></div></div></div>';
+   '<p class="fr-mobile-tap-hint">Toca la cantidad que quieras cambiar.</p><table class="fr-table" id="fr-returns-table-store"></table><div class="fr-muted" id="fr-ret-last" style="margin-top:8px;"></div></div></div>';
   $("fr-ret-date").addEventListener("change",async e=>{ if(dirty()){e.target.value=retCtx.date;return toast("Espera a que se guarden los cambios.");} retCtx.date=e.target.value||today; retCtx.dirty={}; await loadReturnsTable(); });
   await loadReturnsTable();
 }
@@ -353,8 +421,9 @@ async function loadReturnsTable(){
   if(isClosed(retCtx.store,retCtx.date,holidays())){ t.innerHTML='<tbody><tr><td><div class="fr-closedbox">Tienda cerrada ese día.</div></td></tr></tbody>'; return; }
   const month=await loadReturnsMonth(retCtx.store,monthKeyOf(retCtx.date)), rec=month[dayOf(retCtx.date)]||null;
   t.innerHTML='<thead><tr><th>Artículo</th><th style="text-align:center;">No servido</th><th style="text-align:center;">Devuelto</th></tr></thead><tbody>'+
-   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td class="fr-pname">'+esc(p.name)+'</td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+a.n+'" data-role="n"/></td><td style="text-align:center;"><input class="fr-num-input" type="number" min="0" inputmode="numeric" value="'+a.r+'" data-role="r"/></td></tr>';}).join("")+'</tbody>';
+   state.catalog.map(p=>{const a=getAb(rec,p.id);return '<tr data-pid="'+p.id+'"><td>'+shopName(p.name)+'</td><td style="text-align:center;">'+shopQuantity('n',a.n,p.name,'No servido')+'</td><td style="text-align:center;">'+shopQuantity('r',a.r,p.name,'Devuelto')+'</td></tr>';}).join("")+'</tbody>';
   const l=$("fr-ret-last"); if(l) l.textContent=(rec&&rec._t)?"Última modificación: "+stampTime(rec._t):"";
+  bindShopEditor(t);
   qsa("#fr-returns-table-store input").forEach(inp=>{
     inp.addEventListener("input",()=>{
       const pid=inp.closest("tr").dataset.pid, role=inp.dataset.role;
@@ -750,7 +819,7 @@ setInterval(async()=>{ /* sincroniza lo que cambian las otras personas de la mis
   try{ const month=await loadOrderMonth(ordCtx.store,monthKeyOf(ordCtx.target)), versions=await loadStanding(ordCtx.store), rec=month[dayOf(ordCtx.target)]||null, prof=getProfile(versions,ordCtx.target);
     if(Object.keys(ordCtx.dirty).length) return;
     qsa("#fr-order-table tbody tr").forEach(tr=>{ const l=resolveDayLine(rec,prof,tr.dataset.pid); tr.querySelector('[data-role="c"]').value=l.c; tr.querySelector('[data-role="e"]').value=l.e; });
-    recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
+    qsa("#fr-order-table input[data-role]").forEach(syncShopQuantity); recalcOrderTotals(); const lm=$("fr-last-mod"); if(lm&&rec&&rec._t) lm.textContent="Última modificación: "+stampTime(rec._t);
   }catch(e){}
 },30000);
 
