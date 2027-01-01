@@ -18,5 +18,11 @@ describe('Vacation worker and administration views',()=>{
   cleanup();render(<VacationsAdmin api={api} today={today}/>);await screen.findByText('Persona ficticia');fireEvent.click(screen.getByRole('button',{name:'Aprobar'}));fireEvent.click(screen.getByRole('button',{name:'Confirmar'}));await screen.findByText('Cambio guardado correctamente.');expect(api.command).toHaveBeenCalledWith({action:'approve',year:2027,worker_id:'a',version:1});
   cleanup();render(<VacationsView api={api} today={today}/>);await screen.findByText('Vacaciones aprobadas');
  });
+ it('only shows delegated calendar administration to the authorized worker and allows return to personal requests',async()=>{
+  const api=fixture();render(<VacationsView api={api} today={today}/>);await screen.findByText('16 de 16 días asignados');expect(screen.queryByRole('button',{name:'Administrar vacaciones'})).toBeNull();
+  cleanup();api.calendar=async()=>({...empty,canManageVacations:true});render(<VacationsView api={api} today={today}/>);await screen.findByRole('button',{name:'Administrar vacaciones'});expect(screen.getByRole('button',{name:'Elegir mis 15 días'})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Administrar vacaciones'}));await screen.findByText('Solicitudes y calendario');expect(screen.queryByRole('button',{name:'Elegir mis 15 días'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Volver a mis vacaciones'}));await screen.findByRole('button',{name:'Elegir mis 15 días'});
+ });
  it('does not pretend old data is empty when module is unavailable',async()=>{const api=fixture();api.calendar=async()=>({...empty,active:false});render(<VacationsView api={api} today={today}/>);await screen.findByText('Calendario anterior todavía en servicio');expect(screen.queryByRole('button',{name:'Elegir mis 15 días'})).toBeNull();});
 });
