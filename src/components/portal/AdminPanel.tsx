@@ -15,6 +15,7 @@ import { DocumentAdmin } from './DocumentAdmin';
 import { OrdersInvitation } from './OrdersInvitation';
 import { ContractAdmin, ContractUploadButton } from './ContractAdmin';
 import { readContractPdf } from '@/portal/contract-pdf';
+import { activationBirthCode, hasPendingBirth, pendingWorker, PENDING_BIRTH_CODE } from '@/portal/pending-worker';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Worker = Tables<'workers'>;
@@ -134,6 +135,19 @@ function AddWorker({ onAdded }: { onAdded: () => void }) {
     setName(''); setDni(''); setD(''); setM(''); setY('');
     onAdded();
   };
+
+  const prepare = async () => {
+    const record = pendingWorker(name,dni);
+    if (!record) return toast.error('Introduce nombre y DNI/NIE válido.');
+    if (d || m || y) return toast.error('Borra los campos de nacimiento si aún no conoces la fecha, o completa el alta normal.');
+    setBusy(true);
+    try {
+      const {error}=await supabase.from('workers').insert(record);
+      if(error) return toast.error(error.code==='23505'?'Ese DNI ya existe.':'No se pudo preparar la ficha.');
+      toast.success('Ficha preparada, sin acceso hasta completar el nacimiento.');
+      setName('');setDni('');onAdded();
+    } finally {setBusy(false);}
+  };
   return (
     <section className="space-y-4 rounded-md border border-border bg-card p-5 md:p-6">
       <div className="flex items-center gap-2">
@@ -163,12 +177,27 @@ function AddWorker({ onAdded }: { onAdded: () => void }) {
           </div></div>
         <Button type="submit" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><UserPlus className="mr-2 h-4 w-4" /> Dar de alta</>}</Button>
       </form>
+      <div className="rounded-md border border-border bg-secondary p-3 space-y-2"><p className="text-sm">¿Falta la fecha de nacimiento? Prepara una ficha sin acceso. Puedes añadir sus nóminas y documentos y activarla cuando tengas la fecha real.</p><Button type="button" variant="outline" disabled={busy} onClick={()=>void prepare()}>Preparar ficha sin fecha de nacimiento</Button></div>
     </section>
   );
 }
 
 function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Worker; sigs: Sig[]; files: WFile[]; onChange: () => void; onClose: () => void }) {
   const [busy, setBusy] = useState<'document' | null>(null);
+  const [birthDay,setBirthDay]=useState(''),[birthMonth,setBirthMonth]=useState(''),[birthYear,setBirthYear]=useState(''),[activating,setActivating]=useState(false);
+  const awaitingBirth=hasPendingBirth(worker.birth_code);
+  const completeBirth=async()=>{
+    const code=activationBirthCode(birthDay,birthMonth,birthYear);
+    if(!code) return toast.error('Introduce una fecha de nacimiento real y válida.');
+    if(!awaitingBirth||worker.active||worker.is_master||worker.user_id) return toast.error('La ficha cambió; vuelve a cargarla.');
+    if(!window.confirm('¿Activar esta ficha con la fecha de nacimiento comprobada? Sus documentos estarán disponibles para su titular.'))return;
+    setActivating(true);
+    try{
+      const {data,error}=await supabase.from('workers').update({birth_code:code,active:true}).eq('id',worker.id).eq('birth_code',PENDING_BIRTH_CODE).eq('active',false).eq('is_master',false).is('user_id',null).select('id').maybeSingle();
+      if(error||!data)return toast.error('No se pudo activar la ficha. Revisa si ha cambiado.');
+      toast.success('Ficha activada correctamente');onChange();
+    }finally{setActivating(false);}
+  };
   const carnets = files.filter((file) => file.kind === 'carnet');
   const otherFiles = files.filter((file) => file.kind === 'document');
 
@@ -186,6 +215,7 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
   };
 
   const toggle = async () => {
+    if(awaitingBirth)return toast.error('Completa antes la fecha de nacimiento.');
     if (!window.confirm(worker.active ? '¿Dar de baja el acceso de esta persona? Sus archivos y firmas se conservarán.' : '¿Reactivar su acceso al portal?')) return;
     const { error } = await supabase.from('workers').update({ active: !worker.active }).eq('id', worker.id);
     if (error) return toast.error('No se pudo cambiar el estado.');
@@ -204,11 +234,20 @@ function WorkerDetail({ worker, sigs, files, onChange, onClose }: { worker: Work
         <div className="flex flex-wrap items-center gap-3">
           <ContractUploadButton worker={worker} onUploaded={onChange} />
           {worker.contract_path && <Button type="button" variant="outline" onClick={() => openPrivateFile(worker.contract_path ?? '')}><Eye className="mr-2 h-4 w-4" /> Ver contrato</Button>}
-          {!worker.is_master && <Button type="button" variant={worker.active ? 'destructive' : 'default'} onClick={toggle}>{worker.active ? 'Dar de baja' : 'Reactivar'}</Button>}
-          {!worker.is_master && <InfoHint text={worker.active ? 'Al dar de baja, la persona no podrá entrar en el portal. Sus documentos y firmas se conservan.' : 'Al reactivar, la persona podrá volver a entrar con su DNI y fecha de nacimiento.'} />}
+          {!worker.is_master && !awaitingBirth && <Button type="button" variant={worker.active ? 'destructive' : 'default'} onClick={toggle}>{worker.active ? 'Dar de baja' : 'Reactivar'}</Button>}
+          {!worker.is_master && !awaitingBirth && <InfoHint text={worker.active ? 'Al dar de baja, la persona no podrá entrar en el portal. Sus documentos y firmas se conservan.' : 'Al reactivar, la persona podrá volver a entrar con su DNI y fecha de nacimiento.'} />}
         </div>
       </section>
 
+      {awaitingBirth && <section className="space-y-3 rounded-md border border-border bg-card p-4">
+        <h4 className="font-semibold">Pendiente de fecha de nacimiento</h4>
+        <p className="text-sm text-muted-foreground">Los documentos pueden prepararse, pero el trabajador no puede entrar hasta que completes y confirmes su fecha real.</p>
+        <div className="grid grid-cols-3 gap-2">
+          <Input aria-label="Día de nacimiento pendiente" inputMode="numeric" maxLength={2} placeholder="DD" value={birthDay} onChange={e=>setBirthDay(e.target.value.replace(/\D/g,''))}/>
+          <Input aria-label="Mes de nacimiento pendiente" inputMode="numeric" maxLength={2} placeholder="MM" value={birthMonth} onChange={e=>setBirthMonth(e.target.value.replace(/\D/g,''))}/>
+          <Input aria-label="Año de nacimiento pendiente" inputMode="numeric" maxLength={4} placeholder="AAAA" value={birthYear} onChange={e=>setBirthYear(e.target.value.replace(/\D/g,''))}/>
+        </div><Button type="button" disabled={activating} onClick={()=>void completeBirth()}>Completar fecha y activar acceso</Button>
+      </section>}
       <section>
         <div className="mb-2 flex items-center gap-2"><h4 className="font-medium">Firmas anteriores registradas</h4><InfoHint text="Este es un histórico. Para el estado actual por versión y ejercicio, consulta Gestión documental." /></div>
         <ul className="space-y-2">
@@ -304,7 +343,7 @@ export function AdminPanel() {
               <button type="button" onClick={() => setOpenId(isOpen ? null : w.id)} aria-expanded={isOpen} className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-secondary">
                 <span className="flex-1 font-medium">{w.full_name}{w.establishment && <span className="text-muted-foreground"> · {w.establishment}</span>}</span>
                 {w.is_master && <Badge>Master</Badge>}
-                {!w.active && <Badge variant="destructive">Baja</Badge>}
+                {hasPendingBirth(w.birth_code) ? <Badge variant="outline">Pendiente de fecha</Badge> : !w.active && <Badge variant="destructive">Baja</Badge>}
                 <Badge variant="outline" className={!w.contract_path ? 'border-gold' : ''}>{w.contract_path ? 'Contrato disponible' : 'Sin contrato'}</Badge>
               </button>
               {isOpen && <WorkerDetail worker={w} sigs={wsigs} files={files.filter((f) => f.worker_id === w.id)} onChange={load} onClose={() => setOpenId(null)} />}
