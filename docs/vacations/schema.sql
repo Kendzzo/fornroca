@@ -57,7 +57,7 @@ AS $$ SELECT CASE WHEN count(*)=1 THEN min(id::text)::uuid END FROM public.worke
 -- The single delegated manager is selected by a verified worker UUID in private settings.
 -- Never use a display name, a browser flag or the global administrator role for this delegation.
 CREATE FUNCTION public.vacation_is_manager() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
-AS $ SELECT EXISTS(SELECT 1 FROM public.vacation_settings WHERE id AND manager_worker_id=public.vacation_worker_id()) $;
+AS $$ SELECT EXISTS(SELECT 1 FROM public.vacation_settings WHERE id AND manager_worker_id=public.vacation_worker_id()) $$;
 CREATE FUNCTION public.vacation_can_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
 AS $$ SELECT public.vacation_worker_id() IS NOT NULL AND (public.vacation_is_manager() OR COALESCE(public.has_role(auth.uid(),'admin'),false)) $$;
 CREATE FUNCTION public.vacation_today() RETURNS date LANGUAGE sql STABLE SET search_path=public
