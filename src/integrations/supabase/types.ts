@@ -14,18 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      payroll_import_batches: {
-        Row: { source_sha256: string; period: string; page_count: number; created_by: string; created_at: string };
-        Insert: { source_sha256: string; period: string; page_count: number; created_by: string; created_at?: string };
-        Update: never;
-        Relationships: [];
-      }
-      worker_payrolls: {
-        Row: { id: string; worker_id: string; period: string; source_sha256: string; file_sha256: string; storage_path: string; pages: number[]; published_at: string };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      }
       comandas_access: {
         Row: {
           role: string
@@ -742,6 +730,64 @@ export type Database = {
         }
         Relationships: []
       }
+      payroll_import_batches: {
+        Row: {
+          created_at: string
+          created_by: string
+          page_count: number
+          period: string
+          source_sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          page_count: number
+          period: string
+          source_sha256: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          page_count?: number
+          period?: string
+          source_sha256?: string
+        }
+        Relationships: []
+      }
+      payroll_verified_access: {
+        Row: {
+          factor_id: string
+          manage_payrolls: boolean
+          user_id: string
+          verified_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          factor_id: string
+          manage_payrolls?: boolean
+          user_id: string
+          verified_at?: string
+          worker_id: string
+        }
+        Update: {
+          factor_id?: string
+          manage_payrolls?: boolean
+          user_id?: string
+          verified_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_verified_access_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: true
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portal_documents: {
         Row: {
           doc_key: string
@@ -1069,6 +1115,55 @@ export type Database = {
           },
         ]
       }
+      worker_payrolls: {
+        Row: {
+          file_sha256: string
+          id: string
+          pages: number[]
+          period: string
+          published_at: string
+          source_sha256: string
+          storage_path: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          file_sha256: string
+          id?: string
+          pages: number[]
+          period: string
+          published_at?: string
+          source_sha256: string
+          storage_path: string
+          worker_id: string
+        }
+        Update: {
+          file_sha256?: string
+          id?: string
+          pages?: number[]
+          period?: string
+          published_at?: string
+          source_sha256?: string
+          storage_path?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_payrolls_source_sha256_fkey"
+            columns: ["source_sha256"]
+            isOneToOne: false
+            referencedRelation: "payroll_import_batches"
+            referencedColumns: ["source_sha256"]
+          },
+          {
+            foreignKeyName: "worker_payrolls_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workers: {
         Row: {
           active: boolean
@@ -1120,10 +1215,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_access_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
-      can_manage_payrolls: { Args: Record<PropertyKey, never>; Returns: boolean }
-      publish_payroll_batch: { Args: { p_source_sha256: string; p_period: string; p_page_count: number; p_items: Json }; Returns: number }
+      can_access_payrolls: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_manage_medical: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_manage_payrolls: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_document_operation: {
         Args: { p_id: string; p_signature_hash: string; p_worker_id: string }
         Returns: string
@@ -1202,6 +1302,15 @@ export type Database = {
           p_sha256: string
         }
         Returns: string
+      }
+      publish_payroll_batch: {
+        Args: {
+          p_items: Json
+          p_page_count: number
+          p_period: string
+          p_source_sha256: string
+        }
+        Returns: number
       }
       register_worker_certificate: {
         Args: {
