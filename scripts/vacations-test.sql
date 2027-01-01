@@ -23,13 +23,14 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN IF (public.vacation_calendar(2027)->>'active')::boolean THEN RAISE EXCEPTION 'PREMATURE_ACTIVATION'; END IF; END $$;
 RESET ROLE;
-UPDATE public.vacation_settings SET enabled=true,overlap_mode='choice_only';
+UPDATE public.vacation_settings SET enabled=true,overlap_mode='choice_only',manager_worker_id='20000000-0000-0000-0000-000000000002';
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
 SELECT public.vacation_command('{"action":"assign_company","year":2027,"worker_id":"20000000-0000-0000-0000-000000000001","start":"2027-09-01"}');
 SELECT public.vacation_command('{"action":"block","year":2027,"start":"2027-04-01","end":"2027-04-05"}');
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 DO $$ BEGIN
+ IF (public.vacation_calendar(2027)->>'canManageVacations')::boolean THEN RAISE EXCEPTION 'UNAUTHORIZED_MANAGER_FLAG'; END IF;
  IF has_table_privilege('public.vacation_requests','INSERT') OR has_table_privilege('public.vacation_settings','UPDATE') THEN RAISE EXCEPTION 'DIRECT_WRITE'; END IF;
  BEGIN PERFORM public.vacation_admin_calendar(2027); RAISE EXCEPTION 'ADMIN_LEAK'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
  BEGIN PERFORM public.vacation_command('{"action":"submit","year":2027,"start":"2027-12-18","version":0}'); RAISE EXCEPTION 'CROSS_YEAR'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
@@ -43,9 +44,15 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002'
 DO $$ BEGIN
  IF public.vacation_calendar(2027)->'mine'<>'null'::jsonb OR public.vacation_calendar(2027)::text LIKE '%Synthetic A%' THEN RAISE EXCEPTION 'OTHER_WORKER_LEAK'; END IF;
  BEGIN PERFORM public.vacation_command('{"action":"submit","year":2027,"start":"2027-06-10","version":0}'); RAISE EXCEPTION 'PENDING_OVERLAP'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
+ IF NOT (public.vacation_calendar(2027)->>'canManageVacations')::boolean THEN RAISE EXCEPTION 'MISSING_MANAGER_FLAG'; END IF;
+ IF public.has_role(auth.uid(),'admin') THEN RAISE EXCEPTION 'GLOBAL_ADMIN_LEAK'; END IF;
+ IF has_table_privilege('public.vacation_settings','UPDATE') THEN RAISE EXCEPTION 'SELF_GRANT'; END IF;
+ IF public.vacation_admin_calendar(2027)->'workers' IS NULL THEN RAISE EXCEPTION 'MANAGER_CANNOT_LIST'; END IF;
  PERFORM public.vacation_command('{"action":"submit","year":2027,"start":"2027-07-01","version":0}');
+ IF public.vacation_calendar(2027)->'mine'->>'status'<>'pending' THEN RAISE EXCEPTION 'MANAGER_SELF_AUTO_APPROVE'; END IF;
 END $$;
-SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
+-- Delegate approves another worker; no global role granted.
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
 SELECT public.vacation_command('{"action":"approve","year":2027,"worker_id":"20000000-0000-0000-0000-000000000001","version":1}');
 DO $$ BEGIN
  BEGIN PERFORM public.vacation_command('{"action":"admin_change","year":2027,"worker_id":"20000000-0000-0000-0000-000000000001","start":"2027-07-05","version":2}');RAISE EXCEPTION 'CONFLICT_CHANGE';EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
@@ -70,6 +77,15 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false);
 DO $$ BEGIN
  BEGIN PERFORM public.vacation_command('{"action":"assign_company","year":2027,"worker_id":"20000000-0000-0000-0000-000000000002","start":"2027-09-10"}');RAISE EXCEPTION 'CROSS_COMPANY_OVERLAP';EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
+END $$;
+RESET ROLE;
+UPDATE public.vacation_settings SET manager_worker_id=NULL;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
+DO $$ BEGIN
+ IF (public.vacation_calendar(2027)->>'canManageVacations')::boolean THEN RAISE EXCEPTION 'STALE_MANAGER_FLAG'; END IF;
+ BEGIN PERFORM public.vacation_admin_calendar(2027); RAISE EXCEPTION 'REVOKED_MANAGER_READ'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
+ BEGIN PERFORM public.vacation_command('{"action":"block","year":2027,"start":"2027-10-01","end":"2027-10-01"}'); RAISE EXCEPTION 'REVOKED_MANAGER_WRITE'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
 END $$;
 RESET ROLE;
 SELECT 'PASS: locked activation, privacy, pending reservation, approval, blocked periods, rollback, version, cutoff, company modes and worker authorization' AS result;

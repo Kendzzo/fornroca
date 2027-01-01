@@ -4,6 +4,7 @@ BEGIN;
 CREATE TABLE public.vacation_settings (
  id boolean PRIMARY KEY DEFAULT true CHECK (id),
  enabled boolean NOT NULL DEFAULT false,
+ manager_worker_id uuid REFERENCES public.workers(id) ON DELETE SET NULL,
  overlap_mode text CHECK (overlap_mode IN ('choice_only','all_vacations'))
 );
 INSERT INTO public.vacation_settings(id,enabled,overlap_mode) VALUES(true,false,NULL);
@@ -53,8 +54,12 @@ REVOKE ALL ON public.vacation_settings,public.vacation_requests,public.vacation_
 GRANT ALL ON public.vacation_settings,public.vacation_requests,public.vacation_company,public.vacation_blocks,public.vacation_audit TO service_role;
 CREATE FUNCTION public.vacation_worker_id() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
 AS $$ SELECT CASE WHEN count(*)=1 THEN min(id::text)::uuid END FROM public.workers WHERE user_id=auth.uid() AND active $$;
+-- The single delegated manager is selected by a verified worker UUID in private settings.
+-- Never use a display name, a browser flag or the global administrator role for this delegation.
+CREATE FUNCTION public.vacation_is_manager() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
+AS $$ SELECT EXISTS(SELECT 1 FROM public.vacation_settings WHERE id AND manager_worker_id=public.vacation_worker_id()) $$;
 CREATE FUNCTION public.vacation_can_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public
-AS $$ SELECT public.vacation_worker_id() IS NOT NULL AND COALESCE(public.has_role(auth.uid(),'admin'),false) $$;
+AS $$ SELECT public.vacation_worker_id() IS NOT NULL AND (public.vacation_is_manager() OR COALESCE(public.has_role(auth.uid(),'admin'),false)) $$;
 CREATE FUNCTION public.vacation_today() RETURNS date LANGUAGE sql STABLE SET search_path=public
 AS $$ SELECT (now() AT TIME ZONE 'Europe/Madrid')::date $$;
 
@@ -65,9 +70,9 @@ BEGIN
  IF w IS NULL OR p_year NOT BETWEEN 2020 AND 2100 THEN RAISE EXCEPTION 'VAC:No tienes acceso a este calendario.'; END IF;
  SELECT * INTO cfg FROM public.vacation_settings WHERE id;
  IF NOT COALESCE(cfg.enabled AND cfg.overlap_mode IS NOT NULL,false) THEN
- RETURN jsonb_build_object('year',p_year,'today',t,'active',false,'editable',false,'mine',NULL,'company','[]'::jsonb,'occupied','[]'::jsonb,'blocked','[]'::jsonb);
+ RETURN jsonb_build_object('year',p_year,'today',t,'active',false,'canManageVacations',false,'editable',false,'mine',NULL,'company','[]'::jsonb,'occupied','[]'::jsonb,'blocked','[]'::jsonb);
  END IF;
- RETURN jsonb_build_object('year',p_year,'today',t,'active',true,'editable',t BETWEEN make_date(p_year,1,1) AND make_date(p_year,3,1)-1,
+ RETURN jsonb_build_object('year',p_year,'today',t,'active',true,'canManageVacations',public.vacation_is_manager(),'editable',t BETWEEN make_date(p_year,1,1) AND make_date(p_year,3,1)-1,
  'mine',(SELECT jsonb_build_object('start',start_date,'end',end_date,'status',status,'version',version,'note',note) FROM public.vacation_requests WHERE worker_id=w AND year=p_year),
  'company',COALESCE((SELECT jsonb_agg(jsonb_build_object('start',start_date,'end',end_date)) FROM public.vacation_company WHERE worker_id=w AND year=p_year),'[]'::jsonb),
  'occupied',COALESCE((SELECT jsonb_agg(jsonb_build_object('start',s,'end',e)) FROM (
@@ -159,6 +164,6 @@ BEGIN
  INSERT INTO public.vacation_audit(year,worker_id,action,previous,next,actor_id) VALUES(y,w,action,prior,after_row,auth.uid());
  RETURN jsonb_build_object('ok',true);
 END $$;
-REVOKE ALL ON FUNCTION public.vacation_worker_id(), public.vacation_can_admin(), public.vacation_today(),public.vacation_calendar(int),public.vacation_admin_calendar(int),public.vacation_command(jsonb) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.vacation_worker_id(), public.vacation_is_manager(), public.vacation_can_admin(), public.vacation_today(),public.vacation_calendar(int),public.vacation_admin_calendar(int),public.vacation_command(jsonb) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.vacation_calendar(int),public.vacation_admin_calendar(int),public.vacation_command(jsonb) TO authenticated;
 COMMIT;
