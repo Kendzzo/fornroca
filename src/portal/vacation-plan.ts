@@ -1,7 +1,7 @@
 export type Range={start:string;end:string};
 export type VacationStatus='pending'|'approved'|'rejected'|'cancelled';
 export type VacationRequest=Range&{status:VacationStatus;version:number;note:string|null};
-export type VacationCalendar={year:number;today:string;active:boolean;editable:boolean;mine:VacationRequest|null;company:Range[];occupied:Range[];blocked:Range[]};
+export type VacationCalendar={year:number;today:string;active:boolean;canManageVacations?:boolean;editable:boolean;mine:VacationRequest|null;company:Range[];occupied:Range[];blocked:Range[]};
 export type VacationAdminWorker={id:string;name:string;establishment:string|null;active:boolean;request:VacationRequest|null;company:Range[]};
 export type VacationAdminCalendar={year:number;today:string;active:boolean;workers:VacationAdminWorker[];blocked:Range[]};
 const DAY=86400000;
