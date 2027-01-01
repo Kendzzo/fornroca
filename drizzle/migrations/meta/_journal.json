@@ -92,6 +92,13 @@
       "when": 1796465438819,
       "tag": "0012_align_procurement_finalize_lock_order",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798820581736,
+      "tag": "0013_activate_existing_login",
+      "breakpoints": true
     }
   ]
 }
