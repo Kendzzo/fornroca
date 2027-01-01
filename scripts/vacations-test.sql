@@ -82,10 +82,10 @@ RESET ROLE;
 UPDATE public.vacation_settings SET manager_worker_id=NULL;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false);
-DO $ BEGIN
+DO $$ BEGIN
  IF (public.vacation_calendar(2027)->>'canManageVacations')::boolean THEN RAISE EXCEPTION 'STALE_MANAGER_FLAG'; END IF;
  BEGIN PERFORM public.vacation_admin_calendar(2027); RAISE EXCEPTION 'REVOKED_MANAGER_READ'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
  BEGIN PERFORM public.vacation_command('{"action":"block","year":2027,"start":"2027-10-01","end":"2027-10-01"}'); RAISE EXCEPTION 'REVOKED_MANAGER_WRITE'; EXCEPTION WHEN OTHERS THEN IF SQLERRM NOT LIKE 'VAC:%' THEN RAISE; END IF; END;
-END $;
+END $$;
 RESET ROLE;
 SELECT 'PASS: locked activation, privacy, pending reservation, approval, blocked periods, rollback, version, cutoff, company modes and worker authorization' AS result;
