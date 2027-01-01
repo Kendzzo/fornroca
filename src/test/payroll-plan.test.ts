@@ -41,3 +41,23 @@ describe('payroll separation and review',()=>{
  });
  it('displays the exact month, not timezone-shifted dates',()=>expect(monthLabel('2026-01-01')).toBe('enero de 2026'));
 });
+
+describe('labelled payslip holder versus issuer',()=>{
+ const roster:PayrollWorker[]=[...employees,{id:'issuer',dni:'33333333P',full_name:'Ficticio emisor',active:true}];
+ const sample='NIF. 33333333P EMPRESA DOMICILI N. INS. S.S. TREBALLADOR/A NºMATRIC ANTIGUITAT DNI CATEGORIA FICTICIO A 11111111X N. AFILIACIÓ SS PERÍODE';
+ it('selects the labelled worker and not the issuer even when both are in the roster',()=>{
+  const [p]=matchPayrollPages([sample],roster);expect(p.workerId).toBe('one');expect(p.blocked).toBe(false);expect(p.candidates).toEqual(['one']);
+ });
+ it('blocks if only the issuer is registered',()=>{
+  const [p]=matchPayrollPages([sample],[roster[2]]);expect(p.workerId).toBeNull();expect(p.blocked).toBe(true);
+ });
+ it('blocks two worker identities inside or outside the labelled worker field',()=>{
+  for(const s of [sample.replace('11111111X','11111111X X2222222Y'),sample+' X2222222Y']){const [p]=matchPayrollPages([s],roster);expect(p.workerId).toBeNull();expect(p.blocked).toBe(true);}
+ });
+ it('blocks multiple worker sections, missing end labels and unlabelled competing identity',()=>{
+  for(const s of [sample+sample,sample.replace('N. AFILIACIÓ SS',''),sample.replace('NIF.','Otra referencia')])expect(matchPayrollPages([s],roster)[0].blocked).toBe(true);
+ });
+ it('does not silently assign a recognized but unmatched DNI',()=>{
+  const [p]=matchPayrollPages([sample.replace('11111111X','44444444A')],roster); expect(p.blocked).toBe(true);expect(p.workerId).toBeNull();
+ });
+});
