@@ -1,0 +1,3 @@
+# Documentos nominativos del portal
+
+Las nóminas y los contratos son originales individuales y no se alteran. Los documentos de firma de videovigilancia, rotación y reconocimiento médico se generan para el trabajador autenticado mediante el flujo existente (nombre/DNI, plantilla versionada, vista previa antes de firmar). Los certificados aportados conservan el original. El manual común se presenta como copia de consulta con portada nominativa generada localmente, sin modificar ni sustituir su fuente. Si el PDF es firmado, protegido o interactivo, se conserva su original y la ficha identifica al destinatario. No constituye una firma ni un nuevo requisito de firma. La consulta no guarda copias personales fuera de la sesión.

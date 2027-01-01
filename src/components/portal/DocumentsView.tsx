@@ -7,6 +7,7 @@ import {ArrowLeft,CheckCircle2,FileText,Loader2,Download,ChevronRight,Bell} from
 import type {Tables} from '@/integrations/supabase/types';
 import {documentAction,documentDownload,currentRequests,isDocumentComplete,DOCUMENT_TITLES,STATUS_LABELS,formatDocumentDate,type DocumentRequest} from '@/portal/management';
 import {openPrivateFile} from '@/portal/files';
+import {PersonalizedManual} from './PersonalizedManual';
 import {DocumentSignForm} from './DocumentSignForm';
 import {CertificateUpload} from './CertificateUpload';
 import {InfoHint} from './InfoHint';
@@ -40,7 +41,7 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
   const signed=isDocumentComplete(selected)&&selected.doc_type!=='carnet';
   return <section className="space-y-6">
    <Button variant="outline" onClick={close}><ArrowLeft/> Volver a la lista de documentos</Button>
-   <div className="space-y-3"><h2 className="heading-section">{DOCUMENT_TITLES[selected.doc_type]}{selected.exercise_year&&` · ${selected.exercise_year}`}</h2><Badge variant="outline">{STATUS_LABELS[selected.status]}</Badge><p className="text-sm text-muted-foreground">Asignado: {formatDocumentDate(selected.assigned_at)}{selected.signed_at&&` · ${selected.doc_type==='carnet'?'Aportado':'Firmado'}: ${formatDocumentDate(selected.signed_at)}`}</p></div>
+   <div className="space-y-3"><p className="text-sm font-medium">Documento de {worker.full_name}</p><h2 className="heading-section">{DOCUMENT_TITLES[selected.doc_type]}{selected.exercise_year&&` · ${selected.exercise_year}`}</h2><Badge variant="outline">{STATUS_LABELS[selected.status]}</Badge><p className="text-sm text-muted-foreground">Asignado: {formatDocumentDate(selected.assigned_at)}{selected.signed_at&&` · ${selected.doc_type==='carnet'?'Aportado':'Firmado'}: ${formatDocumentDate(selected.signed_at)}`}</p></div>
    {selected.status==='superseded'?<p className="rounded-md border border-border p-4">Esta solicitud fue sustituida. Consulta la versión actual en tu lista de documentos.</p>:selected.doc_type==='carnet'?<CertificateUpload request={selected} files={files.filter(f=>f.kind==='carnet')} maxMb={maxMb} onUploaded={()=>{void load();onChange()}}/>:signed&&!change?<div className="space-y-4">
     <p className="flex gap-2 text-lg"><CheckCircle2 className="shrink-0 text-material"/> {selected.doc_type==='medical'?'Declaración respondida y firmada.':'Documento firmado.'}</p>
     {selected.choice&&<p>Opción registrada: {selected.choice==='accept'?'Sí, acepto.':'No, no deseo realizarlo.'}</p>}
@@ -53,6 +54,7 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
  }
  return <section className="space-y-6">
   <div className="flex items-center gap-3"><h2 className="heading-editorial">Tus Documentos</h2><InfoHint text="Cada apartado muestra lo que falta. Una negativa al reconocimiento médico, firmada, también cuenta como respuesta completada."/></div>
+  <p className="text-sm font-medium">Documentación de {worker.full_name}</p>
   <div className="space-y-3 border-y border-border py-5"><p className="text-xl font-medium">{summary.completed} de {summary.expected} obligaciones documentales completadas</p><progress aria-label="Documentación completada" value={summary.completed} max={summary.expected} className="h-3 w-full accent-primary"/>{summary.unavailable>0&&<p role="status" className="text-sm text-muted-foreground">Hay {summary.unavailable} obligaciones sin estado confirmado. Contacta con Administración si siguen sin aparecer.</p>}</div>
   {notifications.length>0&&<div className="space-y-3 border-l-4 border-gold bg-secondary p-4"><p className="flex items-center gap-2 font-medium"><Bell className="h-5 w-5"/> Avisos de tu documentación</p>{notifications.slice(0,3).map(n=><div key={n.id}><p className="font-medium">{n.title}</p><p className="text-sm text-muted-foreground">{n.body}</p></div>)}<Button variant="ghost" onClick={async()=>{const {error}=await supabase.from('portal_notifications').update({read_at:new Date().toISOString()}).in('id',notifications.map(n=>n.id));if(!error)void load();}}>Marcar avisos como leídos</Button></div>}
   <ul className="space-y-3">{current.map(r=><li key={r.id}><Button variant="outline" onClick={()=>setOpen(r.id)} className="h-auto min-h-32 w-full justify-start gap-4 whitespace-normal p-5 text-left">
@@ -62,6 +64,6 @@ export function DocumentsView({worker,onChange}:{worker:Tables<'workers'>;onChan
   {requests.filter(r=>!current.some(c=>c.id===r.id)).length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Documentación de otros ejercicios y versiones</h3>{requests.filter(r=>!current.some(c=>c.id===r.id)).map(r=><Button key={r.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal text-left" onClick={()=>setOpen(r.id)}>{DOCUMENT_TITLES[r.doc_type]} · {r.exercise_year??formatDocumentDate(r.assigned_at)} · {STATUS_LABELS[r.status]}</Button>)}</section>}
   {sigs.filter(s=>!s.request_id).length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Firmas anteriores conservadas</h3>{sigs.filter(s=>!s.request_id).map(s=><Button key={s.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal" onClick={()=>download(s.id)}>{DOCUMENT_TITLES[s.doc_key]??s.doc_key} · {formatDocumentDate(s.signed_at)}</Button>)}</section>}
   {files.filter(f=>f.kind==='document').length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Otros documentos de la empresa</h3>{files.filter(f=>f.kind==='document').map(f=><Button key={f.id} variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal" onClick={()=>openPrivateFile(f.path)}><FileText/>{f.file_name}</Button>)}</section>}
-  {sharedDocs.length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Manual del trabajador</h3>{sharedDocs.map(d=><Button key={d.doc_key} variant="outline" className="h-auto min-h-14 whitespace-normal" onClick={()=>openPrivateFile(d.file_path,'portal-documents')}><FileText/> Consultar {d.file_name}</Button>)}</section>}
+  {sharedDocs.length>0&&<section className="space-y-3 border-t border-border pt-5"><h3 className="heading-section">Manual del trabajador</h3>{sharedDocs.map(d=><PersonalizedManual key={d.doc_key+'-'+d.version} worker={worker} manual={d}/>)}</section>}
  </section>;
 }
