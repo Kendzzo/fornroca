@@ -99,6 +99,13 @@
       "when": 1798820581736,
       "tag": "0013_activate_existing_login",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798857502333,
+      "tag": "0014_install_vacation_schema_disabled",
+      "breakpoints": true
     }
   ]
 }

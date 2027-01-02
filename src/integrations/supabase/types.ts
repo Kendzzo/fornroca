@@ -1048,6 +1048,166 @@ export type Database = {
         }
         Relationships: []
       }
+      vacation_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          at: string
+          id: number
+          next: Json | null
+          previous: Json | null
+          worker_id: string | null
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          at?: string
+          id?: never
+          next?: Json | null
+          previous?: Json | null
+          worker_id?: string | null
+          year: number
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          at?: string
+          id?: never
+          next?: Json | null
+          previous?: Json | null
+          worker_id?: string | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_audit_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vacation_blocks: {
+        Row: {
+          day: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+        }
+        Update: {
+          day?: string
+        }
+        Relationships: []
+      }
+      vacation_company: {
+        Row: {
+          end_date: string | null
+          start_date: string
+          worker_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          end_date?: never
+          start_date: string
+          worker_id: string
+          year: number
+        }
+        Update: {
+          end_date?: never
+          start_date?: string
+          worker_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_company_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vacation_requests: {
+        Row: {
+          end_date: string | null
+          note: string | null
+          start_date: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+          worker_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          end_date?: never
+          note?: string | null
+          start_date: string
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          worker_id: string
+          year: number
+        }
+        Update: {
+          end_date?: never
+          note?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+          worker_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_requests_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vacation_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          manager_worker_id: string | null
+          overlap_mode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          manager_worker_id?: string | null
+          overlap_mode?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          manager_worker_id?: string | null
+          overlap_mode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_settings_manager_worker_id_fkey"
+            columns: ["manager_worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       worker_files: {
         Row: {
           created_at: string
@@ -1333,6 +1493,16 @@ export type Database = {
         }
         Returns: string
       }
+      vacation_admin_calendar: { Args: { p_year: number }; Returns: Json }
+      vacation_calendar: { Args: { p_year: number }; Returns: Json }
+      vacation_can_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      vacation_command: { Args: { p_command: Json }; Returns: Json }
+      vacation_is_manager: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      vacation_today: { Args: Record<PropertyKey, never>; Returns: string }
+      vacation_worker_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"
