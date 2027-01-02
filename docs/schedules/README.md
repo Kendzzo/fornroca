@@ -1,0 +1,8 @@
+# Horarios de plantilla · fase 1
+Vista de Administración exclusiva del propietario activo (Master con rol admin). No concede ninguna función de administración a la encargada de vacaciones. No cambia vacaciones, documentos, nóminas, trabajadores, ni activa fichajes.
+
+- Jornada pactada en minutos por semana y nota breve de procedencia, separada del horario operativo. No se asigna automáticamente una tienda o turno por el domicilio fiscal. En caso de contrato sin horario o anexo posterior, se conserva la incertidumbre.
+- Plantilla semanal por día de lunes a domingo, tienda real, horas entrada/salida, salida al día siguiente, pausa no computable. Permite turnos partidos y diferentes tiendas.
+- Elaboración en borrador y confirmación exclusivamente con horas pactadas verificadas y total exacto, sin conflictos. Fecha desde la que aplica y revisiones append-only, con protección frente a ediciones concurrentes. El horario futuro de referencia será la última revisión confirmada cuya fecha efectiva sea anterior o igual a la fecha del turno; una revisión en borrador no sustituye una confirmada.
+- No genera ni simula fichajes; una futura capa de registro se enlazará con la versión real y conservará los eventos introducidos por cada trabajador independientemente de lo planificado.
+- Tablas y RPC privadas, RLS activa y ningún acceso directo de navegador. Instalar exclusivamente mediante migración registrada tras pruebas aisladas. Sin datos personales en GitHub. Inicializar borradores de contratos únicamente en BD privada y con identidad conciliada. Los turnos con ambigüedad requieren confirmación del administrador, nunca inferirlos.
