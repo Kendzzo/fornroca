@@ -180,7 +180,7 @@ export default function Treballadors() {
       </header>
 
       {worker && view !== 'menu' && <nav aria-label="Navegación del portal" className="sticky top-20 z-20 border-b border-border bg-background/95 backdrop-blur"><div className="container-editorial flex min-h-16 items-center gap-3 py-2"><Button variant="ghost" onClick={goToMenu} className="-ml-3 shrink-0 text-base"><ArrowLeft className="mr-2 h-5 w-5" /> Mi espacio</Button><span className="truncate text-sm text-muted-foreground">/ {viewNames[view]}</span></div></nav>}
-      <main className="container-editorial py-8 md:py-12">
+      <main className={view==='admin'&&isAdmin?'mx-auto w-full max-w-[1700px] px-4 py-8 sm:px-6 lg:px-8 md:py-12':'container-editorial py-8 md:py-12'}>
         {loading ? <div role="status" className="flex items-center justify-center gap-3 py-24"><Loader2 className="h-8 w-8 animate-spin" /> Cargando tu espacio…</div>
         : problem ? <section className="mx-auto max-w-md space-y-4 rounded-lg border border-border bg-card p-6"><AlertTriangle className="h-7 w-7 text-material"/><h1 className="text-xl font-semibold">Acceso no disponible</h1><p role="alert">{problem}</p><Button onClick={retry}><RefreshCw className="mr-2 h-4 w-4"/> Reintentar</Button><Button variant="outline" onClick={logout}>Cerrar sesión</Button></section>
         : !worker ? <LoginForm onDone={retry} />
@@ -205,7 +205,7 @@ export default function Treballadors() {
           </div>
           <p className="text-center text-sm text-muted-foreground">Si utilizas un dispositivo compartido, cierra sesión al terminar.</p>
         </div>
-        : <div className="mx-auto max-w-5xl space-y-8">
+        : <div className={view==='admin'&&isAdmin?'mx-auto min-w-0 w-full space-y-8':'mx-auto max-w-5xl space-y-8'}>
           {view === 'vacations' && <VacationsView />}
           {view === 'payroll' && <PayrollView key={worker.id} worker={worker} />}
           {view === 'contract' && <ContractView worker={worker} />}
