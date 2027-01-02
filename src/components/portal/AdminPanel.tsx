@@ -12,6 +12,7 @@ import { InfoHint } from './InfoHint';
 import { VacationsAdmin } from './VacationsAdmin';
 import { PayrollAdmin } from './PayrollAdmin';
 import { DocumentAdmin } from './DocumentAdmin';
+import { AdminOverview } from './AdminOverview';
 import { OrdersInvitation } from './OrdersInvitation';
 import { ContractAdmin, ContractUploadButton } from './ContractAdmin';
 import { readContractPdf } from '@/portal/contract-pdf';
@@ -291,7 +292,7 @@ export function AdminPanel() {
   const [files, setFiles] = useState<WFile[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [tab, setTab] = useState<'people'|'contracts'|'documents'|'payroll'|'vacations'|'common'|'purchases'>('people');
+  const [tab, setTab] = useState<'overview'|'people'|'contracts'|'documents'|'payroll'|'vacations'|'common'|'purchases'>('overview');
   const [loadState, setLoadState] = useState<'loading'|'ready'|'error'>('loading');
 
   const load = useCallback(async () => {
@@ -313,14 +314,15 @@ export function AdminPanel() {
         <h2 className="heading-editorial text-foreground">Gestión de trabajadores</h2>
         <p className="text-muted-foreground">Controla altas, contratos y obligaciones documentales desde un único lugar.</p>
         {loadState==='ready' && <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active).length}</p></div>
-          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos con contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&w.contract_path).length}</p></div>
-          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos sin contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&!w.contract_path).length}</p></div>
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&!w.is_master).length}</p></div>
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos con contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&!w.is_master&&w.contract_path).length}</p></div>
+          <div className="rounded-lg border border-border bg-card p-4"><p className="text-sm text-muted-foreground">Activos sin contrato</p><p className="text-2xl font-semibold">{workers.filter(w=>w.active&&!w.is_master&&!w.contract_path).length}</p></div>
         </div>}
-        <nav aria-label="Secciones de gestión" className="flex flex-wrap gap-2">{([['people','Trabajadores'],['contracts','Contratos'],['documents','Gestión documental'],['payroll','Nóminas'],['vacations','Vacaciones'],['common','Manual común'],['purchases','Accesos a compras']] as const).map(([v,label])=><Button key={v} type="button" aria-pressed={tab===v} variant={tab===v?'default':'outline'} onClick={()=>{setTab(v);setOpenId(null);}}>{label}</Button>)}</nav>
+        <nav aria-label="Secciones de gestión" className="flex flex-wrap gap-2">{([['overview','Estado general'],['people','Trabajadores'],['contracts','Contratos'],['documents','Gestión documental'],['payroll','Nóminas'],['vacations','Vacaciones'],['common','Manual común'],['purchases','Accesos a compras']] as const).map(([v,label])=><Button key={v} type="button" aria-pressed={tab===v} variant={tab===v?'default':'outline'} onClick={()=>{setTab(v);setOpenId(null);}}>{label}</Button>)}</nav>
       </div>
       {loadState==='loading' && <p role="status">Cargando trabajadores…</p>}
       {loadState==='error' && <div role="alert" className="space-y-3"><p>No se pudieron comprobar los datos. No se muestran datos incompletos.</p><Button onClick={()=>{setLoadState('loading');void load()}}>Reintentar</Button></div>}
+      {tab==='overview' && loadState==='ready' && <AdminOverview workers={workers} sigs={sigs} files={files} onRefresh={load}/>}
       {tab==='contracts' && loadState==='ready' && <ContractAdmin workers={workers} onChange={load} />}
       {tab==='purchases' && <OrdersInvitation />}
       {tab==='documents' && <DocumentAdmin />}
