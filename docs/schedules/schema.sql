@@ -26,7 +26,7 @@ DECLARE s jsonb; d int; a int; b int; pause int; dur int; total int:=0; nextday 
 BEGIN
  IF p_shifts IS NULL OR jsonb_typeof(p_shifts)<>'array' OR jsonb_array_length(p_shifts)>42 THEN RAISE EXCEPTION 'HOR:Lista de turnos inválida.'; END IF;
  FOR s IN SELECT value FROM jsonb_array_elements(p_shifts) LOOP
-  IF jsonb_typeof(s)<>'object' OR jsonb_typeof(s->'day') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'start') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'end') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'break') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'next_day') IS DISTINCT FROM 'boolean' OR COALESCE(s->>'store','') NOT IN ('montilivi','font_polvora','cangibert','placa_barco','obrador') THEN RAISE EXCEPTION 'HOR:Completa día, tienda y horas de cada turno.'; END IF;
+  IF jsonb_typeof(s)<>'object' OR jsonb_typeof(s->'day') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'start') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'end') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'break') IS DISTINCT FROM 'number' OR jsonb_typeof(s->'next_day') IS DISTINCT FROM 'boolean' OR (s->>'store' IS NOT NULL AND s->>'store' NOT IN ('montilivi','font_polvora','cangibert','placa_barco','obrador')) THEN RAISE EXCEPTION 'HOR:Completa día, tienda y horas de cada turno.'; END IF;
   IF (s->>'day') !~ '^[0-9]+$' OR (s->>'start') !~ '^[0-9]+$' OR (s->>'end') !~ '^[0-9]+$' OR (s->>'break') !~ '^[0-9]+$' THEN RAISE EXCEPTION 'HOR:Las horas deben expresarse en minutos enteros.'; END IF;
   d:=(s->>'day')::int; a:=(s->>'start')::int; b:=(s->>'end')::int; pause:=(s->>'break')::int; nextday:=(s->>'next_day')::boolean;
   dur:=b-a+CASE WHEN nextday THEN 1440 ELSE 0 END;
@@ -52,7 +52,7 @@ BEGIN
  IF w IS NULL OR NOT EXISTS(SELECT 1 FROM public.workers WHERE id=w AND active AND NOT is_master) THEN RAISE EXCEPTION 'HOR:Trabajador no disponible.'; END IF;
  IF st IS NULL OR st NOT IN ('draft','confirmed') OR start_date IS NULL OR start_date NOT BETWEEN date '2020-01-01' AND date '2100-12-31' OR (cm IS NOT NULL AND (cm<1 OR cm>10080 OR basis IS NULL)) OR length(basis)>240 OR (store IS NOT NULL AND store NOT IN ('montilivi','font_polvora','cangibert','placa_barco','obrador')) THEN RAISE EXCEPTION 'HOR:Revisa los datos del horario.'; END IF;
  total:=public.work_schedule_total(sh);
- IF st='confirmed' AND (start_date<(now() AT TIME ZONE 'Europe/Madrid')::date OR cm IS NULL OR total<>cm OR total=0) THEN RAISE EXCEPTION 'HOR:Para confirmar, la fecha no puede ser pasada y las horas planificadas deben coincidir con las contratadas.'; END IF;
+ IF st='confirmed' AND (start_date<(now() AT TIME ZONE 'Europe/Madrid')::date OR cm IS NULL OR total<>cm OR total=0 OR EXISTS(SELECT 1 FROM jsonb_array_elements(sh) x WHERE x->>'store' IS NULL)) THEN RAISE EXCEPTION 'HOR:Para confirmar, la fecha no puede ser pasada y las horas planificadas deben coincidir con las contratadas y cada turno debe tener tienda.'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(w::text,713890));
  SELECT COALESCE(max(revision),0) INTO latest FROM public.work_schedule_versions WHERE worker_id=w;
  IF latest<>prev THEN RAISE EXCEPTION 'HOR:El horario ha cambiado. Actualiza antes de guardar.'; END IF;
