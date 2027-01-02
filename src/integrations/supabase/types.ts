@@ -1208,6 +1208,57 @@ export type Database = {
           },
         ]
       }
+      work_schedule_versions: {
+        Row: {
+          contract_basis: string | null
+          contract_minutes: number | null
+          created_at: string
+          created_by: string
+          effective_from: string
+          home_store: string | null
+          planned_minutes: number
+          revision: number
+          shifts: NonNullable<Json>
+          state: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_basis?: string | null
+          contract_minutes?: number | null
+          created_at?: string
+          created_by: string
+          effective_from: string
+          home_store?: string | null
+          planned_minutes: number
+          revision: number
+          shifts?: NonNullable<Json>
+          state: string
+          worker_id: string
+        }
+        Update: {
+          contract_basis?: string | null
+          contract_minutes?: number | null
+          created_at?: string
+          created_by?: string
+          effective_from?: string
+          home_store?: string | null
+          planned_minutes?: number
+          revision?: number
+          shifts?: NonNullable<Json>
+          state?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_schedule_versions_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       worker_files: {
         Row: {
           created_at: string
@@ -1503,6 +1554,16 @@ export type Database = {
       }
       vacation_today: { Args: Record<PropertyKey, never>; Returns: string }
       vacation_worker_id: { Args: Record<PropertyKey, never>; Returns: string }
+      work_schedule_admin_list: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      work_schedule_can_manage: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      work_schedule_save: { Args: { p: Json }; Returns: Json }
+      work_schedule_total: { Args: { p_shifts: Json }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "user"
