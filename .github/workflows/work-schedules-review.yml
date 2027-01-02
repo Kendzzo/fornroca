@@ -1,0 +1,41 @@
+name: Verify work schedules (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/schedules/**'
+      - 'scripts/work-schedule-test.sql'
+      - 'src/portal/work-schedule.ts'
+      - 'src/components/portal/ScheduleAdmin.tsx'
+      - 'src/components/portal/AdminPanel.tsx'
+      - 'src/test/work-schedule.test.ts'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: schedule_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Isolated schedule authorization and validation
+        env:
+          PGPASSWORD: local-test-only
+        run: psql -h 127.0.0.1 -U postgres -d schedule_test -f scripts/work-schedule-test.sql
+      - run: npm install
+      - run: npm test
+      - run: npm run build
